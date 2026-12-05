@@ -123,3 +123,19 @@ steps:
     guild_state_update: null
     process_status: error
     reason: null
+  - agent: null
+    agent_type: rustic_ai.forge.agents.system.guild_manager_agent.GuildManagerAgent
+    method_name: null
+    origin_filter: null
+    message_format: rustic_ai.core.agents.system.launch.AgentLaunchResult
+    destination: null
+    mark_forwarded: false
+    route_times: -1
+    transformer:
+      style: content_based_router
+      expression_type: jsonata
+      handler: !code routes/07-guildmanageragent-agentlaunchresult.jsonata
+    agent_state_update: null
+    guild_state_update: null
+    process_status: null
+    reason: null

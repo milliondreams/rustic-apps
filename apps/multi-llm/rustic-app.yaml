@@ -1,8 +1,8 @@
 # App manifest, converted from Studio's seed blueprint multi_llm_blueprint.json
-# (seed version label v11).
+# (seed version label v12).
 schema: 1
 id: ai.rustic.multi-llm
-version: 11.0.0
+version: 12.0.0
 publisher: Rustic AI
 listing:
   name: Multi-LLM Guild
