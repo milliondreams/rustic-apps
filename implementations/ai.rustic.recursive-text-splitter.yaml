@@ -1,7 +1,7 @@
 # A dependency implementation: the resolver class, its package and ready-made
 # profiles (presets). Each preset id is the profile key launch forms name.
 id: ai.rustic.recursive-text-splitter
-version: 1.1.1
+version: 1.1.2
 display_name: Recursive text splitter
 publisher: Rustic AI
 description: Splits documents into chunks sized to fit the embeddings model beside it.
@@ -25,7 +25,7 @@ properties_schema:
         chunk_size:
           type: integer
           title: Chunk size
-          description: Most characters in a chunk. An upper bound, kept larger than the chunk overlap; when the guild binds embeddings that say how many tokens they take, chunks are made small enough for them.
+          description: Most characters in a chunk. An upper bound, kept larger than the chunk overlap; when the agent has embeddings under the embeddings key that say how many tokens they take, chunks are made small enough for them (about three characters a token).
           minimum: 1
           default: 1000
         chunk_overlap:
@@ -60,11 +60,23 @@ properties_schema:
           type: boolean
           title: Separators are regular expressions
           default: false
+    embeddings_key:
+      type: string
+      title: Embeddings key
+      description: The dependency key of the embeddings whose input limit the chunks fit, as the vector store names it.
+      minLength: 1
+      default: embeddings
+    fit_to_embeddings:
+      type: boolean
+      title: Fit chunks to the embeddings
+      description: Lower the chunk size to the embeddings model's input limit. Turn it off to keep the chunk size as set, for embeddings that split long inputs themselves.
+      default: true
   required: []
-# Optional: when embeddings are bound under this key, the splitter fits its
-# chunks to the model's input limit, so the vector store can embed them.
+# Optional: the splitter never brings embeddings of its own. When the agent
+# already has embeddings under embeddings_key (a vector store's, say), it fits
+# its chunks to the model's input limit, so the vector store can embed them.
 needs:
-- key: embeddings
+- key_from_property: embeddings_key
   type: rustic_ai.core.guild.agent_ext.depends.embeddings.embeddings.Embeddings
   optional: true
 presets:

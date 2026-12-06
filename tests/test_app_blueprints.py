@@ -470,11 +470,15 @@ class DependencyChoices(unittest.TestCase):
     def test_text_splitter_fits_chunks_to_the_embeddings_bound_beside_it(self):
         impls = implementations()
         splitter = impls["ai.rustic.recursive-text-splitter"]
+        # Optional: Forge never binds it for the splitter, which reads the
+        # embeddings a vector store binds under the key its property names.
         self.assertEqual(splitter["needs"], [{
-            "key": "embeddings",
+            "key_from_property": "embeddings_key",
             "type": "rustic_ai.core.guild.agent_ext.depends.embeddings.embeddings.Embeddings",
             "optional": True,
         }])
+        key = splitter["properties_schema"]["properties"]["embeddings_key"]
+        self.assertEqual(key["default"], "embeddings")
         embeddings = impls["ai.rustic.openai-embeddings"]
         limit = embeddings["properties_schema"]["properties"]["max_input_tokens"]
         self.assertTrue(limit["x-rustic-not-credential"])
