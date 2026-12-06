@@ -41,14 +41,14 @@ entries:
       Generic LLM Interaction Agent (supports OpenAI, Anthropic, Gemini,
       o3, etc.)
     runtime: uvx
-    package: rusticai-llm-agent==1.5.1
+    package: rusticai-llm-agent==1.5.2
     with_dependencies:
       - rusticai-litellm
   - id: ReActAgent
     class_name: rustic_ai.llm_agent.react.react_agent.ReActAgent
     description: ReAct loop reasoning agent
     runtime: uvx
-    package: rusticai-llm-agent==1.5.1
+    package: rusticai-llm-agent==1.5.2
     with_dependencies:
       - rusticai-litellm
       - rusticai-pandas-analyst
@@ -83,7 +83,7 @@ entries:
     class_name: rustic_ai.serpapi.search.WebSearchAgent
     description: Web search through the selected search provider
     runtime: uvx
-    package: rusticai-serpapi[local]==1.5.1
+    package: rusticai-serpapi[local]==1.5.2
   - id: LiteLLMAgent
     class_name: rustic_ai.litellm.agent.LiteLLMAgent
     description: Provider-agnostic LLM Agent via LiteLLM router
@@ -112,7 +112,7 @@ entries:
     with_dependencies:
       - rusticai-chroma
       # 1.5.1 lets local embeddings send plain text to llama.cpp.
-      - rusticai-langchain>=1.5.1
+      - rusticai-langchain>=1.5.2
   - id: SimpleLLMAgent
     class_name: rustic_ai.core.agents.llm.simple_llm_agent.SimpleLLMAgent
     description: Auto-added from static agents snapshot
@@ -364,28 +364,28 @@ entries:
     class_name: rustic_ai.uniko_agent.document_coordinator.DocumentCoordinatorAgent
     description: Ingests documents into Uniko memory and recalls evidence
     runtime: uvx
-    package: rusticai-uniko-agent==0.1.0
+    package: rusticai-uniko-agent==0.1.1
   - id: ConversationMemoryAgent
     class_name: rustic_ai.uniko_agent.conversation.ConversationMemoryAgent
     description: LLM agent with private Uniko conversation memory
     runtime: uvx
-    package: rusticai-uniko-agent==0.1.0
+    package: rusticai-uniko-agent==0.1.1
     with_dependencies:
       - rusticai-litellm
   - id: PaperBananaCoordinatorAgent
     class_name: rustic_ai.showcase.paper_banana.PaperBananaCoordinatorAgent
     description: Coordinates PaperBanana references, planning and critique
     runtime: uvx
-    package: rusticai-showcase==1.5.0
+    package: rusticai-showcase==1.5.1
   - id: SemanticMemoryAssistantCoordinatorAgent
     class_name: rustic_ai.showcase.semantic_memory.SemanticMemoryAssistantCoordinatorAgent
     description: Coordinates Rustic Assistant memory, documents and web reads
     runtime: uvx
-    package: rusticai-showcase==1.5.0
+    package: rusticai-showcase==1.5.1
   - id: MemoryAgent
     class_name: rustic_ai.uniko_agent.agent.MemoryAgent
     description: Memory and knowledge management agent
     runtime: uvx
-    package: rusticai-uniko-agent==0.1.0
+    package: rusticai-uniko-agent==0.1.1
     with_dependencies:
       - uniko

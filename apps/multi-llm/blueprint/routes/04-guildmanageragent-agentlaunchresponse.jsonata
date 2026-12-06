@@ -1,1 +1,1 @@
-({"id":"agent-launch-" & $.agent_id,"created":$floor($millis()/1000),"model":"forge-guild-manager","choices":[{"index":0,"finish_reason":"stop","message":{"role":"assistant","content":"Agent added. Tag it with @ and its name to ask it a question."}}]})
+({"id":"agent-launch-" & $.agent_id,"created":$floor($millis()/1000),"model":"forge-guild-manager","choices":[{"index":0,"finish_reason":"stop","message":{"role":"assistant","content":"Starting " & ($.agent_name ? $.agent_name : "the agent") & "…"}}]})
