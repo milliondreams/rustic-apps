@@ -1,8 +1,9 @@
 # A dependency implementation: the resolver class, its package and ready-made
 # profiles (presets). Each preset id is the profile key launch forms name.
 id: ai.rustic.uniko-memory
-version: 1.1.0
+version: 1.1.1
 display_name: Uniko cognitive memory
+publisher: Rustic AI
 description: "Long-term memory for agents: remembers facts, documents and conversations, and recalls them with sources."
 class_name: rustic_ai.uniko_agent.resolver.UnikoResolver
 provided_type: uniko.Agent

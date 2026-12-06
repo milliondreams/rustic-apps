@@ -1,8 +1,9 @@
 # A dependency implementation: the resolver class, its package and ready-made
 # profiles (presets). Each preset id is the profile key launch forms name.
 id: ai.rustic.pandas-data-analyzer
-version: 1.1.0
+version: 1.1.1
 display_name: Pandas data analyzer
+publisher: Rustic AI
 description: Loads CSV and spreadsheet data and runs analyses on it with pandas.
 class_name: rustic_ai.pandas_analyst.analyzer.PandasDataAnalyzerResolver
 provided_type: rustic_ai.core.guild.agent_ext.depends.code_execution.data_analyzer.analyzer.DataAnalyzer

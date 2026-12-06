@@ -1,8 +1,9 @@
 # A dependency implementation: the resolver class, its package and ready-made
 # profiles (presets). Each preset id is the profile key launch forms name.
 id: ai.rustic.chroma-vectorstore
-version: 1.1.0
+version: 1.1.1
 display_name: Chroma vector store
+publisher: Rustic AI
 description: Stores embedded documents in a local Chroma database for semantic search.
 class_name: rustic_ai.chroma.agent_ext.vectorstore.ChromaResolver
 provided_type: rustic_ai.core.guild.agent_ext.depends.vectorstore.vectorstore.VectorStore

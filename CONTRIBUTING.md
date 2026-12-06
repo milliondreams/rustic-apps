@@ -547,6 +547,7 @@ the type it provides, the needs it injects itself, and ready-made profiles
 id: ai.rustic.uniko-memory
 version: 1.1.0
 display_name: Uniko cognitive memory
+publisher: Rustic AI
 class_name: rustic_ai.uniko_agent.resolver.UnikoResolver
 provided_type: uniko._uniko.Agent
 package: rusticai-uniko-agent==0.1.1
@@ -570,6 +571,9 @@ presets:
     properties:
       storage_path: ./memory
 ```
+
+`publisher` is who publishes the implementation; the store lists it, as it
+does an app's, and lists the signer's name for a file that names none.
 
 A preset's `id` is the profile id Studio creates from it (`llm_openai`,
 `uniko_local`), which a launch field may name as its default. Credentials go under `requirements`, never in properties.
