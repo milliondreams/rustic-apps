@@ -5,8 +5,8 @@ class_name: rustic_ai.vertexai.agents.content_moderation.ContentModerationAgent
 additional_topics:
   - MODERATE
 properties:
-  project_id: null
-  location: null
+  project_id: '{{vertex_project_id}}'
+  location: '{{vertex_location}}'
   threshold: 0.9
   categories:
     - Legal

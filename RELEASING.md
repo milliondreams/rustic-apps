@@ -77,6 +77,82 @@ make check-versions
 make -s unreleased
 ```
 
+## Before Studio's cutoff release
+
+Rustic Studio's cutoff release refuses schema 1 packages, drops its bundled
+blueprints and reads dependencies only from implementations. It must not
+ship until the store has the schema 2 version of every app and the signed
+implementations (`.rdep`) for every need they have: a Studio released
+earlier finds nothing it can install. Do these in order, and confirm each
+before starting the next:
+
+1. [ ] **rustic-ai patch release, if one is needed.** Needed when an
+       implementation's `package:` or an app's agent package (a `package:`
+       in `apps/*/registry.yaml`) pins a rustic-ai version not yet on PyPI.
+       Done when every pin is there:
+
+       ```bash
+       for pin in $( { sed -n 's/^package: //p' implementations/*.yaml
+                       sed -n 's/^ *package: //p' apps/*/registry.yaml; } |
+                     sed 's/\[[^]]*\]//' | sort -u); do
+         curl -fsSo /dev/null "https://pypi.org/pypi/${pin%%==*}/${pin##*==}/json" && echo "ok $pin" || echo "MISSING $pin"
+       done
+       ```
+
+       (`make check-registries` has already refused a registry entry
+       without an exact pin.)
+
+       and `make pack` locks every app without `--no-lock`.
+2. [ ] **Forge 0.10.0, and its TypeScript client.** Forge's release
+       workflow publishes `@rustic-ai/api-client` from the same tag. Done
+       when both exist:
+
+       ```bash
+       gh release view v0.10.0 --repo rustic-ai/forge
+       npm view @rustic-ai/api-client@0.10.0 version   # prints 0.10.0
+       ```
+
+       and the check workflow on `main` passed with it (its summary names
+       the Forge version it used).
+3. [ ] **A rustic-apps release with the signed implementations.** Start a
+       release (below) once `make -s unreleased` lists every app and
+       `make -s unreleased-deps` every implementation. Done when the
+       release has a `.rustic` for every app and a `.rdep` for every file
+       in `implementations/`, and both commands print nothing:
+
+       ```bash
+       gh release view v<version> --repo rustic-ai/rustic-apps --json assets --jq '.assets[].name'
+       make -s unreleased; make -s unreleased-deps
+       ```
+4. [ ] **The store publish.** The release's last job rebuilds the store.
+       Done when that store run shows no "Store built without dependency
+       implementations" notice, and the store's catalog lists every
+       implementation's new version with at least one signer, and each
+       app's new version with its needs:
+
+       ```bash
+       curl -fsS https://apps.rustic.ai/rustic-store.json |
+         jq -r '.dependencies[] | .id as $id | .versions[] | "\($id) \(.version) signers=\(.signed_by // [] | length)"'
+       curl -fsS https://apps.rustic.ai/rustic-store.json |
+         jq -r '.apps[] | .id as $id | .versions[] | "\($id) \(.version) needs=\(.requires.needs // [] | length)"'
+       ```
+
+       A `rustic-store.json` without `dependencies` means the export found
+       no `.rdep`: go back to step 3.
+5. [ ] **Studio's cutoff release** (rustic-ui), pinned to Forge 0.10.0 and
+       API client 0.10.0. In a pull request to rustic-ui, set
+       `"@rustic-ai/api-client": "0.10.0"` in `package.json` and run
+       `npm install`, which updates `package-lock.json`; copy
+       `implementations/` to `electron-resources/rustic-forge-conf/` if
+       `make check-host` reports a difference. Then run its
+       **electron-release** workflow with `forge_version` `v0.10.0`. Done
+       when the lock names the new client and the run's summary says
+       `Bundling Forge v0.10.0 (chosen for this run).`:
+
+       ```bash
+       npm ls @rustic-ai/api-client   # in rustic-ui: @rustic-ai/api-client@0.10.0
+       ```
+
 ## Starting a release
 
 1. Bump the version of each app to publish and merge the pull request to
@@ -340,7 +416,12 @@ It runs:
 Before the kit runs, the workflow downloads the `.rdep` assets of every
 release into `store/dependencies/` (git-ignored), which
 `store.yaml`'s `dependencies:` lists. Unlike apps, these files are copied
-into the site. The export fails if no release has published one yet.
+into the site. Until a release has published one, the workflow drops the
+`dependencies:` list (the export refuses a pattern that matches no file)
+and says so in a "Store built without dependency implementations" notice
+on the run and in its summary: Studio's cutoff release must not ship from
+such a store (see
+[Before Studio's cutoff release](#before-studios-cutoff-release)).
 
 It always builds `main`'s `store/`, whichever ref it runs for, since
 `store.yaml` and the withdrawn versions are edited there. Its `build` job
@@ -435,7 +516,8 @@ the version used.
 
 To hold Forge at a version, for example while a new release breaks packing,
 set the repository variable `FORGE_VERSION` (Settings, Secrets and
-variables, Actions, Variables) to it, such as `0.9.1`. Delete the variable
+variables, Actions, Variables) to it, such as `0.10.0` (nothing older
+than 0.10.0 packs schema 2 apps). Delete the variable
 to go back to the latest release.
 
 The store workflow doesn't use this action: rustic-store-kit installs its

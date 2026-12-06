@@ -1,13 +1,140 @@
 # A dependency implementation: the resolver class, its package and ready-made
 # profiles (presets). Each preset id is the profile key launch forms name.
 id: ai.rustic.uniko-memory
-version: 1.0.0
+version: 1.1.0
 display_name: Uniko cognitive memory
+description: "Long-term memory for agents: remembers facts, documents and conversations, and recalls them with sources."
 class_name: rustic_ai.uniko_agent.resolver.UnikoResolver
 provided_type: uniko.Agent
 package: rusticai-uniko-agent==0.1.1
 capabilities:
 - memory
+properties_schema:
+  type: object
+  title: Uniko memory settings
+  description: UnikoResolver in rusticai-uniko-agent. Model API keys are credential requirements; llm_spec names only the variable a key is read from.
+  additionalProperties: false
+  properties:
+    storage_path:
+      type: [string, 'null']
+      title: Storage path
+      description: Where the store is kept in the agent's filesystem (the filesystem need); null keeps it in memory.
+      default: null
+    llm_spec:
+      title: Answer model
+      description: The model Uniko answers with; null answers without one. Without provider, the earlier form with alias openai is read as openai_with_key_env.
+      default: null
+      anyOf:
+      - type: 'null'
+      - type: object
+        title: OpenAI (earlier form)
+        additionalProperties: false
+        not:
+          required: [provider]
+        properties:
+          alias:
+            type: string
+            enum: [openai]
+            default: openai
+          model_id:
+            type: string
+            default: gpt-4o-mini
+          key_env:
+            type: string
+            default: OPENAI_API_KEY
+      - type: object
+        title: OpenAI
+        additionalProperties: false
+        properties:
+          provider: {type: string, const: openai}
+          alias: {type: string}
+          model_id: {type: string}
+          base_url: {type: [string, 'null'], default: null}
+        required: [provider, alias, model_id]
+      - type: object
+        title: OpenAI-compatible, key from an environment variable
+        additionalProperties: false
+        properties:
+          provider: {type: string, const: openai_with_key_env}
+          alias: {type: string}
+          model_id: {type: string}
+          key_env: {type: string}
+          base_url: {type: [string, 'null'], default: null}
+        required: [provider, alias, model_id, key_env]
+      - type: object
+        title: llama.cpp server
+        additionalProperties: false
+        properties:
+          provider: {type: string, const: llamacpp}
+          alias: {type: string}
+          model_id: {type: string}
+          base_url: {type: string}
+          key_env: {type: [string, 'null'], default: null}
+        required: [provider, alias, model_id, base_url]
+      - type: object
+        title: Any compiled provider
+        additionalProperties: false
+        properties:
+          provider: {type: string, const: generic}
+          alias: {type: string}
+          provider_id:
+            type: string
+            examples: [remote/anthropic]
+          model_id: {type: string}
+          options: {type: [object, 'null'], default: null}
+          api_key_env: {type: [string, 'null'], default: null}
+        required: [provider, alias, provider_id, model_id]
+    streaming:
+      type: boolean
+      title: Streaming
+      description: Process observations in the background.
+      default: false
+    scope_to_agent:
+      type: boolean
+      title: Scope to agent
+      description: Use the Rustic agent's id as the Uniko agent, instead of the guild's.
+      default: false
+    config:
+      type: [object, 'null']
+      title: Uniko configuration
+      description: Partial Uniko configuration, merged onto the SDK defaults and validated by it.
+      default: null
+    embedding:
+      title: Embedding model
+      description: A preset, or a section merged onto config.embedding; null keeps the default.
+      default: null
+      anyOf:
+      - type: 'null'
+      - type: string
+        enum: [nomic, nomic-q, minilm, bge-small, bge-large, bge-m3, gemma]
+      - type: object
+    nlp:
+      title: NLP model
+      description: A preset, or a section merged onto config.nlp; null keeps the default.
+      default: null
+      anyOf:
+      - type: 'null'
+      - type: string
+        enum: [v1, v7-tiny, v7-small, v7-medium, v7-large, v7-xlarge, v7-xlarge-d]
+      - type: object
+    reranker:
+      title: Reranker
+      description: A preset, or a section merged onto config.reranker; false turns reranking off, null keeps the default.
+      default: null
+      anyOf:
+      - type: 'null'
+      - type: boolean
+        const: false
+      - type: string
+        enum: [bge-base, minilm]
+      - type: object
+    readiness_policy:
+      type: string
+      title: Readiness policy
+      description: How models are readied at startup; only the SDK's best-effort warmup is available.
+      enum: [sdk_default]
+      default: sdk_default
+  required: []
 needs:
 - key: filesystem
   type: fsspec.implementations.dirfs.DirFileSystem
@@ -31,26 +158,6 @@ presets:
   - memory
   aliases:
   - uniko-memory
-  properties:
-    storage_path: ./memory
-    llm_spec:
-      alias: openai
-      model_id: gpt-4.1
-      key_env: OPENAI_API_KEY
-    streaming: false
-  requirements:
-    secrets:
-    - key: OPENAI_API_KEY
-      env: OPENAI_API_KEY
-      label: OpenAI API Key
-      optional: false
-- id: uniko_openai
-  display_name: Uniko with OpenAI GPT-4.1
-  description: Persistent cognitive memory using OpenAI
-  provider: openai
-  capabilities:
-  - memory
-  aliases:
   - uniko-openai
   properties:
     storage_path: ./memory

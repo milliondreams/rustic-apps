@@ -1,10 +1,25 @@
 # The form shown when the app is launched.
 type: object
 properties:
+  vertex_project_id:
+    type: string
+    title: Google Cloud project
+    description: The project ID content moderation runs in, with the Vertex AI API enabled.
+    minLength: 1
+    maxLength: 30
+    pattern: ^[a-z][a-z0-9-]*[a-z0-9]$
+  vertex_location:
+    type: string
+    title: Vertex AI region
+    description: The region content moderation is called in, such as us-central1.
+    default: us-central1
+    minLength: 1
+    pattern: ^[a-z0-9-]+$
+    x-rustic-field:
+      advanced: true
   workspace_orchestrator_agent_llm:
     type: string
     title: Workspace Orchestrator model
-    default: llm
     x-rustic-profile:
       selection: single
       required_type: rustic_ai.core.guild.agent_ext.depends.llm.llm.LLM
@@ -18,7 +33,6 @@ properties:
   summary_generator_agent_llm:
     type: string
     title: Summary Generator model
-    default: llm
     x-rustic-profile:
       selection: single
       required_type: rustic_ai.core.guild.agent_ext.depends.llm.llm.LLM
@@ -30,5 +44,5 @@ properties:
         agent_id: summary_generator_agent
         dependency_key: llm
 required:
-  - workspace_orchestrator_agent_llm
-  - summary_generator_agent_llm
+  - vertex_project_id
+  - vertex_location

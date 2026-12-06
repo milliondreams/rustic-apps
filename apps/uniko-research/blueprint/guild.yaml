@@ -6,9 +6,6 @@ properties:
   state_manager: rustic_ai.core.state.manager.diskcache_state_manager.DiskCacheStateManager
 configuration:
   memory_agent_uniko: uniko_local
-  synthesis_agent_llm: llm
-  query_agent_llm: llm
-  question_context_agent_llm: llm
   max_research_attempts: 3
   serp_agent_search: search
 configuration_schema: !include launch-form.yaml

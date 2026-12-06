@@ -4,6 +4,7 @@ schema: 2
 id: ai.rustic.data-analyst
 version: 4.0.0
 publisher: Rustic AI
+created: 2026-02-24
 listing:
   name: Data Analyst Assistant
   short_description: An intelligent data analysis assistant powered by the ReAct pattern with Codex-style
@@ -16,6 +17,9 @@ listing:
     - Pandas
     - ReAct
     - Codex Enrichment
+engines:
+  forge: ">=0.10.0"
+
 blueprint:
   entry: blueprint/guild.yaml
   exposure: public
@@ -26,3 +30,9 @@ blueprint:
     - Load the employees file and tell me the total salary by department
     - Show me the schema of the loaded dataset
     - Find all products with quantity greater than 30
+
+# Implementations the app suggests for its needs; Studio offers them first
+# when a need isn't bound yet. A launch field may pick another model.
+preferred_implementation:
+  llm: ai.rustic.litellm-chat
+  filesystem: ai.rustic.filesystem-local

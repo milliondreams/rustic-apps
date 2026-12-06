@@ -67,7 +67,13 @@ jobs:
           # no file. Until a release publishes an implementation, build the
           # store without the dependencies list.
           if ! compgen -G 'store/dependencies/*.rdep' > /dev/null; then
-            echo "No release has published a dependency implementation yet; building the store without them."
+            message="No release has published a dependency implementation (.rdep) yet, so this store is built without store.yaml's dependencies list and its rustic-store.json lists none. Studio's cutoff release must wait until a release publishes the signed implementations (RELEASING.md, \"Before Studio's cutoff release\")."
+            echo "::notice title=Store built without dependency implementations::${message}"
+            {
+              echo "### Store built without dependency implementations"
+              echo
+              echo "${message}"
+            } >> "$GITHUB_STEP_SUMMARY"
             sed -i '/^dependencies:$/,/^$/d' store/store.yaml
             if grep -q '^dependencies:' store/store.yaml; then
               echo "::error::could not drop the dependencies list from store/store.yaml"

@@ -127,21 +127,23 @@ class MultiLlmBlueprintRouteTest(unittest.TestCase):
             if expression:
                 Jsonata(expression)
 
-    def test_launch_form_asks_for_both_models_before_later_ones(self):
-        # Studio orders launch fields by `required`; Forge sorts property names.
-        required = SPEC["configuration_schema"]["required"]
+    def test_launch_form_asks_for_both_agents_and_leaves_the_models_optional(self):
+        # Studio orders launch fields by `required`, then the rest by name
+        # (Forge sorts property names). The models are optional per-launch
+        # choices: left empty, the app's or organization's binding is used.
+        schema = SPEC["configuration_schema"]
         self.assertEqual(
-            required[:7],
+            schema["required"],
             [
-                "model_1",
                 "model_1_name",
                 "model_1_system_prompt",
-                "model_2",
                 "model_2_name",
                 "model_2_system_prompt",
-                "dynamic_models",
             ],
         )
+        for field in ("model_1", "model_2", "dynamic_models"):
+            self.assertIn(field, schema["properties"])
+            self.assertNotIn("default", schema["properties"][field])
 
     def test_static_models_accept_broadcasts_and_matching_recipients(self):
         model_1 = {"id": "model-agent-1", "name": "Model 1"}

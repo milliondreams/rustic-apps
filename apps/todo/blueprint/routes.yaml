@@ -183,3 +183,45 @@ steps:
     transformer:
       style: content_based_router
       handler: !code routes/23-todo-agent-taskchangedresponse.jsonata
+  # Answers to requests another guild sent through the Gateway go back to the
+  # gateway's topic, and from there to that guild.
+  - description: Todo Agent change made for another guild -> back through the Gateway
+    agent:
+      name: Todo Agent
+    origin_filter:
+      origin_sender:
+        name: Gateway
+    message_format: rustic_ai.core.agents.planners.todolist_agent.TaskChangedResponse
+    destination:
+      topics: outbound
+    route_times: -1
+  - description: Todo Agent task list asked for by another guild -> back through the Gateway
+    agent:
+      name: Todo Agent
+    origin_filter:
+      origin_sender:
+        name: Gateway
+    message_format: rustic_ai.core.agents.planners.todolist_agent.ListTasksResponse
+    destination:
+      topics: outbound
+    route_times: -1
+  - description: Todo Agent task asked for by another guild -> back through the Gateway
+    agent:
+      name: Todo Agent
+    origin_filter:
+      origin_sender:
+        name: Gateway
+    message_format: rustic_ai.core.agents.planners.todolist_agent.GetTaskResponse
+    destination:
+      topics: outbound
+    route_times: -1
+  - description: Todo Agent failed request from another guild -> back through the Gateway
+    agent:
+      name: Todo Agent
+    origin_filter:
+      origin_sender:
+        name: Gateway
+    message_format: rustic_ai.core.agents.commons.message_formats.ErrorMessage
+    destination:
+      topics: outbound
+    route_times: -1

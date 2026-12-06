@@ -4,12 +4,16 @@ schema: 2
 id: ai.rustic.rustic-assistant
 version: 5.0.0
 publisher: Rustic AI
+created: 2026-01-06
 listing:
   name: Rustic Assistant
   short_description: |-
     A simple assistant you can talk to.
 
     Get help with questions, ideas, and everyday tasks. It remembers useful details over time and can read web pages and files you share.
+engines:
+  forge: ">=0.10.0"
+
 blueprint:
   entry: blueprint/guild.yaml
   exposure: private
@@ -18,6 +22,7 @@ blueprint:
 # Implementations the app suggests for its needs; Studio offers them first
 # when a need isn't bound yet.
 preferred_implementation:
+  llm: ai.rustic.litellm-chat
   filesystem: ai.rustic.filesystem-local
   uniko: ai.rustic.uniko-memory
   upload_reader: ai.rustic.upload-reader-http

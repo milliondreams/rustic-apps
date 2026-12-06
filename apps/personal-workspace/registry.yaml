@@ -12,11 +12,23 @@ entries:
   class_name: rustic_ai.mcp.agent.MCPAgent
   description: Model Context Protocol Agent
   runtime: uvx
-  package: rusticai-mcp
+  package: rusticai-mcp==2.2.1
+  requirements:
+    secrets:
+    - key: NOTION_TOKEN
+      env: NOTION_TOKEN
+      label: Notion integration token
+      optional: false
 - id: ContentModerationAgent
   class_name: rustic_ai.vertexai.agents.content_moderation.ContentModerationAgent
   description: Vertex AI content moderation
   runtime: uvx
-  package: rusticai-vertexai
+  package: rusticai-vertexai==1.5.1
+  requirements:
+    secrets:
+    - key: GOOGLE_APPLICATION_CREDENTIALS
+      env: GOOGLE_APPLICATION_CREDENTIALS
+      label: Google Cloud service account key file (path)
+      optional: false
   with_dependencies:
-  - pandas
+  - pandas==3.1.2

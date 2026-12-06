@@ -1,12 +1,20 @@
 # A dependency implementation: the resolver class, its package and ready-made
 # profiles (presets). Each preset id is the profile key launch forms name.
 id: ai.rustic.code-runner-in-process
-version: 1.0.0
+version: 1.1.0
 display_name: In-process code runner
+description: Runs short Python snippets inside the agent process.
 class_name: rustic_ai.core.guild.agent_ext.depends.code_execution.stateless.InProcessCodeInterpreterResolver
 provided_type: rustic_ai.core.guild.agent_ext.depends.code_execution.stateless.code_runner.CodeRunner
 capabilities:
 - code-execution
+properties_schema:
+  type: object
+  title: No settings
+  description: The resolver takes no properties.
+  additionalProperties: false
+  properties: {}
+  required: []
 presets:
 - id: code_runner
   display_name: In-process Code Runner

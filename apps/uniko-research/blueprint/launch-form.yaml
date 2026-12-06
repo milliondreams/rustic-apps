@@ -22,7 +22,6 @@ properties:
   synthesis_agent_llm:
     type: string
     title: Synthesis Agent model
-    default: llm
     x-rustic-profile:
       selection: single
       required_type: rustic_ai.core.guild.agent_ext.depends.llm.llm.LLM
@@ -36,7 +35,6 @@ properties:
   query_agent_llm:
     type: string
     title: Query Agent model
-    default: llm
     x-rustic-profile:
       selection: single
       required_type: rustic_ai.core.guild.agent_ext.depends.llm.llm.LLM
@@ -50,7 +48,6 @@ properties:
   question_context_agent_llm:
     type: string
     title: Context Model
-    default: llm
     x-rustic-profile:
       selection: single
       required_type: rustic_ai.core.guild.agent_ext.depends.llm.llm.LLM
@@ -86,8 +83,5 @@ properties:
 additionalProperties: false
 required:
   - memory_agent_uniko
-  - synthesis_agent_llm
-  - query_agent_llm
-  - question_context_agent_llm
   - max_research_attempts
   - serp_agent_search

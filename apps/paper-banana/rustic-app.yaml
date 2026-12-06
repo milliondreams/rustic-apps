@@ -4,6 +4,7 @@ schema: 2
 id: ai.rustic.paper-banana
 version: 5.0.0
 publisher: Rustic AI
+created: 2026-02-15
 listing:
   name: PaperBanana
   short_description: 'Agentic framework for automated generation of publication-ready academic illustrations.
@@ -12,6 +13,9 @@ listing:
     - Research
     - Illustration
     - Academic
+engines:
+  forge: ">=0.10.0"
+
 blueprint:
   entry: blueprint/guild.yaml
   exposure: private
@@ -20,6 +24,7 @@ blueprint:
 # Implementations the app suggests for its needs; Studio offers them first
 # when a need isn't bound yet.
 preferred_implementation:
+  llm: ai.rustic.litellm-chat
   filesystem: ai.rustic.filesystem-local
   uniko: ai.rustic.uniko-memory
   upload_reader: ai.rustic.upload-reader-http

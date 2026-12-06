@@ -1,13 +1,32 @@
 # A dependency implementation: the resolver class, its package and ready-made
 # profiles (presets). Each preset id is the profile key launch forms name.
 id: ai.rustic.chroma-vectorstore
-version: 1.0.0
+version: 1.1.0
 display_name: Chroma vector store
+description: Stores embedded documents in a local Chroma database for semantic search.
 class_name: rustic_ai.chroma.agent_ext.vectorstore.ChromaResolver
 provided_type: rustic_ai.core.guild.agent_ext.depends.vectorstore.vectorstore.VectorStore
 package: rusticai-chroma==1.5.1
 capabilities:
 - vectorstore
+properties_schema:
+  type: object
+  title: Chroma vector store settings
+  additionalProperties: false
+  properties:
+    chroma_settings:
+      type: object
+      title: Chroma settings
+      description: Chroma client settings (chromadb.config.Settings). Anonymized telemetry is always off.
+      properties:
+        persist_directory:
+          type: string
+          title: Persist directory
+          description: Folder the collections are stored in. A relative path is relative to the agent's working directory, which Forge keeps per organization, guild and agent (agents/<org>/<guild>/<agent> under its data folder), so ./chroma stores each guild's collections apart. Forge has no placeholder for a guild's data folder, so an absolute path is shared by every guild that uses the profile (collections are still named per org, guild and agent).
+          minLength: 1
+      additionalProperties: true
+      default: {}
+  required: []
 needs:
 - key: embeddings
   type: rustic_ai.core.guild.agent_ext.depends.embeddings.embeddings.Embeddings
@@ -19,3 +38,6 @@ presets:
   - vectorstore
   aliases:
   - chroma
+  properties:
+    chroma_settings:
+      persist_directory: ./chroma

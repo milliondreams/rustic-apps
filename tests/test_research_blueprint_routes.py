@@ -18,6 +18,8 @@ RAW_BLUEPRINT = json.loads(BLUEPRINT_PATH.read_text())
 # Forge renders ordinary launch configuration before GuildSpec validation.
 BLUEPRINT = json.loads(BLUEPRINT_PATH.read_text().replace("{{max_research_attempts}}", "3"))
 ROUTES = BLUEPRINT["spec"]["routes"]["steps"]
+RESEARCH_REQUEST = "rustic_ai.showcase.uniko_research.ResearchRequest"
+RESEARCH_RESULTS = "rustic_ai.showcase.uniko_research.ResearchResults"
 
 
 def routes_for(agent, suffix):
@@ -361,6 +363,46 @@ class EvidenceRecoveryStateMachineTest(unittest.TestCase):
         self.assertEqual(state["conversation_history"]["user_socket:alice"][0]["assistant"], "Grounded answer.")
         self.assertEqual(self.synthesis_outputs(synthesis_result(), context, state), [])
 
+    def test_gateway_research_results_return_to_the_gateway(self):
+        # A request from another guild comes in through the Research Gateway;
+        # its answer goes back as ResearchResults on the gateway's topic.
+        gateway = next(a for a in BLUEPRINT["spec"]["agents"] if a["name"] == "Research Gateway")
+        self.assertIn("outbound", gateway["additional_topics"])
+        self.assertEqual(gateway["properties"]["input_formats"], [RESEARCH_REQUEST])
+        self.assertEqual(gateway["properties"]["output_formats"], [RESEARCH_RESULTS])
+        context = research_context(workflow_kind="gateway_research", correlation_id="external-1",
+                                   request_id="external-1", research_phase="evidence_review",
+                                   max_search_attempts=1)
+
+        def returned(results):
+            back = [r for r in results if r["topics"] == "outbound"]
+            self.assertLessEqual(len(back), 1)
+            for result in back:
+                self.assertEqual(result["format"], RESEARCH_RESULTS)
+            return back[0]["payload"] if back else None
+
+        self.assertEqual(returned(self.synthesis_outputs(synthesis_result(answer="Grounded answer."), context)),
+                         {"correlation_id": "external-1", "answer": "Grounded answer.", "success": True})
+        insufficient = returned(self.synthesis_outputs(synthesis_result(
+            status="insufficient_evidence", answer="", gaps=["No source covers it."]), context))
+        self.assertEqual((insufficient["correlation_id"], insufficient["success"]), ("external-1", False))
+        # An invalid answer gets one correction first; only its result goes back.
+        first = self.synthesis_outputs("not json", context)
+        self.assertIsNone(returned(first))
+        self.assertEqual([r["topics"] for r in first], ["synthesis_agent"])
+        retried = returned(self.synthesis_outputs("still not json", {**context, "synthesis_attempt": 1}))
+        self.assertEqual((retried["correlation_id"], retried["success"]), ("external-1", False))
+        failed = [out for out in outputs("Synthesis Agent", ".ChatCompletionError", {"message": "PRIVATE"}, context)
+                  if out["topics"] == "outbound"]
+        self.assertEqual(len(failed), 1)
+        self.assertEqual(failed[0]["payload"]["success"], False)
+        self.assertNotIn("PRIVATE", json.dumps(failed[0]["payload"]))
+        # An interactive request is answered in the chat only.
+        interactive = research_context(research_phase="evidence_review")
+        self.assertIsNone(returned(self.synthesis_outputs(synthesis_result(), interactive)))
+        self.assertEqual([out for out in outputs("Synthesis Agent", ".ChatCompletionError", {"message": "x"},
+                                                 interactive) if out["topics"] == "outbound"], [])
+
     def test_synthesis_insufficiency_retries_with_findings_and_gaps(self):
         result = synthesis_result(status="insufficient_evidence", answer="",
                                   findings=["One supported point."],
@@ -486,19 +528,20 @@ class EvidenceRecoveryStateMachineTest(unittest.TestCase):
                  ("Memory Agent", ".MemoryAgentError", {"message": "PRIVATE"}),
                  ("Splitter Agent", ".ErrorMessage", {"error_message": "PRIVATE"})]
         for agent, suffix, payload in cases:
-            contains = "Research memory could not be accessed" if suffix == ".MemoryAgentError" else None
+            contains = {"Memory Agent": "Research memory could not be accessed",
+                        "Synthesis Agent": "interactive_research"}.get(agent)
             result = evaluate(route_for(agent, suffix, contains), payload, research_context())
             self.assertEqual((result["topics"], result["process_status"]),
                              ("user_message_broadcast", "error"))
             self.assertNotIn("PRIVATE", json.dumps(result["payload"]))
 
         retry_context = research_context(synthesis_attempt=1, synthesis_request={"messages": []})
-        provider = evaluate(route_for("Synthesis Agent", ".ChatCompletionError"),
+        provider = evaluate(route_for("Synthesis Agent", ".ChatCompletionError", "interactive_research"),
                             {"message": "PRIVATE"}, retry_context)
         self.assertNotIn("synthesis_attempt", provider["context"])
         self.assertNotIn("synthesis_request", provider["context"])
         terminal_state = {"terminal_request_ids": [retry_context["request_id"]]}
-        late = evaluate(route_for("Synthesis Agent", ".ChatCompletionError"),
+        late = evaluate(route_for("Synthesis Agent", ".ChatCompletionError", "interactive_research"),
                         {"message": "PRIVATE"}, retry_context, terminal_state)
         self.assertIsNone(late)
 

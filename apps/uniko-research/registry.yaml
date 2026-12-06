@@ -12,7 +12,7 @@ entries:
   class_name: rustic_ai.playwright.agent.PlaywrightScraperAgent
   description: Headless browser scraping agent
   runtime: uvx
-  package: rusticai-playwright
+  package: rusticai-playwright==1.5.1
 - id: WebSearchAgent
   class_name: rustic_ai.serpapi.search.WebSearchAgent
   description: Web search through the selected search provider

@@ -4,10 +4,14 @@ schema: 2
 id: ai.rustic.researcher
 version: 6.0.0
 publisher: Rustic AI
+created: 2025-04-25
 listing:
   name: Researcher
   short_description: This app researches on your behalf and leverages that knowledge to answer your questions.
   category: Research
+engines:
+  forge: ">=0.10.0"
+
 blueprint:
   entry: blueprint/guild.yaml
 
@@ -22,11 +26,6 @@ needs:
     filesystem:
       type: fsspec.implementations.dirfs.DirFileSystem
       capabilities: [synchronous]
-    # Chunks small enough for compact local embedding models (BGE Small
-    # embeds at most 512 tokens at a time).
-    textsplitter:
-      type: rustic_ai.core.guild.agent_ext.depends.text_splitter.text_splitter.TextSplitter
-      capabilities: [compact-chunks]
 
 # Implementations the app suggests for its needs; Studio offers them first
 # when a need isn't bound yet.

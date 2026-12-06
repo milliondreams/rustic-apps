@@ -5,14 +5,15 @@ Each app owns the registry entry of every agent class it uses
 has a copy in each. These commands keep the copies the same:
 
   python3 tools/registry_entries.py check
-      Fails if two apps' entries for one class differ, unless
-      tools/registry-differences.yaml lists the class and those apps with a
-      reason.
+      Fails if an entry installs a package (package or with_dependencies)
+      without pinning an exact version (==), or if two apps' entries for one
+      class differ, unless tools/registry-differences.yaml lists the class
+      and those apps with a reason.
 
   python3 tools/registry_entries.py pin <requirement> [<app dir>...]
-      Sets the package of every entry that installs that distribution, such
-      as `pin rusticai-llm-agent==1.5.3`, in every app or only the ones
-      named. Extras an entry has (rusticai-serpapi[local]) are kept unless
+      Sets the package, or the with_dependencies item, of every entry that
+      installs that distribution, such as `pin rusticai-llm-agent==1.5.3`, in
+      every app or only the ones named. Extras an entry has (rusticai-serpapi[local]) are kept unless
       the requirement names its own. Bump the version of each app it changes.
 
 Needs PyYAML for check (pin edits the files as text, so comments and layout
@@ -40,11 +41,25 @@ def load_yaml(path):
         return yaml.safe_load(f) or {}
 
 
+def unpinned(entry):
+    """The requirements an entry installs without an exact version."""
+    packages = [entry.get('package')] if entry.get('package') else []
+    packages += [str(item) for item in entry.get('with_dependencies') or []]
+    return [p for p in packages if not parse_requirement(p)[3].startswith('==')]
+
+
 def check():
     entries = {}
+    loose = []
     for app, path in registries():
         for entry in load_yaml(path).get('entries') or []:
             entries.setdefault(entry['class_name'], {})[app] = entry
+            loose += [f'apps/{app}/registry.yaml: {entry["class_name"]} installs {p}' for p in unpinned(entry)]
+    if loose:
+        print('Unpinned packages (pin each to the exact version its app was tested with, '
+              'with tools/registry_entries.py pin <name>==<version>):', file=sys.stderr)
+        for line in loose:
+            print(f'  {line}', file=sys.stderr)
     allowed = {}
     if os.path.exists(DIFFERENCES):
         for item in load_yaml(DIFFERENCES).get('differences') or []:
@@ -71,6 +86,7 @@ def check():
         print('Make the entries match (tools/registry_entries.py pin <requirement> sets a package '
               'everywhere), or list the class, the differing apps and the reason in '
               'tools/registry-differences.yaml.', file=sys.stderr)
+    if failed or loose:
         sys.exit(1)
 
 
@@ -93,8 +109,18 @@ def pin(requirement, apps):
         with open(path) as f:
             lines = f.readlines()
         edited = False
+        in_dependencies = False
         for i, line in enumerate(lines):
+            if re.match(r'^\s*with_dependencies:\s*$', line):
+                in_dependencies = True
+                continue
             match = re.match(r'^(\s*package:\s*)(\S.*?)\s*$', line)
+            if in_dependencies and not match:
+                match = re.match(r'^(\s*-\s+)(\S.*?)\s*$', line)
+                if not match:
+                    in_dependencies = False
+            elif match:
+                in_dependencies = False
             if not match:
                 continue
             current, _, current_extras, _ = parse_requirement(match.group(2))

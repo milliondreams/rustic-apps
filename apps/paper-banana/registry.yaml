@@ -27,4 +27,10 @@ entries:
   class_name: rustic_ai.vertexai.agents.image_generation.VertexAiImagenAgent
   description: Vertex AI Imagen generation
   runtime: uvx
-  package: rusticai-vertexai
+  package: rusticai-vertexai==1.5.1
+  requirements:
+    secrets:
+    - key: GOOGLE_APPLICATION_CREDENTIALS
+      env: GOOGLE_APPLICATION_CREDENTIALS
+      label: Google Cloud service account key file (path)
+      optional: false

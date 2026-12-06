@@ -1,14 +1,115 @@
 # A dependency implementation: the resolver class, its package and ready-made
 # profiles (presets). Each preset id is the profile key launch forms name.
 id: ai.rustic.litellm-chat
-version: 1.0.0
+version: 1.1.0
 display_name: LiteLLM chat model
+description: Chat models from OpenAI, Anthropic, Google, local servers and 100+ other providers, through LiteLLM.
 class_name: rustic_ai.litellm.agent_ext.llm.LiteLLMResolver
 provided_type: rustic_ai.core.guild.agent_ext.depends.llm.llm.LLM
 package: rusticai-litellm==1.5.1
 capabilities:
 - chat
 - tools
+- coding
+- reasoning
+properties_schema:
+  type: object
+  title: LiteLLM chat model settings
+  description: A chat model reached through LiteLLM. API keys are credential requirements, never properties.
+  additionalProperties: false
+  properties:
+    model:
+      type: string
+      title: Model
+      description: LiteLLM model name, with the provider prefix where LiteLLM needs one, such as anthropic/claude-sonnet-4-6 or gemini/gemini-3.1-pro-preview. For Azure OpenAI it is azure/ and the deployment name, with the resource's endpoint as the base URL in Call settings.
+      minLength: 1
+      examples: [gpt-5.4, anthropic/claude-sonnet-4-6]
+    conf:
+      type: object
+      title: Call settings
+      description: Settings applied to every call (LiteLLMConf in rusticai-litellm).
+      additionalProperties: false
+      default: {}
+      properties:
+        base_url:
+          type: [string, 'null']
+          title: Base URL
+          description: The provider's endpoint, for Azure OpenAI or an OpenAI-compatible server.
+          default: null
+        api_version:
+          type: [string, 'null']
+          title: API version
+          default: null
+        custom_llm_provider:
+          type: [string, 'null']
+          title: Provider
+          description: LiteLLM provider for a model name without a prefix, such as bedrock.
+          default: null
+        timeout:
+          type: [number, 'null']
+          title: Timeout (seconds)
+          exclusiveMinimum: 0
+          default: null
+        messages:
+          type: [array, 'null']
+          title: Leading messages
+          description: Messages sent before every prompt, such as a system message.
+          items:
+            type: object
+            properties:
+              role:
+                type: string
+                enum: [system, user, assistant, tool, function]
+            required: [role]
+          default: null
+        toolset:
+          type: [object, 'null']
+          title: Toolset
+          description: A Toolset class ({type toolset_class, class_path}) or a list of tool specs ({type toolspec_list, tools}).
+          properties:
+            type:
+              type: string
+              enum: [toolset_class, toolspec_list]
+          required: [type]
+          default: null
+        message_memory:
+          type: [integer, 'null']
+          title: Message memory
+          description: Number of earlier messages to send with each prompt.
+          minimum: 0
+          default: null
+        filter_attachments:
+          type: boolean
+          title: Filter attachments
+          default: false
+        extract_tool_calls:
+          type: boolean
+          title: Extract tool calls
+          default: false
+        skip_chat_response_on_tool_call:
+          type: boolean
+          title: Skip the chat response on a tool call
+          default: false
+        retries_on_tool_parse_error:
+          type: integer
+          title: Retries on a tool parse error
+          minimum: 0
+          default: 0
+        vertex_location:
+          type: [string, 'null']
+          title: Vertex AI location
+          description: Region of a Vertex AI model; null reads VERTEXAI_LOCATION.
+          default: null
+        vertex_project:
+          type: [string, 'null']
+          title: Vertex AI project
+          description: Google Cloud project; null reads VERTEXAI_PROJECT.
+          default: null
+        enable_json_schema_validation:
+          type: boolean
+          title: Validate JSON schema responses
+          default: false
+  required: [model]
 presets:
 - id: llm_openai
   display_name: OpenAI GPT-5.4
@@ -112,24 +213,9 @@ presets:
       env: AWS_SECRET_ACCESS_KEY
       label: AWS Secret Access Key
       optional: false
-- id: llm_azure
-  display_name: Azure OpenAI
-  provider: azure
-  capabilities:
-  - chat
-  - tools
-  aliases:
-  - azure-openai
-  properties:
-    model: azure/<your-deployment-name>
-    conf:
-      base_url: null
-      api_version: '2024-06-01'
-  requirements:
-    secrets:
-    - key: AZURE_API_KEY
-      env: AZURE_API_KEY
-      label: Azure OpenAI API Key
+    - key: AWS_REGION_NAME
+      env: AWS_REGION_NAME
+      label: AWS region of the Bedrock model (such as us-east-1)
       optional: false
 - id: llm_cohere
   display_name: Cohere Command R+

@@ -1,12 +1,47 @@
 # A dependency implementation: the resolver class, its package and ready-made
 # profiles (presets). Each preset id is the profile key launch forms name.
 id: ai.rustic.filesystem-local
-version: 1.0.0
+version: 1.1.0
 display_name: Local filesystem
+description: Keeps files in a folder on this computer, one per chat or shared by the app.
 class_name: rustic_ai.core.guild.agent_ext.depends.filesystem.FileSystemResolver
 provided_type: fsspec.implementations.dirfs.DirFileSystem
 capabilities:
 - filesystem
+properties_schema:
+  type: object
+  title: Filesystem settings
+  description: An fsspec filesystem; each agent gets the folder <path_base>/<org>/<guild>/<agent> in it.
+  additionalProperties: false
+  properties:
+    path_base:
+      type: string
+      title: Base path
+      description: Folder the per-agent folders are made in.
+      default: /
+    protocol:
+      type: string
+      title: Protocol
+      description: fsspec protocol of the filesystem; file is the local disk.
+      default: file
+    storage_options:
+      type: object
+      title: Storage options
+      description: Options passed to the fsspec filesystem.
+      properties:
+        auto_mkdir:
+          type: boolean
+          title: Create folders
+          description: Create missing parent folders when writing a file.
+          default: true
+      additionalProperties: true
+      default: {}
+    asynchronous:
+      type: boolean
+      title: Asynchronous
+      description: Give agents an asynchronous filesystem.
+      default: false
+  required: [path_base, protocol, storage_options]
 presets:
 - id: filesystem
   display_name: Local Filesystem

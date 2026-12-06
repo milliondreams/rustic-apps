@@ -10,7 +10,8 @@ scripts/credential-catalog.test.cjs) and now run against the apps here:
 - routes: none sends a message back to its own sender;
 - registry entries: structured credential requirements, and the LLMAgent and
   WebSearchAgent pins;
-- dependency choices: the defaults Multi-LLM and Uniko Research launch with,
+- dependency choices: model launch fields that are optional and name no
+  profile, the defaults Multi-LLM and Uniko Research launch with,
   keyless search by default, and preferred implementations that exist here
   and can satisfy the capabilities an app asks for.
 
@@ -272,6 +273,39 @@ class RegistryEntries(unittest.TestCase):
                         "label": "Google Fact Check API Key", "optional": True,
                     }])
 
+    def test_vertex_agents_ask_for_credentials_and_take_their_project_from_the_launch(self):
+        vertex = {"rustic_ai.vertexai.agents.image_generation.VertexAiImagenAgent",
+                  "rustic_ai.vertexai.agents.content_moderation.ContentModerationAgent"}
+        found = 0
+        for app, entries in app_registries().items():
+            for entry in entries:
+                if entry["class_name"] not in vertex:
+                    continue
+                found += 1
+                with self.subTest(app=app, entry=entry["class_name"]):
+                    secrets = {s["key"]: s for s in (entry.get("requirements") or {}).get("secrets") or []}
+                    self.assertIn("GOOGLE_APPLICATION_CREDENTIALS", secrets)
+                    self.assertFalse(secrets["GOOGLE_APPLICATION_CREDENTIALS"]["optional"])
+        self.assertEqual(found, 2)
+        for app_id in app_ids():
+            spec = load_blueprint(app_id)["spec"]
+            for agent in spec["agents"]:
+                if agent["class_name"] not in vertex:
+                    continue
+                with self.subTest(app=app_id, agent=agent["name"]):
+                    self.assertEqual(agent["properties"]["project_id"], "{{vertex_project_id}}")
+                    self.assertEqual(agent["properties"]["location"], "{{vertex_location}}")
+                    self.assertIn("vertex_project_id", spec["configuration_schema"]["required"])
+
+    def test_the_notion_agent_takes_its_token_from_a_credential_requirement(self):
+        spec = load_blueprint("ai.rustic.personal-workspace")["spec"]
+        notion = next(a for a in spec["agents"] if a["id"] == "notion_mcp_agent")
+        self.assertNotIn("NOTION_TOKEN", json.dumps(notion))
+        entry = next(e for e in app_registries()["personal-workspace"] if e["class_name"] == notion["class_name"])
+        self.assertEqual(entry["requirements"]["secrets"], [{
+            "key": "NOTION_TOKEN", "env": "NOTION_TOKEN", "label": "Notion integration token", "optional": False,
+        }])
+
     def test_llm_agents_pin_the_runtime_that_preserves_typed_react_provider_failures(self):
         found = 0
         for app, entries in app_registries().items():
@@ -302,24 +336,49 @@ class RegistryEntries(unittest.TestCase):
 
 
 class DependencyChoices(unittest.TestCase):
-    def test_multi_llm_defaults_every_initial_responder_to_the_default_chat_profile(self):
+    def test_model_launch_fields_are_optional_and_name_no_profile(self):
+        # A launch field is a per-launch choice. Left empty, the need falls
+        # through to the app's binding or the organization's default (or the
+        # preflight asks for one). A required field, or a default profile id
+        # such as `llm` that only some hosts have, binds the need at launch
+        # level: the bindings never reach the agent, and Forge refuses the
+        # launch when no profile has that id.
+        found = 0
+        for app_id in app_ids():
+            spec = load_blueprint(app_id)["spec"]
+            schema = spec.get("configuration_schema") or {}
+            required = set(schema.get("required") or [])
+            configuration = spec.get("configuration") or {}
+            for field, prop in launch_fields({"spec": spec}):
+                if (prop.get("x-rustic-profile") or {}).get("required_type") != LLM_TYPE:
+                    continue
+                found += 1
+                with self.subTest(app=app_id, field=field):
+                    self.assertNotIn(field, required)
+                    self.assertNotIn("default", prop)
+                    self.assertNotIn(field, configuration)
+        self.assertGreater(found, 0)
+
+    def test_apps_with_a_model_prefer_the_litellm_implementation(self):
+        for app_id in app_ids():
+            spec = load_blueprint(app_id)["spec"]
+            if not any((prop.get("x-rustic-profile") or {}).get("required_type") == LLM_TYPE
+                       for _, prop in launch_fields({"spec": spec})):
+                continue
+            with self.subTest(app=app_id):
+                preferred = load_package_file(app_id, "manifest.json").get("preferred_implementation") or {}
+                self.assertEqual(preferred.get("llm"), "ai.rustic.litellm-chat")
+
+    def test_multi_llm_launches_with_its_responders_from_the_bindings(self):
         spec = load_blueprint("ai.rustic.multi-llm")["spec"]
         configuration = spec["configuration"]
         schema = spec["configuration_schema"]["properties"]
-        self.assertEqual(configuration["model_1"], "llm")
-        self.assertEqual(configuration["model_2"], "llm")
         self.assertEqual(configuration["model_1_system_prompt"], schema["model_1_system_prompt"]["default"])
         self.assertEqual(configuration["model_2_system_prompt"], schema["model_2_system_prompt"]["default"])
         self.assertNotIn("analyser_model", configuration)
-        self.assertIn("llm", configuration["dynamic_models"])
-
-    def test_multi_llm_offers_only_the_default_profile_and_presets_from_here(self):
-        # Studio preselects the listed models the organization has and skips
-        # the rest, so the list names profile ids a host can have: `llm`, its
-        # default model, and presets of the implementations published here.
-        presets = {preset.get("id") for impl in implementations().values() for preset in impl.get("presets") or []}
-        for key in load_blueprint("ai.rustic.multi-llm")["spec"]["configuration"]["dynamic_models"]:
-            self.assertIn(key, presets | {"llm"})
+        # The models /add-agent offers are chosen at launch; none are preset.
+        self.assertNotIn("dynamic_models", configuration)
+        self.assertEqual(schema["dynamic_models"]["x-rustic-profile"]["target"]["kind"], "runtime_catalog")
 
     def test_uniko_research_waits_for_every_scrape_and_memory_ingest_before_synthesis(self):
         blueprint = load_blueprint("ai.rustic.uniko-research")
@@ -337,17 +396,17 @@ class DependencyChoices(unittest.TestCase):
         self.assertIn("rustic_ai.playwright.agent.WebScrapingCompleted", formats)
         self.assertIn("rustic_ai.uniko_agent.models.IngestOutcome", formats)
         self.assertIn("rustic_ai.core.agents.eip.aggregating_agent.AggregatedMessages", formats)
-        self.assertEqual(spec["configuration"]["query_agent_llm"], "llm")
-        self.assertEqual(spec["configuration"]["synthesis_agent_llm"], "llm")
+        self.assertNotIn("query_agent_llm", spec["configuration"])
+        self.assertNotIn("synthesis_agent_llm", spec["configuration"])
         context_agent = agents["question_context_agent"]
         self.assertEqual(context_agent["class_name"], LLM_AGENT)
         self.assertEqual(context_agent["additional_topics"], ["question_context"])
         selector = spec["configuration_schema"]["properties"]["question_context_agent_llm"]
         self.assertEqual(selector["title"], "Context Model")
-        self.assertEqual(selector["default"], "llm")
+        self.assertNotIn("default", selector)
         self.assertEqual(selector["x-rustic-profile"]["target"],
                          {"kind": "agent_dependency", "agent_id": "question_context_agent", "dependency_key": "llm"})
-        self.assertEqual(spec["configuration"]["question_context_agent_llm"], "llm")
+        self.assertNotIn("question_context_agent_llm", spec["configuration"])
         self.assertEqual(spec["configuration"]["max_research_attempts"], 3)
         self.assertEqual(spec["configuration_schema"]["properties"]["max_research_attempts"], {
             "type": "integer",
@@ -395,17 +454,32 @@ class DependencyChoices(unittest.TestCase):
                 self.assertEqual(field["x-rustic-profile"]["target"],
                                  {"kind": "agent_dependency", "agent_id": "serp_agent", "dependency_key": "search"})
 
-    def test_researcher_asks_for_a_synchronous_filesystem_and_compact_chunks(self):
+    def test_researcher_asks_for_a_synchronous_filesystem_and_any_splitter(self):
         # VectorAgent opens documents with the synchronous fsspec API, which
-        # fails on an asynchronous filesystem; BGE Small embeds at most 512
-        # tokens at a time. Both needs are shared, so the app states the
-        # capabilities instead of binding a profile at launch.
+        # fails on an asynchronous filesystem, so the app states the
+        # capability. It asks nothing of the splitter: the splitter fits its
+        # chunks to the embeddings bound beside it (BGE Small embeds at most
+        # 512 tokens at a time).
         manifest = load_package_file("ai.rustic.researcher", "manifest.json")
         stated = stated_needs(manifest)["Vector Agent"]
         self.assertIn("synchronous", stated["filesystem"][1])
-        self.assertIn("compact-chunks", stated["textsplitter"][1])
+        self.assertNotIn("textsplitter", stated)
         properties = load_blueprint("ai.rustic.researcher")["spec"]["configuration_schema"]["properties"]
         self.assertEqual(set(properties), {"serp_agent_search"})
+
+    def test_text_splitter_fits_chunks_to_the_embeddings_bound_beside_it(self):
+        impls = implementations()
+        splitter = impls["ai.rustic.recursive-text-splitter"]
+        self.assertEqual(splitter["needs"], [{
+            "key": "embeddings",
+            "type": "rustic_ai.core.guild.agent_ext.depends.embeddings.embeddings.Embeddings",
+            "optional": True,
+        }])
+        embeddings = impls["ai.rustic.openai-embeddings"]
+        limit = embeddings["properties_schema"]["properties"]["max_input_tokens"]
+        self.assertTrue(limit["x-rustic-not-credential"])
+        # The splitter reads the limit from the release that fits chunks to it.
+        self.assertEqual(splitter["package"], embeddings["package"])
 
     def test_preferred_implementations_exist_and_offer_the_capabilities_asked_for(self):
         impls = implementations()

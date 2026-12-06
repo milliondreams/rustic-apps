@@ -1,0 +1,1 @@
+($.context.workflow_kind = "gateway_research" ? {"topics":"outbound","format":"rustic_ai.showcase.uniko_research.ResearchResults","payload":{"correlation_id":$.context.correlation_id,"answer":"The Synthesis Model could not evaluate the available evidence.","success":false}} : null)

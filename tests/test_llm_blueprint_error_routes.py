@@ -11,7 +11,11 @@ from blueprints import BLUEPRINT_DIR
 LLM_AGENT = "rustic_ai.llm_agent.llm_agent.LLMAgent"
 REACT_AGENT = "rustic_ai.llm_agent.react.react_agent.ReActAgent"
 CONVERSATION_AGENT = "rustic_ai.uniko_agent.conversation.ConversationMemoryAgent"
-LLM_AGENT_TYPES = {LLM_AGENT, REACT_AGENT, CONVERSATION_AGENT}
+DATA_ANALYST_AGENT = "rustic_ai.pandas_analyst.agent.DataAnalystAgent"
+LLM_AGENT_TYPES = {LLM_AGENT, REACT_AGENT, CONVERSATION_AGENT, DATA_ANALYST_AGENT}
+# The topic a G2G gateway returns answers to another guild from; a route
+# there tells that guild, not the user.
+GATEWAY_TOPIC = "outbound"
 CHAT_ERROR = "rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionError"
 CHAT_RESPONSE = (
     "rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionResponse"
@@ -38,10 +42,12 @@ def load_blueprints():
 
 
 def matching_error_routes(agent, routes):
+    """The routes that show an agent's ChatCompletionError to the user."""
     return [
         route
         for route in routes
         if route.get("message_format") == CHAT_ERROR
+        and (route.get("destination") or {}).get("topics") != GATEWAY_TOPIC
         and (
             route.get("agent_type") == agent["class_name"]
             or route.get("agent", {}).get("name") == agent["name"]

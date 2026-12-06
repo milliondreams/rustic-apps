@@ -12,6 +12,4 @@ agents:
 routes: !include routes.yaml
 configuration_schema: !include launch-form.yaml
 configuration:
-  planner_agent_llm: llm
-  stylist_agent_llm: llm
-  critic_agent_llm: llm
+  vertex_location: us-central1

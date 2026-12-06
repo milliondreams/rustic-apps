@@ -7,7 +7,7 @@ entries:
   class_name: rustic_ai.fact_checker.agent.FactCheckerAgent
   description: Checks debaters' claims against Google Fact Check Tools and rates them
   runtime: uvx
-  package: rusticai-fact-checker
+  package: rusticai-fact-checker==1.5.2
   requirements:
     secrets:
     - key: GOOGLE_CLOUD_API_KEY

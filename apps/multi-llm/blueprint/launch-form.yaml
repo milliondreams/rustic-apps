@@ -126,11 +126,8 @@ properties:
         catalog_key: dynamic_models
         dependency_key: llm
 required:
-  - model_1
   - model_1_name
   - model_1_system_prompt
-  - model_2
   - model_2_name
   - model_2_system_prompt
-  - dynamic_models
 additionalProperties: false

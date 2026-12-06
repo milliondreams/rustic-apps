@@ -4,6 +4,7 @@ schema: 2
 id: ai.rustic.uniko-research
 version: 13.0.0
 publisher: Rustic AI
+created: 2026-07-21
 listing:
   name: Uniko Research Guild
   short_description: Advanced research guild with persistent memory using Uniko cognitive memory system,
@@ -13,6 +14,9 @@ listing:
     - memory
     - uniko
     - knowledge-base
+engines:
+  forge: ">=0.10.0"
+
 blueprint:
   entry: blueprint/guild.yaml
   exposure: public

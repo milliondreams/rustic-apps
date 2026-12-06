@@ -6,6 +6,8 @@
 #     must never change);
 #   - an implementation that changed without a new version, compared with
 #     the branch a pull request targets (Studio copies them from here);
+#   - an implementation without a properties_schema, or with a preset whose
+#     properties don't fit it (Forge refuses such a profile when it's saved);
 #   - apps whose registry entries for one agent class differ without a
 #     reason in tools/registry-differences.yaml;
 #   - an app that doesn't validate or pack, or an implementation that
@@ -90,6 +92,9 @@ jobs:
         with:
           version: '0.13.12'
           enable-cache: false
+
+      - name: Check that every implementation's presets fit its properties schema
+        run: uv run --no-project --python 3.13 --with 'pyyaml==6.0.4' --with 'jsonschema==4.26.0' make check-properties PYTHON=python
 
       - name: Check that the apps' copies of shared agent entries match
         run: uv run --no-project --python 3.13 --with 'pyyaml==6.0.4' make check-registries PYTHON=python

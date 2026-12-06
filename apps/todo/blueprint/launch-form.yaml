@@ -4,7 +4,6 @@ properties:
   task_orchestrator_llm:
     type: string
     title: Task Orchestrator model
-    default: llm
     x-rustic-profile:
       selection: single
       required_type: rustic_ai.core.guild.agent_ext.depends.llm.llm.LLM
@@ -16,5 +15,3 @@ properties:
         agent_id: task_orchestrator
         dependency_key: llm
 additionalProperties: false
-required:
-  - task_orchestrator_llm

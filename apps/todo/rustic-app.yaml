@@ -4,6 +4,7 @@ schema: 2
 id: ai.rustic.todo
 version: 12.0.0
 publisher: Rustic AI
+created: 2026-03-23
 listing:
   name: Todo Guild
   short_description: Central task management guild with G2G support for cross-guild task delegation. Acts
@@ -12,6 +13,9 @@ listing:
     - Productivity
     - Task Management
     - G2G
+engines:
+  forge: ">=0.10.0"
+
 blueprint:
   entry: blueprint/guild.yaml
   exposure: public
@@ -21,3 +25,8 @@ blueprint:
     - Add a task to review the pull request
     - What's my next task?
     - Mark task as done
+
+# Implementations the app suggests for its needs; Studio offers them first
+# when a need isn't bound yet. A launch field may pick another model.
+preferred_implementation:
+  llm: ai.rustic.litellm-chat

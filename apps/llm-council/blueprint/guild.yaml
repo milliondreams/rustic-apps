@@ -5,10 +5,6 @@ description: Don't settle for a single perspective. Get independent answers from
 properties: {}
 configuration_schema: !include launch-form.yaml
 configuration:
-  council_member_1: llm
-  council_member_2: llm
-  council_member_3: llm
-  chairman_model: llm
   council_member_1_system_prompt: !code ../prompts/council-member-1-system-prompt.md
   council_member_2_system_prompt: !code ../prompts/council-member-2-system-prompt.md
   council_member_3_system_prompt: !code ../prompts/council-member-3-system-prompt.md

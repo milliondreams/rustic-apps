@@ -1,0 +1,36 @@
+# A second test implementation for the end-to-end test (tests/e2e), never for
+# Studio or the store: the model "from another implementation" that Multi-LLM's
+# /add-agent adds. It is test.rustic-e2e.echo-llm with the previous
+# rusticai-litellm release, so its resolver package differs from the chat's
+# other models and an agent bound to it gets an environment of its own.
+id: test.rustic-e2e.echo-llm-alt
+version: 1.0.0
+display_name: E2E echo model, other implementation (local fake server)
+description: Answers from a fake OpenAI-compatible server the end-to-end test runs on 127.0.0.1.
+class_name: rustic_ai.litellm.agent_ext.llm.LiteLLMResolver
+provided_type: rustic_ai.core.guild.agent_ext.depends.llm.llm.LLM
+package: rusticai-litellm==1.5.0
+capabilities:
+- chat
+- tools
+properties_schema:
+  type: object
+  title: E2E echo model settings
+  additionalProperties: false
+  properties:
+    model:
+      type: string
+      title: Model
+      description: hosted_vllm/<name>; the fake server puts the name in every reply.
+      minLength: 1
+    conf:
+      type: object
+      title: Call settings
+      additionalProperties: false
+      default: {}
+      properties:
+        base_url:
+          type: string
+          title: Base URL
+          description: The fake server's address, http://127.0.0.1:<port>/v1.
+  required: [model, conf]

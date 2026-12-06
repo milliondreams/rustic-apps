@@ -5,21 +5,12 @@ properties:
   conversation_history_size: 10
 configuration_schema: !include launch-form.yaml
 configuration:
-  model_1: llm
   model_1_name: Model 1
   model_1_system_prompt: Answer the user's request clearly. You are one of several models in a multi-model
     comparison.
-  model_2: llm
   model_2_name: Model 2
   model_2_system_prompt: Answer the user's request clearly. You are one of several models in a multi-model
     comparison.
-  # The default model, then presets of ai.rustic.litellm-chat. Studio
-  # preselects the ones the organization has set up and skips the rest.
-  dynamic_models:
-    - llm
-    - llm_openai
-    - llm_anthropic_sonnet
-    - llm_gemini
 dependency_map: {}
 agents:
   - !include agents/model-agent-1.yaml

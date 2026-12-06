@@ -7,6 +7,7 @@ id: ai.rustic.starter-chat
 version: 1.0.0
 publisher: Rustic AI
 license: Apache-2.0
+created: 2026-12-03
 
 listing:
   name: Starter Chat
@@ -22,7 +23,7 @@ listing:
   icon: assets/icon.svg
 
 engines:
-  forge: ">=0.8.3"
+  forge: ">=0.10.0"
 
 blueprint:
   entry: blueprint/guild.yaml
@@ -31,3 +32,8 @@ blueprint:
   starter_prompts:
     - Give me three ideas for a weekend project.
     - Rewrite this to sound friendlier
+
+# Implementations the app suggests for its needs; Studio offers them first
+# when a need isn't bound yet. A launch field may pick another model.
+preferred_implementation:
+  llm: ai.rustic.litellm-chat

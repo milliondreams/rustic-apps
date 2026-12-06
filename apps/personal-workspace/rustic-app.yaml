@@ -4,6 +4,7 @@ schema: 2
 id: ai.rustic.personal-workspace
 version: 4.0.0
 publisher: Rustic AI
+created: 2026-01-21
 listing:
   name: Personal Workspace
   short_description: Your personal workspace assistant that integrates with Notion and Playwright to help
@@ -13,6 +14,9 @@ listing:
     - MCP
     - Productivity
     - Workspace
+engines:
+  forge: ">=0.10.0"
+
 blueprint:
   entry: blueprint/guild.yaml
   exposure: private
@@ -23,3 +27,8 @@ blueprint:
     - Navigate to a website and capture the text
     - Create a Notion page from web content
     - Browse a URL and summarize it in Notion
+
+# Implementations the app suggests for its needs; Studio offers them first
+# when a need isn't bound yet. A launch field may pick another model.
+preferred_implementation:
+  llm: ai.rustic.litellm-chat

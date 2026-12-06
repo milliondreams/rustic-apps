@@ -12,7 +12,6 @@ properties:
   actor_1_agent_llm:
     type: string
     title: Actor 1 model
-    default: llm
     x-rustic-profile:
       selection: single
       required_type: rustic_ai.core.guild.agent_ext.depends.llm.llm.LLM
@@ -26,7 +25,6 @@ properties:
   actor_2_agent_llm:
     type: string
     title: Actor 2 model
-    default: llm
     x-rustic-profile:
       selection: single
       required_type: rustic_ai.core.guild.agent_ext.depends.llm.llm.LLM
@@ -58,5 +56,3 @@ properties:
 required:
   - actor_1
   - actor_2
-  - actor_1_agent_llm
-  - actor_2_agent_llm

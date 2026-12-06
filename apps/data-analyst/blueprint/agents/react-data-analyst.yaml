@@ -1,7 +1,7 @@
 id: react_data_analyst
 name: Data Analyst Agent
 description: A ReAct-based agent that can load, query, and analyze datasets using pandas and SQL
-class_name: rustic_ai.llm_agent.react.react_agent.ReActAgent
+class_name: rustic_ai.pandas_analyst.agent.DataAnalystAgent
 additional_topics:
   - react_data_analyst
 properties:
@@ -16,10 +16,6 @@ properties:
       sample_rows: 5
   toolset:
     kind: rustic_ai.pandas_analyst.react_toolset.DataAnalystReActToolset
-    filesystem_base_path: /
-    filesystem_protocol: file
-    filesystem_options:
-      auto_mkdir: true
 listen_to_default_topic: true
 act_only_when_tagged: false
 predicates: {}

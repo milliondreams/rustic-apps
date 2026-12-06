@@ -7,6 +7,8 @@
 #   make pack-deps         write dist/<id>-<version>.rdep for every dependency
 #                          implementation in implementations/ (needs Forge
 #                          0.10.0 or later, the first with `forge dep`)
+#   make prune-dist        remove packages in dist/ a newer version of the same
+#                          id supersedes (pack and pack-deps warn about them)
 #   make sign KEY=...      sign every packed app and implementation with an
 #                          Ed25519 key
 #   make sign SIGSTORE=1   sign keylessly with Sigstore (CI, or a browser sign-in)
@@ -20,8 +22,13 @@
 #   make check-implementations
 #                          fail if an implementation differs from BASE (main)
 #                          but keeps its version
-#   make check-registries  fail if apps' registry entries for one class differ,
-#                          unless tools/registry-differences.yaml says why
+#   make check-properties  fail unless every implementation has a
+#                          properties_schema that every preset's properties
+#                          fit, and that names no credential (needs PyYAML
+#                          and jsonschema)
+#   make check-registries  fail if a registry entry installs a package without
+#                          an exact (==) pin, or if apps' entries for one class
+#                          differ, unless tools/registry-differences.yaml says why
 #                          (tools/registry_entries.py pin sets a package in
 #                          every app; needs PyYAML)
 #   make blueprints        write each packed app's blueprint to
@@ -37,6 +44,11 @@
 #                          model (tests/todo_react; needs rusticai-core,
 #                          rusticai-llm-agent, pytest and PyYAML, and make
 #                          pack blueprints)
+#   make e2e               install Todo and Multi-LLM from a local store into a
+#                          Forge built from FORGE_SRC and configured as Rustic
+#                          Studio is (STUDIO_RESOURCES), and run them on a fake
+#                          model (tests/e2e; needs uv, Python 3.13 and Go, and
+#                          skips without them)
 #   make releases          write REPO's releases to build/releases.jsonl
 #                          (needs gh, signed in)
 #   make unreleased        list the apps whose version no release has
@@ -55,7 +67,8 @@
 #   make pack APPS="$(make -s unreleased)"
 #
 # sign, verify, sbom and install work on the packages already in dist/ and
-# fail if there are none (sign and verify take the .rdep files there too). They never repack, so a signed package stays
+# fail if there are none (sign and verify take the .rdep files there too, and
+# work with only those). They never repack, so a signed package stays
 # signed. Signing replaces a package's existing signatures.
 #
 # Packing locks agent packages, which needs network access (or a warm uv
@@ -88,6 +101,9 @@ REPO ?= rustic-ai/rustic-apps
 RELEASES := build/releases.jsonl
 # A node_modules folder with DiceBear, for store-icons; empty uses Node's own lookup.
 DICEBEAR ?=
+# For e2e: a Forge checkout to build, and Studio's electron-resources folder.
+FORGE_SRC ?= ../forge
+STUDIO_RESOURCES ?= ../rustic-ui/electron-resources
 
 APPS ?= $(patsubst %/rustic-app.yaml,%,$(wildcard apps/*/rustic-app.yaml))
 DEPS ?= $(wildcard $(IMPLEMENTATIONS)/*.yaml)
@@ -97,8 +113,10 @@ TRUST_FLAGS := $(if $(TRUST),--trust "$(TRUST)")
 
 # Sets "$@" to the packages in dist/, or fails if there are none.
 PACKAGES = set -- dist/*.rustic; test -e "$$1" || { echo "no packages in dist/: run make pack first" >&2; exit 1; }
+# Fails unless dist/ holds an app package or a dependency implementation.
+ANY_PACKAGES = set -- dist/*.rustic dist/*.rdep; for f in "$$@"; do test -e "$$f" && exit 0; done; echo "no packages in dist/: run make pack or make pack-deps first" >&2; exit 1
 
-.PHONY: validate pack pack-deps sign verify sbom install check-host check-implementations check-registries blueprints route-tests app-tests todo-tests releases unreleased unreleased-deps unlisted check-versions store-icons clean
+.PHONY: validate pack pack-deps prune-dist sign verify sbom install check-host check-implementations check-properties check-registries blueprints route-tests app-tests todo-tests e2e releases unreleased unreleased-deps unlisted check-versions store-icons clean
 
 validate:
 	@set -e; for app in $(APPS); do "$(FORGE)" app validate "$$app" $(HOST_FLAGS); done
@@ -106,20 +124,27 @@ validate:
 pack:
 	@mkdir -p dist
 	@set -e; for app in $(APPS); do "$(FORGE)" app pack "$$app" -o dist $(HOST_FLAGS) $(PACK_FLAGS); done
+	@$(PYTHON) tools/dist_versions.py dist
 
 pack-deps:
 	@"$(FORGE)" --help 2>&1 | grep -Eq '^[[:space:]]+dep[[:space:]]' || { echo "$(FORGE) has no 'forge dep' command: pack-deps needs Forge 0.10.0 or later" >&2; exit 1; }
 	@mkdir -p dist
 	@set -e; for dep in $(DEPS); do "$(FORGE)" dep pack "$$dep" -o dist; done
+	@$(PYTHON) tools/dist_versions.py dist
+
+prune-dist:
+	@$(PYTHON) tools/dist_versions.py dist --remove
 
 sign:
 	@test -z "$(KEY)" || test -z "$(SIGSTORE)" || { echo "set KEY or SIGSTORE, not both" >&2; exit 1; }
 	@test -n "$(KEY)$(SIGSTORE)" || { echo "set KEY=<file.key> or SIGSTORE=1" >&2; exit 1; }
-	@set -e; $(PACKAGES); for pkg in "$$@"; do "$(FORGE)" app sign "$$pkg" $(SIGN_FLAGS) --replace; done
+	@$(ANY_PACKAGES)
+	@set -e; for pkg in dist/*.rustic; do test -e "$$pkg" || continue; "$(FORGE)" app sign "$$pkg" $(SIGN_FLAGS) --replace; done
 	@set -e; for dep in dist/*.rdep; do test -e "$$dep" || continue; "$(FORGE)" dep sign "$$dep" $(SIGN_FLAGS) --replace; done
 
 verify:
-	@set -e; $(PACKAGES); for pkg in "$$@"; do echo "$$pkg"; "$(FORGE)" app verify "$$pkg" --require "$(VERIFY_REQUIRE)" $(TRUST_FLAGS); done
+	@$(ANY_PACKAGES)
+	@set -e; for pkg in dist/*.rustic; do test -e "$$pkg" || continue; echo "$$pkg"; "$(FORGE)" app verify "$$pkg" --require "$(VERIFY_REQUIRE)" $(TRUST_FLAGS); done
 	@set -e; for dep in dist/*.rdep; do test -e "$$dep" || continue; echo "$$dep"; "$(FORGE)" dep verify "$$dep" --require "$(VERIFY_REQUIRE)" $(TRUST_FLAGS); done
 
 sbom:
@@ -138,6 +163,9 @@ check-host:
 check-implementations:
 	@$(PYTHON) tools/release_plan.py check-implementations "$(BASE)"
 
+check-properties:
+	@$(PYTHON) tools/check_properties_schemas.py "$(IMPLEMENTATIONS)"
+
 check-registries:
 	@$(PYTHON) tools/registry_entries.py check
 
@@ -152,6 +180,9 @@ app-tests:
 
 todo-tests:
 	@$(PYTHON) -m pytest -q -p no:cacheprovider tests/todo_react/test_todo_react_flow.py
+
+e2e:
+	@FORGE_SRC="$(FORGE_SRC)" STUDIO_RESOURCES="$(STUDIO_RESOURCES)" tests/e2e/run.sh
 
 releases:
 	@mkdir -p build

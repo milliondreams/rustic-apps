@@ -81,9 +81,14 @@ apps/<app>/
 `apps/starter-chat` is the reference. It has every common part:
 
 - `rustic-app.yaml` sets `schema: 2`, the `id` (reverse-DNS), `version`,
-  `publisher`, `license`, the `listing` (name, tagline, descriptions,
-  `great_for`, category, tags, icon), `engines.forge`, and the `blueprint`
-  section (`entry`, `exposure`, `intro`, `starter_prompts`).
+  `publisher`, `license`, `created`, the `listing` (name, tagline,
+  descriptions, `great_for`, category, tags, icon), `engines.forge`, and
+  the `blueprint` section (`entry`, `exposure`, `intro`, `starter_prompts`).
+- `created` is the day the app was first made, as `YYYY-MM-DD`. It stays
+  the same across versions; the store shows it on the app's page. `pack`
+  copies it into the package and stamps the time of the build as
+  `updated_at` (or `SOURCE_DATE_EPOCH`, when set, so a rebuild gives the
+  same bytes). `pack` refuses a creation date after the build.
 - `blueprint/guild.yaml` is the guild spec. It includes the launch form,
   the agents and the routes.
 - `blueprint/launch-form.yaml` is the form shown at launch. Fields with
@@ -168,13 +173,22 @@ may bind only a need its agent uses at agent scope, such as each model's
 shared by every agent and bound once, in Studio; Forge refuses a launch
 field that binds one. `make app-tests` checks every app for it.
 
-A launch field's `default` names a profile id. Studio leaves the field empty
-when the organization has no profile with that id, so use ids a host can
-have: `llm`, the host's default model, or a preset id from
-`implementations/`.
+A model launch field is an optional, per-launch choice: leave it out of
+`required` and give it no `default`. Left empty, the need falls through to
+the app's binding or the organization's default, and the launch preflight
+asks for a binding when there is neither, offering the app's
+`preferred_implementation` first. A required field, or a default naming a
+profile id such as `llm` (which only some hosts have), binds the need at
+launch level instead: the app and organization bindings never reach the
+agent, and Forge refuses the launch when no profile has that id. Name the
+implementation the app is meant to run with in `preferred_implementation`
+(`llm: ai.rustic.litellm-chat`). `make app-tests` checks it.
+
+Every `package` and `with_dependencies` item pins an exact version (`==`):
+`make check-registries` fails on one that doesn't.
 
 Several apps run the same class (LLMAgent is in most of them), each with its
-own copy of the entry. `make check-registries` fails when the copies
+own copy of the entry. `make check-registries` also fails when the copies
 differ, unless `tools/registry-differences.yaml` lists the class, the apps
 and why. To move a package to a new version in every app:
 
@@ -208,14 +222,16 @@ The Makefile runs them for every app, or for the folders in `APPS`:
 | `make pack-deps` | Writes `dist/<id>-<version>.rdep` for every implementation in `implementations/`. |
 | `make sbom` | Lists the packages of every package in `dist/`. |
 | `make install` | Installs the packages in `dist/` into the Forge at `SERVER` (default `http://localhost:9090`). |
+| `make prune-dist` | Removes packages in `dist/` that a newer version of the same id supersedes. `make pack` and `make pack-deps` warn about them, and `make blueprints` uses the highest version. |
 | `make sign` / `make verify` | Sign and check the packages and implementations in `dist/`. See [RELEASING.md](RELEASING.md#signing-by-hand). |
 | `make check-host` | Compares `host/` and `implementations/` with Studio's files, then runs `check-implementations`. |
 | `make check-implementations` | Fails if an implementation differs from `BASE` (default `main`) but keeps its version. |
-| `make check-registries` | Fails if two apps' entries for one agent class differ without a reason in `tools/registry-differences.yaml`. |
+| `make check-registries` | Fails if an entry's `package` or `with_dependencies` lacks an exact `==` pin, or if two apps' entries for one agent class differ without a reason in `tools/registry-differences.yaml`. |
 | `make blueprints` | Writes each packed app's blueprint to `build/blueprints/<app id>.json`, and its manifest and catalog to `build/packages/<app id>/`. |
 | `make route-tests` | Runs the blueprint route tests in `tests/` against those blueprints. |
 | `make app-tests` | Checks every packed app's launch fields, routes, registry entries and dependency choices (`tests/test_app_blueprints.py`). |
 | `make todo-tests` | Runs the Todo flow's contract tests with a scripted model (`tests/todo_react/`). |
+| `make e2e` | Runs the end-to-end test against a Forge set up as Studio sets it up (`tests/e2e/`). See [End-to-end test](#end-to-end-test). |
 | `make releases` | Writes `REPO`'s releases to `build/releases.jsonl`. |
 | `make unreleased` | Lists the apps whose version no release has published. |
 | `make unreleased-deps` | The same for implementations. |
@@ -249,7 +265,8 @@ run `make clean` first when that matters.
    other id.
 
 2. Edit `rustic-app.yaml`: the listing, `version`, and the `blueprint`
-   section. Pick a starting version, such as `0.1.0` or `1.0.0`.
+   section. Pick a starting version, such as `0.1.0` or `1.0.0`. `init`
+   sets `created` to today; leave it as it is from then on.
 
 3. Build the blueprint under `blueprint/`: agents in `blueprint/agents/`,
    routes in `blueprint/routes.yaml`, the launch form in
@@ -422,6 +439,45 @@ you touch `host/` or `implementations/`:
 make check-host
 ```
 
+### End-to-end test
+
+`make e2e` runs `tests/e2e/test_studio_live.py`. It builds Forge from
+source and starts it the way Rustic Studio does, with Studio's registry,
+implementations and platform catalog. Then it:
+
+1. packs Todo, Multi-LLM and the implementations they need, signs them
+   with a throwaway key it trusts, exports a store and serves it on
+   127.0.0.1;
+2. installs the apps from that store into a fresh Forge home;
+3. runs the launch preflight and checks for a `dependency` requirement;
+4. binds profiles of a fake model to the org and to the app;
+5. chats with Todo and checks each agent's `forge_app` and `forge_lock`,
+   and which binding wins;
+6. adds an agent with Multi-LLM's `/add-agent` from another
+   implementation.
+
+The model is a fake OpenAI-compatible server on 127.0.0.1, set up by the
+test implementations in `tests/e2e/fixtures/implementations/`. No API
+keys or network models are used. A run takes about 2 minutes once uv's
+cache holds the agents' packages.
+
+It needs uv, Python 3.13, Go, a Forge checkout and a rustic-ui checkout,
+and skips with a message when one is missing:
+
+```bash
+make e2e                                    # ../forge and ../rustic-ui
+make e2e FORGE_SRC=~/src/forge STUDIO_RESOURCES=~/src/rustic-ui/electron-resources
+E2E_KEEP=1 make e2e                         # keep the temporary Forge home and store
+PYTEST_ARGS="-k multi_llm" make e2e         # pytest arguments
+```
+
+`E2E_UV_CACHE` picks the uv cache for the agents' environments (default:
+uv's own). Forge's log is copied to `build/e2e/forge.log`.
+
+It is not in CI: Studio's resources are in the private rustic-ui
+repository, and it needs Forge features newer than the latest Forge
+release.
+
 ## Testing an app in Rustic Studio
 
 1. Pack the app. `PACK_FLAGS=--no-lock` is faster while you iterate:
@@ -489,11 +545,22 @@ the type it provides, the needs it injects itself, and ready-made profiles
 
 ```yaml
 id: ai.rustic.uniko-memory
-version: 1.0.0
+version: 1.1.0
 display_name: Uniko cognitive memory
 class_name: rustic_ai.uniko_agent.resolver.UnikoResolver
 provided_type: uniko._uniko.Agent
 package: rusticai-uniko-agent==0.1.1
+properties_schema:
+  type: object
+  additionalProperties: false
+  properties:
+    storage_path:
+      type: [string, 'null']
+      title: Storage path
+      description: Where the store is kept in the agent's filesystem; null keeps it in memory.
+      default: null
+    # ...
+  required: []
 needs:
   - key: filesystem
     type: fsspec.implementations.dirfs.DirFileSystem
@@ -504,8 +571,16 @@ presets:
       storage_path: ./memory
 ```
 
-A preset's `id` is the profile id launch forms name as defaults (`llm_openai`,
-`uniko_openai`). Credentials go under `requirements`, never in properties.
+A preset's `id` is the profile id Studio creates from it (`llm_openai`,
+`uniko_local`), which a launch field may name as its default. Credentials go under `requirements`, never in properties.
+
+`properties_schema` is the JSON schema (draft 2020-12, written as YAML) of a
+profile's properties: the resolver's constructor arguments, with a type,
+title, description and default for each, enums where the values are fixed,
+and `required`. Forge refuses a profile whose properties don't fit it.
+`make check-properties` (in CI) fails unless every implementation has one,
+every preset's properties fit it, and it declares no credential such as an
+`api_key`.
 
 Studio ships this folder as its built-in implementations, and each release
 publishes the implementations whose version no release has published, as

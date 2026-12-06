@@ -6,6 +6,8 @@ additional_topics:
   - VISUALIZER
 listen_to_default_topic: false
 properties:
+  project_id: '{{vertex_project_id}}'
+  location: '{{vertex_location}}'
   model_id: imagen-4.0-generate-001
 predicates:
   generate_image:

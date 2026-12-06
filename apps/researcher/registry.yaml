@@ -7,12 +7,12 @@ entries:
   class_name: rustic_ai.playwright.agent.PlaywrightScraperAgent
   description: Headless browser scraping agent
   runtime: uvx
-  package: rusticai-playwright
+  package: rusticai-playwright==1.5.1
 - id: ResearchManager
   class_name: rustic_ai.research_manager.agent.ResearchManager
   description: Runs the research workflow, searching the web and the vector index and answering from what it finds
   runtime: uvx
-  package: rusticai-research-manager
+  package: rusticai-research-manager==1.5.1
 - id: WebSearchAgent
   class_name: rustic_ai.serpapi.search.WebSearchAgent
   description: Web search through the selected search provider

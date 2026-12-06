@@ -7,7 +7,7 @@ additional_topics:
 listen_to_default_topic: false
 properties:
   input_formats:
-    - rustic_ai.demos.research_guild.types.ResearchRequest
+    - rustic_ai.showcase.uniko_research.ResearchRequest
   output_formats:
-    - rustic_ai.demos.research_guild.types.ResearchResults
+    - rustic_ai.showcase.uniko_research.ResearchResults
   returned_formats: []

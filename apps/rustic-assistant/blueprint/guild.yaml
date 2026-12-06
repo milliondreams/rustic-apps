@@ -13,5 +13,4 @@ agents:
   - !include agents/document-memory.yaml
 routes: !include routes.yaml
 configuration_schema: !include launch-form.yaml
-configuration:
-  memory_assistant_llm: llm
+configuration: {}

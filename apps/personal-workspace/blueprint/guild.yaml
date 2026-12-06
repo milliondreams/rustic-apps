@@ -4,8 +4,7 @@ description: Personal workspace assistant with Notion and Playwright integration
 properties: {}
 configuration_schema: !include launch-form.yaml
 configuration:
-  workspace_orchestrator_agent_llm: llm
-  summary_generator_agent_llm: llm
+  vertex_location: us-central1
 agents:
   - !include agents/notion-mcp-agent.yaml
   - !include agents/playwright-mcp-agent.yaml

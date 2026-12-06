@@ -1,10 +1,25 @@
 # The form shown when the app is launched.
 type: object
 properties:
+  vertex_project_id:
+    type: string
+    title: Google Cloud project
+    description: The project ID Imagen runs in, with the Vertex AI API enabled.
+    minLength: 1
+    maxLength: 30
+    pattern: ^[a-z][a-z0-9-]*[a-z0-9]$
+  vertex_location:
+    type: string
+    title: Vertex AI region
+    description: The region Imagen is called in, such as us-central1.
+    default: us-central1
+    minLength: 1
+    pattern: ^[a-z0-9-]+$
+    x-rustic-field:
+      advanced: true
   planner_agent_llm:
     type: string
     title: Planner model
-    default: llm
     x-rustic-profile:
       selection: single
       required_type: rustic_ai.core.guild.agent_ext.depends.llm.llm.LLM
@@ -18,7 +33,6 @@ properties:
   stylist_agent_llm:
     type: string
     title: Stylist model
-    default: llm
     x-rustic-profile:
       selection: single
       required_type: rustic_ai.core.guild.agent_ext.depends.llm.llm.LLM
@@ -32,7 +46,6 @@ properties:
   critic_agent_llm:
     type: string
     title: Critic model
-    default: llm
     x-rustic-profile:
       selection: single
       required_type: rustic_ai.core.guild.agent_ext.depends.llm.llm.LLM
@@ -43,8 +56,7 @@ properties:
         kind: agent_dependency
         agent_id: critic_agent
         dependency_key: llm
-required:
-  - planner_agent_llm
-  - stylist_agent_llm
-  - critic_agent_llm
 additionalProperties: false
+required:
+  - vertex_project_id
+  - vertex_location

@@ -4,7 +4,6 @@ properties:
   council_member_1:
     type: string
     title: Council Member 1
-    default: llm
     x-rustic-profile:
       selection: single
       required_type: rustic_ai.core.guild.agent_ext.depends.llm.llm.LLM
@@ -18,7 +17,6 @@ properties:
   council_member_2:
     type: string
     title: Council Member 2
-    default: llm
     x-rustic-profile:
       selection: single
       required_type: rustic_ai.core.guild.agent_ext.depends.llm.llm.LLM
@@ -32,7 +30,6 @@ properties:
   council_member_3:
     type: string
     title: Council Member 3
-    default: llm
     x-rustic-profile:
       selection: single
       required_type: rustic_ai.core.guild.agent_ext.depends.llm.llm.LLM
@@ -46,7 +43,6 @@ properties:
   chairman_model:
     type: string
     title: Chair model
-    default: llm
     x-rustic-profile:
       selection: single
       required_type: rustic_ai.core.guild.agent_ext.depends.llm.llm.LLM
@@ -98,10 +94,6 @@ properties:
       advanced: true
       multiline: true
 required:
-  - council_member_1
-  - council_member_2
-  - council_member_3
-  - chairman_model
   - council_member_1_system_prompt
   - council_member_2_system_prompt
   - council_member_3_system_prompt

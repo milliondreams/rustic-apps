@@ -20,9 +20,27 @@ def todo_route(message_format):
         for route in blueprint["spec"]["routes"]["steps"]
         if route.get("agent", {}).get("name") == "Todo Agent"
         and route.get("message_format") == message_format
+        and not from_gateway(route)
     ]
     assert len(matches) == 1, f"expected one Todo Agent route for {message_format}"
     return matches[0]
+
+
+def from_gateway(route):
+    return ((route.get("origin_filter") or {}).get("origin_sender") or {}).get("name") == "Gateway"
+
+
+def next_steps(message_format, origin_sender):
+    """The routes rustic-ai core applies to a Todo Agent message answering
+    one that origin_sender sent."""
+    from rustic_ai.core.messaging.core.message import AgentTag, RoutingOrigin, RoutingSlip
+
+    blueprint = json.loads(BLUEPRINT.read_text())
+    slip = RoutingSlip.model_validate(blueprint["spec"]["routes"])
+    origin = RoutingOrigin(origin_sender=origin_sender, origin_topic="TODO", origin_message_format=TODO + "AddTaskRequest")
+    return slip.get_next_steps(
+        AgentTag(id="todo_agent", name="Todo Agent"), TODO + "TodoListAgent", "handle", origin, message_format
+    )
 
 
 def evaluate(route, payload):
@@ -126,6 +144,40 @@ class TodoBlueprintRoutesTest(unittest.TestCase):
             result["payload"]["text"],
             "Your tasks weren't changed: The deadline must be after the start time.",
         )
+
+
+class TodoGatewayRoutesTest(unittest.TestCase):
+    """Requests another guild sends through the Gateway are answered back
+    through it: the answers go to the gateway's topic, which returns them."""
+
+    GATEWAY = {"id": "gateway", "name": "Gateway"}
+    ORCHESTRATOR = {"id": "task_orchestrator", "name": "Task Orchestrator"}
+
+    def test_the_gateway_listens_on_its_topic_and_returns_any_answer(self):
+        blueprint = json.loads(BLUEPRINT.read_text())
+        gateway = next(a for a in blueprint["spec"]["agents"] if a["name"] == "Gateway")
+        self.assertIn("outbound", gateway["additional_topics"])
+        self.assertEqual(gateway["properties"]["output_formats"], ["*"])
+
+    def test_answers_to_the_gateway_go_back_to_its_topic(self):
+        from rustic_ai.core.messaging.core.message import AgentTag
+
+        for name in ("TaskChangedResponse", "ListTasksResponse", "GetTaskResponse"):
+            with self.subTest(answer=name):
+                steps = next_steps(TODO + name, AgentTag(**self.GATEWAY))
+                topics = [step.destination.topics for step in steps if step.destination]
+                self.assertIn("outbound", topics)
+        errors = next_steps(ERROR_MESSAGE, AgentTag(**self.GATEWAY))
+        self.assertIn("outbound", [step.destination.topics for step in errors if step.destination])
+
+    def test_answers_to_the_orchestrator_or_the_chat_never_go_to_the_gateway(self):
+        from rustic_ai.core.messaging.core.message import AgentTag
+
+        for sender in (AgentTag(**self.ORCHESTRATOR), AgentTag(id="user_proxy", name="Alice")):
+            for name in ("TaskChangedResponse", "ListTasksResponse", "GetTaskResponse"):
+                with self.subTest(sender=sender.name, answer=name):
+                    steps = next_steps(TODO + name, sender)
+                    self.assertNotIn("outbound", [step.destination.topics for step in steps if step.destination])
 
 
 if __name__ == "__main__":

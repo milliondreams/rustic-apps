@@ -4,12 +4,16 @@ schema: 2
 id: ai.rustic.multi-llm
 version: 13.0.0
 publisher: Rustic AI
+created: 2026-01-23
 listing:
   name: Multi-LLM Guild
   short_description: Compare configured LLM profiles and add approved models dynamically.
   tags:
     - llm
     - comparison
+engines:
+  forge: ">=0.10.0"
+
 blueprint:
   entry: blueprint/guild.yaml
   exposure: private
@@ -19,3 +23,8 @@ blueprint:
     - /add-agent
   commands:
     - /add-agent
+
+# Implementations the app suggests for its needs; Studio offers them first
+# when a need isn't bound yet. A launch field may pick another model.
+preferred_implementation:
+  llm: ai.rustic.litellm-chat
