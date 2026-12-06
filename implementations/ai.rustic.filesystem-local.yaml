@@ -1,0 +1,37 @@
+# A dependency implementation: the resolver class, its package and ready-made
+# profiles (presets). Each preset id is the profile key launch forms name.
+id: ai.rustic.filesystem-local
+version: 1.0.0
+display_name: Local filesystem
+class_name: rustic_ai.core.guild.agent_ext.depends.filesystem.FileSystemResolver
+provided_type: fsspec.implementations.dirfs.DirFileSystem
+capabilities:
+- filesystem
+presets:
+- id: filesystem
+  display_name: Local Filesystem
+  provider: builtin
+  capabilities:
+  - filesystem
+  aliases:
+  - local-filesystem
+  properties:
+    path_base: /
+    protocol: file
+    storage_options:
+      auto_mkdir: true
+    asynchronous: true
+- id: filesystem_sync
+  display_name: Local Filesystem (synchronous)
+  provider: builtin
+  capabilities:
+  - filesystem
+  - synchronous
+  aliases:
+  - local-filesystem-sync
+  properties:
+    path_base: /
+    protocol: file
+    storage_options:
+      auto_mkdir: true
+    asynchronous: false

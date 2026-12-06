@@ -1,8 +1,8 @@
-# App manifest, converted from Studio's seed blueprint echo_app.json
-# (seed version label v1).
-schema: 1
+# App manifest. `forge app validate` checks it and `forge app pack` turns this
+# folder into a .rustic package.
+schema: 2
 id: ai.rustic.simple-echo
-version: 1.0.0
+version: 2.0.0
 publisher: Rustic AI
 listing:
   name: Simple Echo

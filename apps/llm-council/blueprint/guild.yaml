@@ -9,10 +9,6 @@ configuration:
   council_member_2: llm
   council_member_3: llm
   chairman_model: llm
-  council_member_1_filesystem: filesystem
-  council_member_2_filesystem: filesystem
-  council_member_3_filesystem: filesystem
-  chairman_filesystem: filesystem
   council_member_1_system_prompt: !code ../prompts/council-member-1-system-prompt.md
   council_member_2_system_prompt: !code ../prompts/council-member-2-system-prompt.md
   council_member_3_system_prompt: !code ../prompts/council-member-3-system-prompt.md

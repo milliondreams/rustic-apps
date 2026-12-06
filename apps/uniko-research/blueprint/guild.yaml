@@ -5,7 +5,7 @@ description: Advanced research guild with persistent memory using Uniko cognitiv
 properties:
   state_manager: rustic_ai.core.state.manager.diskcache_state_manager.DiskCacheStateManager
 configuration:
-  memory_agent_uniko: uniko_local_bge_small
+  memory_agent_uniko: uniko_local
   synthesis_agent_llm: llm
   query_agent_llm: llm
   question_context_agent_llm: llm
@@ -23,13 +23,4 @@ agents:
   - !include agents/research-completion-barrier.yaml
   - !include agents/gateway-agent.yaml
   - !include agents/retry-relay.yaml
-dependency_map:
-  filesystem:
-    class_name: rustic_ai.core.guild.agent_ext.depends.filesystem.FileSystemResolver
-    properties:
-      path_base: /
-      protocol: file
-      storage_options:
-        auto_mkdir: true
-      asynchronous: false
 routes: !include routes.yaml

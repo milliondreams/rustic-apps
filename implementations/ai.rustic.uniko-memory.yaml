@@ -1,0 +1,67 @@
+# A dependency implementation: the resolver class, its package and ready-made
+# profiles (presets). Each preset id is the profile key launch forms name.
+id: ai.rustic.uniko-memory
+version: 1.0.0
+display_name: Uniko cognitive memory
+class_name: rustic_ai.uniko_agent.resolver.UnikoResolver
+provided_type: uniko.Agent
+package: rusticai-uniko-agent==0.1.1
+capabilities:
+- memory
+needs:
+- key: filesystem
+  type: fsspec.implementations.dirfs.DirFileSystem
+presets:
+- id: uniko_local
+  display_name: Uniko memory (no LLM)
+  description: Persistent cognitive memory, stored per agent, with no language model or key
+  provider: uniko
+  capabilities:
+  - memory
+  aliases:
+  - uniko-local
+  properties:
+    storage_path: ./memory
+    streaming: false
+- id: uniko
+  display_name: Uniko cognitive memory
+  description: Persistent cognitive memory, stored per agent
+  provider: uniko
+  capabilities:
+  - memory
+  aliases:
+  - uniko-memory
+  properties:
+    storage_path: ./memory
+    llm_spec:
+      alias: openai
+      model_id: gpt-4.1
+      key_env: OPENAI_API_KEY
+    streaming: false
+  requirements:
+    secrets:
+    - key: OPENAI_API_KEY
+      env: OPENAI_API_KEY
+      label: OpenAI API Key
+      optional: false
+- id: uniko_openai
+  display_name: Uniko with OpenAI GPT-4.1
+  description: Persistent cognitive memory using OpenAI
+  provider: openai
+  capabilities:
+  - memory
+  aliases:
+  - uniko-openai
+  properties:
+    storage_path: ./memory
+    llm_spec:
+      alias: openai
+      model_id: gpt-4.1
+      key_env: OPENAI_API_KEY
+    streaming: false
+  requirements:
+    secrets:
+    - key: OPENAI_API_KEY
+      env: OPENAI_API_KEY
+      label: OpenAI API Key
+      optional: false

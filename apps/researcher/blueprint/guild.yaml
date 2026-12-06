@@ -9,10 +9,5 @@ agents:
   - !include agents/playwright-agent.yaml
 routes: !include routes.yaml
 configuration:
-  research_manager_llm: llm
-  vector_agent_vectorstore: vectorstore
-  vector_agent_filesystem: filesystem_sync
-  vector_agent_textsplitter: textsplitter_compact
-  playwright_agent_filesystem: filesystem
   serp_agent_search: search
 configuration_schema: !include launch-form.yaml

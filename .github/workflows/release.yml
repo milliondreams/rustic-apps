@@ -87,6 +87,7 @@ jobs:
       contents: read
     outputs:
       apps: ${{ steps.plan.outputs.apps }}
+      deps: ${{ steps.plan.outputs.deps }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -105,14 +106,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           apps="$(make -s unreleased | tr '\n' ' ' | sed 's/ *$//')"
-          if [ -z "$apps" ]; then
-            echo "::error::Nothing to release: every app's version is already published. Bump the version of each app to publish in its rustic-app.yaml."
+          deps="$(make -s unreleased-deps | tr '\n' ' ' | sed 's/ *$//')"
+          if [ -z "$apps" ] && [ -z "$deps" ]; then
+            echo "::error::Nothing to release: every app's and implementation's version is already published. Bump the version of each one to publish."
             exit 1
           fi
           echo "apps=${apps}" >> "$GITHUB_OUTPUT"
+          echo "deps=${deps}" >> "$GITHUB_OUTPUT"
           {
             echo "### Apps to publish"
             printf '%s\n' $apps | sed 's/^/- /'
+            echo
+            echo "### Dependency implementations to publish"
+            printf '%s\n' $deps | sed 's/^/- /'
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
   tag:
@@ -266,19 +272,25 @@ jobs:
         with:
           pinned: ${{ vars.FORGE_VERSION }}
 
-      - name: Validate every app, then pack the planned ones with locks and SBOMs
+      - name: Validate every app, then pack the planned apps with locks and SBOMs, and the planned implementations
         env:
           PLANNED: ${{ needs.plan.outputs.apps }}
+          PLANNED_DEPS: ${{ needs.plan.outputs.deps }}
         run: |
           make validate
-          make pack APPS="$PLANNED"
-          make sbom
+          if [ -n "$PLANNED" ]; then
+            make pack APPS="$PLANNED"
+            make sbom
+          fi
+          make pack-deps DEPS="$PLANNED_DEPS"
 
       - name: Keep the packages for the sign job
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: unsigned-packages
-          path: dist/*.rustic
+          path: |
+            dist/*.rustic
+            dist/*.rdep
           if-no-files-found: error
           retention-days: 1
 
@@ -319,17 +331,28 @@ jobs:
 
       - name: Sign with Sigstore and check the signatures
         run: |
-          set -- dist/*.rustic
-          test -e "$1" || { echo "::error::no packages to sign"; exit 1; }
-          for pkg in "$@"; do
+          shopt -s nullglob
+          apps=(dist/*.rustic)
+          deps=(dist/*.rdep)
+          if [ ${#apps[@]} -eq 0 ] && [ ${#deps[@]} -eq 0 ]; then
+            echo "::error::no packages to sign"
+            exit 1
+          fi
+          for pkg in "${apps[@]}"; do
             forge app sign "$pkg" --sigstore --replace
             forge app verify "$pkg" --require verified --trust trust/trusted-publishers.yaml
+          done
+          for dep in "${deps[@]}"; do
+            forge dep sign "$dep" --sigstore --replace
+            forge dep verify "$dep" --require verified --trust trust/trusted-publishers.yaml
           done
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: signed-packages
-          path: dist/*.rustic
+          path: |
+            dist/*.rustic
+            dist/*.rdep
           if-no-files-found: error
 
   release:
@@ -347,14 +370,27 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          shopt -s nullglob
+          apps=(dist/*.rustic)
+          deps=(dist/*.rdep)
           {
-            echo "Apps published in this release:"
-            echo
-            for pkg in dist/*.rustic; do
-              echo "- \`$(basename "$pkg" .rustic)\`"
-            done
+            if [ ${#apps[@]} -gt 0 ]; then
+              echo "Apps published in this release:"
+              echo
+              for pkg in "${apps[@]}"; do
+                echo "- \`$(basename "$pkg" .rustic)\`"
+              done
+              echo
+            fi
+            if [ ${#deps[@]} -gt 0 ]; then
+              echo "Dependency implementations published in this release:"
+              echo
+              for dep in "${deps[@]}"; do
+                echo "- \`$(basename "$dep" .rdep)\`"
+              done
+            fi
           } > notes.md
-          gh release create "$GITHUB_REF_NAME" dist/*.rustic \
+          gh release create "$GITHUB_REF_NAME" "${apps[@]}" "${deps[@]}" \
             --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "$GITHUB_REF_NAME" --notes-file notes.md --generate-notes
 

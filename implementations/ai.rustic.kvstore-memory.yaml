@@ -1,0 +1,17 @@
+# A dependency implementation: the resolver class, its package and ready-made
+# profiles (presets). Each preset id is the profile key launch forms name.
+id: ai.rustic.kvstore-memory
+version: 1.0.0
+display_name: In-memory KV store
+class_name: rustic_ai.core.guild.agent_ext.depends.kvstore.InMemoryKVStoreResolver
+provided_type: rustic_ai.core.guild.agent_ext.depends.kvstore.base.BaseKVStore
+capabilities:
+- kvstore
+presets:
+- id: kvstore
+  display_name: In-memory KV Store
+  provider: builtin
+  capabilities:
+  - kvstore
+  aliases:
+  - memory-kv

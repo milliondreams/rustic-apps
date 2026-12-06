@@ -6,7 +6,6 @@ configuration_schema: !include launch-form.yaml
 configuration:
   react_data_analyst_llm: llm
   codex_enrichment_llm_llm: llm
-  codex_enrichment_llm_filesystem: filesystem
 agents:
   - !include agents/react-data-analyst.yaml
   - !include agents/codex-enrichment-llm.yaml

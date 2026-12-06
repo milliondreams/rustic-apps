@@ -7,9 +7,10 @@ how the app store follows. For adding and changing apps, see
 
 ## What a release is
 
-A release publishes the apps whose version no earlier release has
-published. It packs each of them into a `.rustic` package, signs it with
-Sigstore in CI, attaches the packages to a GitHub release of
+A release publishes the apps and dependency implementations whose version
+no earlier release has published. It packs each app into a `.rustic`
+package and each implementation (`implementations/*.yaml`) into a `.rdep`
+package, signs them with Sigstore in CI, attaches them to a GitHub release of
 `rustic-ai/rustic-apps`, and rebuilds the app store at
 <https://apps.rustic.ai/>, which Rustic Studio reads.
 
@@ -52,9 +53,10 @@ was signed from. A tag is never reused, even if its release failed.
 
 - [ ] Every app to publish has a new `version` in its `rustic-app.yaml`,
       and `listing.release_notes` says what changed.
-- [ ] Seeded apps changed with a major version bump, and their seed files
-      were copied to rustic-ui (`make check-seed`).
-- [ ] `host/` matches Studio's files (`make check-host`).
+- [ ] Every changed implementation in `implementations/` has a new
+      `version`; `make -s unreleased-deps` lists the ones the release
+      publishes as signed `.rdep` packages.
+- [ ] `host/` and `implementations/` match Studio's files (`make check-host`).
 - [ ] The pull requests are merged to `main` and the check workflow passed
       on `main`.
 - [ ] The check workflow's summary, or `make -s unreleased`, lists exactly
@@ -118,10 +120,11 @@ Checks out the full history with tags, then:
 
 - `make check-versions` fails if a published app changed without a version
   bump.
-- `make -s unreleased` lists the apps to publish. If the list is empty, the
-  job fails with "Nothing to release", before any tag exists.
+- `make -s unreleased` lists the apps to publish, and
+  `make -s unreleased-deps` the implementations. If both lists are empty,
+  the job fails with "Nothing to release", before any tag exists.
 
-The list goes to the job summary and to the `pack` job.
+The lists go to the job summary and to the `pack` job.
 
 ### tag
 
@@ -162,8 +165,11 @@ Checks out the full history without saved git credentials, then:
 3. installs uv 0.13.12, without restoring caches, and Forge, through
    `.github/actions/forge`;
 4. runs `make validate` on every app, then `make pack APPS="<planned>"` and
-   `make sbom`, so the log lists each package's locked packages;
-5. saves `dist/*.rustic` as the `unsigned-packages` artifact.
+   `make sbom`, so the log lists each package's locked packages (skipped
+   when no app is planned);
+5. runs `make pack-deps DEPS="<planned>"` for the planned implementations;
+6. saves `dist/*.rustic` and `dist/*.rdep` as the `unsigned-packages`
+   artifact.
 
 Packing runs uv, which resolves and downloads packages. That is why this
 job can't sign. The `trust-store` and `unsigned-packages` artifacts are kept
@@ -180,9 +186,10 @@ It checks out nothing. It:
 1. downloads the Forge archive the `pack` job installed and checks it
    against that job's SHA-256;
 2. downloads `unsigned-packages` and `trust-store`;
-3. for each package, runs
+3. for each app package, runs
    `forge app sign <pkg> --sigstore --replace` and then
-   `forge app verify <pkg> --require verified --trust trust/trusted-publishers.yaml`;
+   `forge app verify <pkg> --require verified --trust trust/trusted-publishers.yaml`,
+   and for each `.rdep`, the same with `forge dep sign` and `forge dep verify`;
 4. saves the signed packages as the `signed-packages` artifact.
 
 If any package doesn't verify against the trust store, the job fails and
@@ -254,7 +261,9 @@ trust mode (`--app-trust-mode` / `FORGE_APP_TRUST_MODE`):
 
 ### Signing by hand
 
-Official releases come from CI. To sign packages yourself, for testing:
+Official releases come from CI. To sign packages yourself, for testing
+(`make sign` and `make verify` handle the `.rdep` files in `dist/` too, so
+run `make pack-deps` beside `make pack` to include them):
 
 `make verify` checks that every package in `dist/` is signed by a publisher
 in `TRUST` (by default `host/trusted-publishers.yaml`) and fails otherwise.
@@ -294,8 +303,12 @@ your identity is in its trust store.
   `<id>-<version>.rustic` per app it publishes. Each package holds the
   blueprint, `locks/<agent>.txt` for every agent environment, the CycloneDX
   SBOM `sbom.cdx.json`, and the signature.
+- One signed `<id>-<version>.rdep` per dependency implementation it
+  publishes: the implementation YAML, its manifest and the signature.
 - The app store at <https://apps.rustic.ai/>, rebuilt from `main`'s
-  `store/` with every signed package attached to any release. The store
+  `store/` with every signed package attached to any release. Its
+  catalog lists the implementations too, so Studio's store page shows them
+  under Dependencies. The store
   links to the release assets rather than copying them
   (`host_packages: false`).
 
@@ -310,6 +323,8 @@ Studio adds the store by default, so new releases show up in its App Store.
 a commit: the kit runs `forge store export`, then Jekyll. Its settings:
 
 - `site: store`, the site folder;
+- `forge-version: '0.10.0'`, the first Forge that exports the store's
+  dependency implementations (see [Forge in CI](#forge-in-ci));
 - `trust: host/trusted-publishers.yaml`, so the pages call the same
   publishers verified that Studio does;
 - `require: verified`: every package must be signed by a publisher that file
@@ -321,6 +336,11 @@ It runs:
 - on `main`, when a change to `store/**`, `host/trusted-publishers.yaml` or
   `.github/workflows/store.yml` is merged;
 - by hand, from the Actions tab (**store**, **Run workflow**).
+
+Before the kit runs, the workflow downloads the `.rdep` assets of every
+release into `store/dependencies/` (git-ignored), which
+`store.yaml`'s `dependencies:` lists. Unlike apps, these files are copied
+into the site. The export fails if no release has published one yet.
 
 It always builds `main`'s `store/`, whichever ref it runs for, since
 `store.yaml` and the withdrawn versions are edited there. Its `build` job
@@ -406,8 +426,9 @@ The check and release workflows install Forge with
 change here. Each download is checked against that release's
 `checksums.txt` and its build provenance attestation, which proves Forge's
 release workflow built it (`gh attestation verify`; 0.9.0 predates
-attestations and gets a warning instead). Releases older than 0.9.0, the
-first with `forge app sign` and `forge app verify --require`, are refused.
+attestations and gets a warning instead). Releases older than 0.10.0, the
+first that packs schema 2 apps and has `forge dep` (`make pack-deps`,
+signing and verifying `.rdep` packages), are refused.
 A release run picks the version once, in the pack job, and the sign job
 installs the same archive, checked by its SHA-256. The job summary names
 the version used.
@@ -418,7 +439,13 @@ variables, Actions, Variables) to it, such as `0.9.1`. Delete the variable
 to go back to the latest release.
 
 The store workflow doesn't use this action: rustic-store-kit installs its
-own Forge, the latest release, and `FORGE_VERSION` doesn't apply to it.
+own Forge, and `FORGE_VERSION` doesn't apply to it. `store.yml` pins it with
+the kit's `forge-version` input to 0.10.0, the first release that reads
+store.yaml's `dependencies` list and exports `.rdep` packages; raise the
+pin there when the store needs a newer Forge. Until a release has published
+a dependency implementation, the workflow drops the `dependencies` list from
+its copy of store.yaml before the export, which refuses a pattern that
+matches no file.
 
 ## Verifying a release
 
@@ -474,7 +501,7 @@ environment to approve it: one of the maintainers, other than the one who
 started the release.
 
 **Forge fails to install or pack.** The latest Forge release may be broken
-or older than 0.9.0. Set `FORGE_VERSION` to a working version and re-run.
+or older than 0.10.0. Set `FORGE_VERSION` to a working version and re-run.
 
 **The `sign` job ran more than a day after `pack`.** The `unsigned-packages`
 and `trust-store` artifacts are kept for one day. Re-run all jobs of the run

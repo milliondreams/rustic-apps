@@ -13,13 +13,13 @@ configuration:
   model_2_name: Model 2
   model_2_system_prompt: Answer the user's request clearly. You are one of several models in a multi-model
     comparison.
+  # The default model, then presets of ai.rustic.litellm-chat. Studio
+  # preselects the ones the organization has set up and skips the rest.
   dynamic_models:
     - llm
-    - llm_local_qwen3_5_0_8b
-    - llm_local_qwen3_5_2b
-    - llm_local_qwen3_5_4b
-  model_agent_1_filesystem: filesystem
-  model_agent_2_filesystem: filesystem
+    - llm_openai
+    - llm_anthropic_sonnet
+    - llm_gemini
 dependency_map: {}
 agents:
   - !include agents/model-agent-1.yaml

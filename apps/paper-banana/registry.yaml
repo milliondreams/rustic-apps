@@ -1,0 +1,30 @@
+# The agent classes this app runs, except the platform's (rustic_ai.core,
+# rustic_ai.forge). `forge app pack` locks each entry's packages and adds the
+# needs it reads from the classes. Dependency resolvers come from the host
+# when a need is bound, so their packages don't belong here.
+entries:
+- id: LLMAgent
+  class_name: rustic_ai.llm_agent.llm_agent.LLMAgent
+  description: Generic LLM Interaction Agent (supports OpenAI, Anthropic, Gemini, o3, etc.)
+  runtime: uvx
+  package: rusticai-llm-agent==1.5.2
+- id: PaperBananaCoordinatorAgent
+  class_name: rustic_ai.showcase.paper_banana.PaperBananaCoordinatorAgent
+  description: Coordinates PaperBanana references, planning and critique
+  runtime: uvx
+  package: rusticai-showcase==1.5.1
+- id: MemoryAgent
+  class_name: rustic_ai.uniko_agent.agent.MemoryAgent
+  description: Memory and knowledge management agent
+  runtime: uvx
+  package: rusticai-uniko-agent==0.1.1
+- id: DocumentCoordinatorAgent
+  class_name: rustic_ai.uniko_agent.document_coordinator.DocumentCoordinatorAgent
+  description: Ingests documents into Uniko memory and recalls evidence
+  runtime: uvx
+  package: rusticai-uniko-agent==0.1.1
+- id: VertexAiImagenAgent
+  class_name: rustic_ai.vertexai.agents.image_generation.VertexAiImagenAgent
+  description: Vertex AI Imagen generation
+  runtime: uvx
+  package: rusticai-vertexai

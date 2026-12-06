@@ -8,5 +8,4 @@ agents:
 routes: !include routes.yaml
 configuration:
   task_orchestrator_llm: llm
-  task_orchestrator_filesystem: filesystem
 configuration_schema: !include launch-form.yaml

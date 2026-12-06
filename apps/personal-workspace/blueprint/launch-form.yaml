@@ -15,20 +15,6 @@ properties:
         kind: agent_dependency
         agent_id: workspace_orchestrator_agent
         dependency_key: llm
-  workspace_orchestrator_agent_filesystem:
-    type: string
-    title: Workspace Orchestrator file storage
-    default: filesystem
-    x-rustic-profile:
-      selection: single
-      required_type: fsspec.implementations.dirfs.DirFileSystem
-      filters:
-        capabilities:
-          - filesystem
-      target:
-        kind: agent_dependency
-        agent_id: workspace_orchestrator_agent
-        dependency_key: filesystem
   summary_generator_agent_llm:
     type: string
     title: Summary Generator model
@@ -43,22 +29,6 @@ properties:
         kind: agent_dependency
         agent_id: summary_generator_agent
         dependency_key: llm
-  summary_generator_agent_filesystem:
-    type: string
-    title: Summary Generator file storage
-    default: filesystem
-    x-rustic-profile:
-      selection: single
-      required_type: fsspec.implementations.dirfs.DirFileSystem
-      filters:
-        capabilities:
-          - filesystem
-      target:
-        kind: agent_dependency
-        agent_id: summary_generator_agent
-        dependency_key: filesystem
 required:
   - workspace_orchestrator_agent_llm
-  - workspace_orchestrator_agent_filesystem
   - summary_generator_agent_llm
-  - summary_generator_agent_filesystem

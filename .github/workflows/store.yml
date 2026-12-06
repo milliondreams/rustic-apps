@@ -49,11 +49,43 @@ jobs:
           persist-credentials: false
           ref: ${{ github.event.repository.default_branch }}
 
+      # store.yaml lists dependencies/*.rdep: the signed dependency
+      # implementations every release has published.
+      - name: Fetch the dependency implementations the releases published
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p store/dependencies
+          gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --limit 1000 --json tagName --jq '.[].tagName' |
+          while read -r tag; do
+            assets="$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '[.assets[].name | select(endswith(".rdep"))] | length')"
+            if [ "$assets" -gt 0 ]; then
+              gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern '*.rdep' --dir store/dependencies --skip-existing
+            fi
+          done
+          # forge store export refuses a dependencies pattern that matches
+          # no file. Until a release publishes an implementation, build the
+          # store without the dependencies list.
+          if ! compgen -G 'store/dependencies/*.rdep' > /dev/null; then
+            echo "No release has published a dependency implementation yet; building the store without them."
+            sed -i '/^dependencies:$/,/^$/d' store/store.yaml
+            if grep -q '^dependencies:' store/store.yaml; then
+              echo "::error::could not drop the dependencies list from store/store.yaml"
+              exit 1
+            fi
+          fi
+
       - id: pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 
-      - uses: rustic-ai/rustic-store-kit@82ad4d4866a14bf94a35c5d12926db14bb17395d # main, 2026-12-04, Forge 0.9.1+
+      - uses: rustic-ai/rustic-store-kit@82ad4d4866a14bf94a35c5d12926db14bb17395d # main, 2026-12-04
         with:
+          # store.yaml's dependencies list, the .rdep packages and the
+          # dependencies in rustic-store.json need Forge 0.10.0 or later (the
+          # first with `forge dep`). The kit installs the latest release
+          # unless told otherwise, so pin the first one that can read this
+          # store; raise it when the store needs a newer Forge.
+          forge-version: '0.10.0'
           site: store
           site-url: ${{ steps.pages.outputs.base_url }}
           # The trust store Studio ships, so the pages call the same

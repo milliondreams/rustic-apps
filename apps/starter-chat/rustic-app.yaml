@@ -2,9 +2,9 @@
 # folder into a .rustic package. !code inlines a text file; !include pulls in
 # another YAML file. Paths are relative to the file that uses them and must
 # stay inside this folder.
-schema: 1
+schema: 2
 id: ai.rustic.starter-chat
-version: 0.1.0
+version: 1.0.0
 publisher: Rustic AI
 license: Apache-2.0
 

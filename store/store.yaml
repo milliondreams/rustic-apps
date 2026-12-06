@@ -13,6 +13,11 @@ packages:
   # Every signed package attached to a release of this repository.
   - github_releases: rustic-ai/rustic-apps
 
+# The signed dependency implementations (implementations/) the releases
+# published. The store workflow downloads them here before building the site.
+dependencies:
+  - dependencies/*.rdep
+
 # Link to the release assets instead of copying them into the site.
 host_packages: false
 

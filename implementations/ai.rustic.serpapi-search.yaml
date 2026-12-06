@@ -1,0 +1,27 @@
+# A dependency implementation: the resolver class, its package and ready-made
+# profiles (presets). Each preset id is the profile key launch forms name.
+id: ai.rustic.serpapi-search
+version: 1.0.0
+display_name: SerpAPI search
+class_name: rustic_ai.serpapi.search.SerpApiSearchResolver
+provided_type: rustic_ai.serpapi.search.SearchProvider
+package: rusticai-serpapi==1.5.2
+capabilities:
+- web-search
+presets:
+- id: search_serpapi
+  display_name: SerpAPI
+  description: Searches through the SerpAPI service
+  provider: serpapi
+  capabilities:
+  - web-search
+  aliases:
+  - serpapi
+  properties:
+    api_key_env: SERP_API_KEY
+  requirements:
+    secrets:
+    - key: SERP_API_KEY
+      env: SERP_API_KEY
+      label: SERP API Key
+      optional: false

@@ -1,0 +1,24 @@
+# A dependency implementation: the resolver class, its package and ready-made
+# profiles (presets). Each preset id is the profile key launch forms name.
+id: ai.rustic.openai-embeddings
+version: 1.0.0
+display_name: OpenAI embeddings
+class_name: rustic_ai.langchain.agent_ext.embeddings.openai.OpenAIEmbeddingsResolver
+provided_type: rustic_ai.core.guild.agent_ext.depends.embeddings.embeddings.Embeddings
+package: rusticai-langchain==1.5.2
+capabilities:
+- embeddings
+presets:
+- id: embeddings_openai
+  display_name: OpenAI Embeddings
+  provider: openai
+  capabilities:
+  - embeddings
+  aliases:
+  - openai-embeddings
+  requirements:
+    secrets:
+    - key: OPENAI_API_KEY
+      env: OPENAI_API_KEY
+      label: OpenAI API Key
+      optional: false

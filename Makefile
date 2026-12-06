@@ -2,27 +2,50 @@
 #
 #   make validate          check every app
 #   make pack              write dist/<id>-<version>.rustic for every app,
-#                          with locked agent packages and an SBOM
-#   make sign KEY=...      sign every packed app with an Ed25519 key
+#                          with locked agent packages, an SBOM, and the needs
+#                          and catalog entries read from each agent class
+#   make pack-deps         write dist/<id>-<version>.rdep for every dependency
+#                          implementation in implementations/ (needs Forge
+#                          0.10.0 or later, the first with `forge dep`)
+#   make sign KEY=...      sign every packed app and implementation with an
+#                          Ed25519 key
 #   make sign SIGSTORE=1   sign keylessly with Sigstore (CI, or a browser sign-in)
-#   make verify            check that every packed app is signed by a trusted
-#                          publisher (VERIFY_REQUIRE=signed only checks that
-#                          the signatures are valid)
+#   make verify            check that every packed app and implementation is
+#                          signed by a trusted publisher (VERIFY_REQUIRE=signed
+#                          only checks that the signatures are valid)
 #   make sbom              list every packed app's packages
 #   make install           install every packed app into a running Forge
-#   make check-host        compare host/ with a Rustic Studio checkout
-#   make check-seed        check that Studio's seed blueprints match the apps
-#                          they were moved from (see studio-seed.json)
-#   make seed              write Studio's seed blueprints from the apps, into
-#                          SEED_OUT (default build/seed)
+#   make check-host        compare host/ and implementations/ with a Rustic
+#                          Studio checkout, and check-implementations
+#   make check-implementations
+#                          fail if an implementation differs from BASE (main)
+#                          but keeps its version
+#   make check-registries  fail if apps' registry entries for one class differ,
+#                          unless tools/registry-differences.yaml says why
+#                          (tools/registry_entries.py pin sets a package in
+#                          every app; needs PyYAML)
+#   make blueprints        write each packed app's blueprint to
+#                          build/blueprints/<app id>.json, with its manifest and
+#                          catalog in build/packages/<app id>/, for the tests
+#   make route-tests       run the blueprint route tests in tests/ (needs
+#                          Python with jsonata, and make pack blueprints)
+#   make app-tests         check every packed app's launch fields, routes,
+#                          registry entries and dependency choices
+#                          (tests/test_app_blueprints.py; needs PyYAML, and
+#                          make pack blueprints)
+#   make todo-tests        run the Todo flow's contract tests with a scripted
+#                          model (tests/todo_react; needs rusticai-core,
+#                          rusticai-llm-agent, pytest and PyYAML, and make
+#                          pack blueprints)
 #   make releases          write REPO's releases to build/releases.jsonl
 #                          (needs gh, signed in)
 #   make unreleased        list the apps whose version no release has
 #                          published: what the next release packs
+#   make unreleased-deps   the same for dependency implementations
 #   make unlisted          list the apps store/store.yaml leaves out, which
 #                          releases don't pack
-#   make check-versions    fail if an app changed since a release published
-#                          its version, without bumping the version
+#   make check-versions    fail if an app or implementation changed since a
+#                          release published its version, without bumping it
 #   make store-icons       write the icon Studio draws for each app to
 #                          store/assets/app-icons (needs Node and DiceBear:
 #                          DICEBEAR=../rustic-ui/node_modules)
@@ -32,23 +55,23 @@
 #   make pack APPS="$(make -s unreleased)"
 #
 # sign, verify, sbom and install work on the packages already in dist/ and
-# fail if there are none. They never repack, so a signed package stays
+# fail if there are none (sign and verify take the .rdep files there too). They never repack, so a signed package stays
 # signed. Signing replaces a package's existing signatures.
 #
 # Packing locks agent packages, which needs network access (or a warm uv
 # cache). PACK_FLAGS=--no-lock packs without locks, for offline builds.
 #
-# FORGE is the forge binary. REGISTRY and DEPENDENCY_CONFIG are the host
-# configuration that agent classes and launch-form profiles are checked
-# against; they default to the copies of Rustic Studio's files in host/.
-# DEPENDENCY_CONFIG may list several files, highest priority first. TRUST is
-# the trusted publishers file `make verify` checks against; it defaults to
-# the copy of Studio's trusted-publishers.yaml in host/.
+# FORGE is the forge binary. REGISTRY is the host's platform registry, which
+# an app may use but not replace (the copy of Rustic Studio's in host/); every
+# other agent class comes from the app's own registry.yaml. IMPLEMENTATIONS
+# is the folder of dependency implementations, whose resolver packages an app
+# may not ship. TRUST is the trusted publishers file `make verify` checks
+# against; it defaults to the copy of Studio's trusted-publishers.yaml in host/.
 
 FORGE ?= forge
 SERVER ?= http://localhost:9090
 REGISTRY ?= host/forge-agent-registry.yaml
-DEPENDENCY_CONFIG ?= host/agent-dependencies.yaml
+IMPLEMENTATIONS ?= implementations
 PACK_FLAGS ?=
 KEY ?=
 SIGSTORE ?=
@@ -56,10 +79,9 @@ TRUST ?= host/trusted-publishers.yaml
 VERIFY_REQUIRE ?= verified
 # Studio's forge configuration, for check-host.
 STUDIO_CONF ?= ../rustic-ui/electron-resources/rustic-forge-conf
-HOST_FILES := forge-agent-registry.yaml agent-dependencies.yaml trusted-publishers.yaml
-# Studio's seed blueprints, for check-seed, and where `make seed` writes them.
-STUDIO_SEED ?= ../rustic-ui/electron-resources/rustic-seed/blueprints
-SEED_OUT ?= build/seed
+# The git ref check-implementations compares implementations/ with.
+BASE ?= main
+HOST_FILES := forge-agent-registry.yaml trusted-publishers.yaml
 PYTHON ?= python3
 # The repository whose releases unreleased and check-versions compare with.
 REPO ?= rustic-ai/rustic-apps
@@ -68,14 +90,15 @@ RELEASES := build/releases.jsonl
 DICEBEAR ?=
 
 APPS ?= $(patsubst %/rustic-app.yaml,%,$(wildcard apps/*/rustic-app.yaml))
-HOST_FLAGS := $(if $(REGISTRY),--registry "$(REGISTRY)") $(foreach f,$(DEPENDENCY_CONFIG),--dependency-config "$(f)")
+DEPS ?= $(wildcard $(IMPLEMENTATIONS)/*.yaml)
+HOST_FLAGS := $(if $(REGISTRY),--registry "$(REGISTRY)") $(if $(IMPLEMENTATIONS),--implementations "$(IMPLEMENTATIONS)")
 SIGN_FLAGS := $(if $(KEY),--key "$(KEY)",$(if $(SIGSTORE),--sigstore))
 TRUST_FLAGS := $(if $(TRUST),--trust "$(TRUST)")
 
 # Sets "$@" to the packages in dist/, or fails if there are none.
 PACKAGES = set -- dist/*.rustic; test -e "$$1" || { echo "no packages in dist/: run make pack first" >&2; exit 1; }
 
-.PHONY: validate pack sign verify sbom install check-host seed-packages check-seed seed releases unreleased unlisted check-versions store-icons clean
+.PHONY: validate pack pack-deps sign verify sbom install check-host check-implementations check-registries blueprints route-tests app-tests todo-tests releases unreleased unreleased-deps unlisted check-versions store-icons clean
 
 validate:
 	@set -e; for app in $(APPS); do "$(FORGE)" app validate "$$app" $(HOST_FLAGS); done
@@ -84,13 +107,20 @@ pack:
 	@mkdir -p dist
 	@set -e; for app in $(APPS); do "$(FORGE)" app pack "$$app" -o dist $(HOST_FLAGS) $(PACK_FLAGS); done
 
+pack-deps:
+	@"$(FORGE)" --help 2>&1 | grep -Eq '^[[:space:]]+dep[[:space:]]' || { echo "$(FORGE) has no 'forge dep' command: pack-deps needs Forge 0.10.0 or later" >&2; exit 1; }
+	@mkdir -p dist
+	@set -e; for dep in $(DEPS); do "$(FORGE)" dep pack "$$dep" -o dist; done
+
 sign:
 	@test -z "$(KEY)" || test -z "$(SIGSTORE)" || { echo "set KEY or SIGSTORE, not both" >&2; exit 1; }
 	@test -n "$(KEY)$(SIGSTORE)" || { echo "set KEY=<file.key> or SIGSTORE=1" >&2; exit 1; }
 	@set -e; $(PACKAGES); for pkg in "$$@"; do "$(FORGE)" app sign "$$pkg" $(SIGN_FLAGS) --replace; done
+	@set -e; for dep in dist/*.rdep; do test -e "$$dep" || continue; "$(FORGE)" dep sign "$$dep" $(SIGN_FLAGS) --replace; done
 
 verify:
 	@set -e; $(PACKAGES); for pkg in "$$@"; do echo "$$pkg"; "$(FORGE)" app verify "$$pkg" --require "$(VERIFY_REQUIRE)" $(TRUST_FLAGS); done
+	@set -e; for dep in dist/*.rdep; do test -e "$$dep" || continue; echo "$$dep"; "$(FORGE)" dep verify "$$dep" --require "$(VERIFY_REQUIRE)" $(TRUST_FLAGS); done
 
 sbom:
 	@set -e; $(PACKAGES); for pkg in "$$@"; do echo "$$pkg"; "$(FORGE)" app sbom "$$pkg"; done
@@ -101,21 +131,27 @@ install:
 check-host:
 	@test -d "$(STUDIO_CONF)" || { echo "$(STUDIO_CONF) not found: set STUDIO_CONF to rustic-ui/electron-resources/rustic-forge-conf" >&2; exit 1; }
 	@status=0; for f in $(HOST_FILES); do diff -u "host/$$f" "$(STUDIO_CONF)/$$f" || status=1; done; \
-	if [ "$$status" -ne 0 ]; then echo "host/ differs from $(STUDIO_CONF): copy the files over" >&2; fi; exit "$$status"
+	diff -ru "$(IMPLEMENTATIONS)" "$(STUDIO_CONF)/implementations" || status=1; \
+	if [ "$$status" -ne 0 ]; then echo "host/ or $(IMPLEMENTATIONS)/ differs from $(STUDIO_CONF): copy the files over" >&2; fi; \
+	$(PYTHON) tools/release_plan.py check-implementations "$(BASE)" || status=1; exit "$$status"
 
-# Packs every app without locks into build/seed-packages, for the seed
-# targets. Kept apart from dist/ so these unlocked packages are never
-# signed or installed.
-seed-packages:
-	@rm -rf build/seed-packages && mkdir -p build/seed-packages
-	@set -e; for app in $(APPS); do "$(FORGE)" app pack "$$app" -o build/seed-packages --no-lock $(HOST_FLAGS) >/dev/null; done
+check-implementations:
+	@$(PYTHON) tools/release_plan.py check-implementations "$(BASE)"
 
-check-seed: seed-packages
-	@test -d "$(STUDIO_SEED)" || { echo "$(STUDIO_SEED) not found: set STUDIO_SEED to rustic-ui/electron-resources/rustic-seed/blueprints" >&2; exit 1; }
-	@$(PYTHON) tools/studio_seed.py check build/seed-packages "$(STUDIO_SEED)"
+check-registries:
+	@$(PYTHON) tools/registry_entries.py check
 
-seed: seed-packages
-	@$(PYTHON) tools/studio_seed.py write build/seed-packages "$(SEED_OUT)"
+blueprints:
+	@$(PYTHON) tools/blueprints.py dist build/blueprints
+
+route-tests:
+	@$(PYTHON) -m unittest discover -s tests -p 'test_*_routes.py'
+
+app-tests:
+	@$(PYTHON) -m unittest discover -s tests -p 'test_app_*.py'
+
+todo-tests:
+	@$(PYTHON) -m pytest -q -p no:cacheprovider tests/todo_react/test_todo_react_flow.py
 
 releases:
 	@mkdir -p build
@@ -125,6 +161,9 @@ releases:
 
 unreleased: releases
 	@$(PYTHON) tools/release_plan.py unreleased "$(RELEASES)"
+
+unreleased-deps: releases
+	@$(PYTHON) tools/release_plan.py unreleased-deps "$(RELEASES)"
 
 unlisted:
 	@$(PYTHON) tools/release_plan.py unlisted

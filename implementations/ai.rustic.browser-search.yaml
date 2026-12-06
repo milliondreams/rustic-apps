@@ -1,0 +1,22 @@
+# A dependency implementation: the resolver class, its package and ready-made
+# profiles (presets). Each preset id is the profile key launch forms name.
+id: ai.rustic.browser-search
+version: 1.0.0
+display_name: Local browser search
+class_name: rustic_ai.serpapi.search.LocalBrowserSearchResolver
+provided_type: rustic_ai.serpapi.search.SearchProvider
+package: rusticai-serpapi[local]==1.5.2
+capabilities:
+- web-search
+presets:
+- id: search
+  display_name: Local browser (no API key)
+  description: Searches with Chrome on this computer
+  provider: local
+  capabilities:
+  - web-search
+  aliases:
+  - local-search
+  - browser-search
+  properties:
+    headless: false

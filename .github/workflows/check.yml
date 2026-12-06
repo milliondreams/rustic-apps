@@ -1,10 +1,20 @@
 # Checks every app on pull requests and on main, so a problem is caught in
 # review rather than at release:
 #
-#   - an app that changed since a release published its version, without
-#     a version bump (a published version must never change);
-#   - an app that doesn't validate or pack;
-#   - Studio's seed blueprints, which are built from the apps.
+#   - an app or dependency implementation that changed since a release
+#     published its version, without a version bump (a published version
+#     must never change);
+#   - an implementation that changed without a new version, compared with
+#     the branch a pull request targets (Studio copies them from here);
+#   - apps whose registry entries for one agent class differ without a
+#     reason in tools/registry-differences.yaml;
+#   - an app that doesn't validate or pack, or an implementation that
+#     doesn't pack (both need Forge 0.10.0 or later, which
+#     .github/actions/forge insists on: schema 2 packages and `forge dep`);
+#   - the tests in tests/, run against the packed apps: the blueprint route
+#     tests, the launch field, registry and dependency checks
+#     (test_app_blueprints.py), and the Todo flow's contract tests with a
+#     scripted model (todo_react/; no model server or secrets).
 #
 # The summary lists the apps the next release would publish.
 #
@@ -48,6 +58,11 @@ jobs:
           REPO: ${{ github.repository }}
         run: make check-versions
 
+      - name: Check that changed implementations have a new version
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
+        run: make check-implementations BASE="$BASE"
+
       - name: List what the next release would publish
         env:
           GH_TOKEN: ${{ github.token }}
@@ -76,16 +91,23 @@ jobs:
           version: '0.13.12'
           enable-cache: false
 
+      - name: Check that the apps' copies of shared agent entries match
+        run: uv run --no-project --python 3.13 --with 'pyyaml==6.0.4' make check-registries PYTHON=python
+
       - uses: ./.github/actions/forge
         with:
           pinned: ${{ vars.FORGE_VERSION }}
 
-      - name: Validate and pack every app, with locks
+      - name: Validate and pack every app, with locks, and every implementation
         run: |
           make validate
           make pack
+          make pack-deps
 
-      # Writes Studio's seed blueprints to build/seed. Comparing them with
-      # Studio's copies (make check-seed) needs a rustic-ui checkout.
-      - name: Build Studio's seed blueprints
-        run: make seed
+      - name: Run the blueprint route tests and the app checks
+        run: |
+          make blueprints
+          uv run --no-project --python 3.13 --with 'jsonata-python==0.7.2' --with 'rusticai-core==1.5.4' --with 'rusticai-llm-agent==1.5.2' make route-tests app-tests PYTHON=python
+
+      - name: Run the Todo flow's contract tests with a scripted model
+        run: uv run --no-project --python 3.13 --with 'rusticai-core==1.5.4' --with 'rusticai-llm-agent==1.5.2' --with 'pytest==8.4.2' make todo-tests PYTHON=python

@@ -5,9 +5,7 @@ properties: {}
 configuration_schema: !include launch-form.yaml
 configuration:
   workspace_orchestrator_agent_llm: llm
-  workspace_orchestrator_agent_filesystem: filesystem
   summary_generator_agent_llm: llm
-  summary_generator_agent_filesystem: filesystem
 agents:
   - !include agents/notion-mcp-agent.yaml
   - !include agents/playwright-mcp-agent.yaml

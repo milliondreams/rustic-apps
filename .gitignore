@@ -1,3 +1,5 @@
 dist/
 build/
 .DS_Store
+# Downloaded by the store workflow.
+store/dependencies/

@@ -11,20 +11,6 @@ agents:
   - !include agents/playwright-agent.yaml
   - !include agents/document-coordinator.yaml
   - !include agents/document-memory.yaml
-dependency_map:
-  filesystem:
-    class_name: rustic_ai.core.guild.agent_ext.depends.filesystem.FileSystemResolver
-    properties:
-      path_base: /
-      protocol: file
-      storage_options:
-        auto_mkdir: true
-      asynchronous: false
-  uniko:
-    class_name: rustic_ai.uniko_agent.resolver.UnikoResolver
-    properties:
-      storage_path: semantic-assistant.db
-      streaming: false
 routes: !include routes.yaml
 configuration_schema: !include launch-form.yaml
 configuration:

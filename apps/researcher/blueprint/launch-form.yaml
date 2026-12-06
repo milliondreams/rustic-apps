@@ -1,76 +1,6 @@
 # The form shown when the app is launched.
 type: object
 properties:
-  research_manager_llm:
-    type: string
-    title: Research Manager model
-    default: llm
-    x-rustic-profile:
-      selection: single
-      required_type: rustic_ai.core.guild.agent_ext.depends.llm.llm.LLM
-      filters:
-        capabilities:
-          - chat
-      target:
-        kind: agent_dependency
-        agent_id: research_manager
-        dependency_key: llm
-  vector_agent_vectorstore:
-    type: string
-    title: Vector Agent vector store
-    default: vectorstore
-    x-rustic-profile:
-      selection: single
-      required_type: rustic_ai.core.guild.agent_ext.depends.vectorstore.vectorstore.VectorStore
-      filters:
-        capabilities:
-          - vectorstore
-      target:
-        kind: agent_dependency
-        agent_id: vector_agent
-        dependency_key: vectorstore
-  vector_agent_filesystem:
-    type: string
-    title: Vector Agent file storage
-    default: filesystem_sync
-    x-rustic-profile:
-      selection: single
-      required_type: fsspec.implementations.dirfs.DirFileSystem
-      filters:
-        capabilities:
-          - filesystem
-      target:
-        kind: agent_dependency
-        agent_id: vector_agent
-        dependency_key: filesystem
-  vector_agent_textsplitter:
-    type: string
-    title: Vector Agent text splitter
-    default: textsplitter_compact
-    x-rustic-profile:
-      selection: single
-      required_type: rustic_ai.core.guild.agent_ext.depends.text_splitter.text_splitter.TextSplitter
-      filters:
-        capabilities:
-          - text-splitting
-      target:
-        kind: agent_dependency
-        agent_id: vector_agent
-        dependency_key: textsplitter
-  playwright_agent_filesystem:
-    type: string
-    title: Playwright Agent file storage
-    default: filesystem
-    x-rustic-profile:
-      selection: single
-      required_type: fsspec.implementations.dirfs.DirFileSystem
-      filters:
-        capabilities:
-          - filesystem
-      target:
-        kind: agent_dependency
-        agent_id: playwright_agent
-        dependency_key: filesystem
   serp_agent_search:
     type: string
     title: Search provider
@@ -88,9 +18,4 @@ properties:
         dependency_key: search
 additionalProperties: false
 required:
-  - research_manager_llm
-  - vector_agent_vectorstore
-  - vector_agent_filesystem
-  - vector_agent_textsplitter
-  - playwright_agent_filesystem
   - serp_agent_search

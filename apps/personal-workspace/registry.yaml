@@ -1,0 +1,22 @@
+# The agent classes this app runs, except the platform's (rustic_ai.core,
+# rustic_ai.forge). `forge app pack` locks each entry's packages and adds the
+# needs it reads from the classes. Dependency resolvers come from the host
+# when a need is bound, so their packages don't belong here.
+entries:
+- id: LLMAgent
+  class_name: rustic_ai.llm_agent.llm_agent.LLMAgent
+  description: Generic LLM Interaction Agent (supports OpenAI, Anthropic, Gemini, o3, etc.)
+  runtime: uvx
+  package: rusticai-llm-agent==1.5.2
+- id: MCPAgent
+  class_name: rustic_ai.mcp.agent.MCPAgent
+  description: Model Context Protocol Agent
+  runtime: uvx
+  package: rusticai-mcp
+- id: ContentModerationAgent
+  class_name: rustic_ai.vertexai.agents.content_moderation.ContentModerationAgent
+  description: Vertex AI content moderation
+  runtime: uvx
+  package: rusticai-vertexai
+  with_dependencies:
+  - pandas

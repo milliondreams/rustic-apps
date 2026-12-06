@@ -1,8 +1,8 @@
-# App manifest, converted from Studio's seed blueprint uniko_research_guild.json
-# (seed version label v12).
-schema: 1
+# App manifest. `forge app validate` checks it and `forge app pack` turns this
+# folder into a .rustic package.
+schema: 2
 id: ai.rustic.uniko-research
-version: 12.0.0
+version: 13.0.0
 publisher: Rustic AI
 listing:
   name: Uniko Research Guild
@@ -21,3 +21,11 @@ blueprint:
     - Research recent developments in quantum computing
     - Find information about sustainable energy solutions
     - What have I previously researched about AI?
+
+# Implementations the app suggests for its needs; Studio offers them first
+# when a need isn't bound yet.
+preferred_implementation:
+  filesystem: ai.rustic.filesystem-local
+  uniko: ai.rustic.uniko-memory
+  llm: ai.rustic.litellm-chat
+  search: ai.rustic.browser-search

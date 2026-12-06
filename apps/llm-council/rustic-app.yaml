@@ -1,8 +1,8 @@
-# App manifest, converted from Studio's seed blueprint llm_council.json
-# (seed version label v7).
-schema: 1
+# App manifest. `forge app validate` checks it and `forge app pack` turns this
+# folder into a .rustic package.
+schema: 2
 id: ai.rustic.llm-council
-version: 7.0.0
+version: 8.0.0
 publisher: Rustic AI
 listing:
   name: LLM Council

@@ -1,0 +1,21 @@
+# A dependency implementation: the resolver class, its package and ready-made
+# profiles (presets). Each preset id is the profile key launch forms name.
+id: ai.rustic.chroma-vectorstore
+version: 1.0.0
+display_name: Chroma vector store
+class_name: rustic_ai.chroma.agent_ext.vectorstore.ChromaResolver
+provided_type: rustic_ai.core.guild.agent_ext.depends.vectorstore.vectorstore.VectorStore
+package: rusticai-chroma==1.5.1
+capabilities:
+- vectorstore
+needs:
+- key: embeddings
+  type: rustic_ai.core.guild.agent_ext.depends.embeddings.embeddings.Embeddings
+presets:
+- id: vectorstore
+  display_name: Chroma Vector Store
+  provider: chroma
+  capabilities:
+  - vectorstore
+  aliases:
+  - chroma

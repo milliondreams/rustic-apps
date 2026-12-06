@@ -7,9 +7,7 @@ configuration:
   actor_1: Elon Musk
   actor_2: Mark Zuckerberg
   actor_1_agent_llm: llm
-  actor_1_agent_filesystem: filesystem
   actor_2_agent_llm: llm
-  actor_2_agent_filesystem: filesystem
   actor_1_profile: ''
   actor_2_profile: ''
 guild_state:

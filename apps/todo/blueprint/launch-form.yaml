@@ -15,21 +15,6 @@ properties:
         kind: agent_dependency
         agent_id: task_orchestrator
         dependency_key: llm
-  task_orchestrator_filesystem:
-    type: string
-    title: Task Orchestrator file storage
-    default: filesystem
-    x-rustic-profile:
-      selection: single
-      required_type: fsspec.implementations.dirfs.DirFileSystem
-      filters:
-        capabilities:
-          - filesystem
-      target:
-        kind: agent_dependency
-        agent_id: task_orchestrator
-        dependency_key: filesystem
 additionalProperties: false
 required:
   - task_orchestrator_llm
-  - task_orchestrator_filesystem
