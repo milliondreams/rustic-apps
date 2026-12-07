@@ -4,6 +4,9 @@ description: Three AI council members independently answer and review responses.
 properties: {}
 configuration_schema: !include launch-form.yaml
 configuration:
+  council_member_1_name: Analyst
+  council_member_2_name: Skeptic
+  council_member_3_name: Explorer
   council_member_1_system_prompt: !code ../prompts/council-member-1-system-prompt.md
   council_member_2_system_prompt: !code ../prompts/council-member-2-system-prompt.md
   council_member_3_system_prompt: !code ../prompts/council-member-3-system-prompt.md

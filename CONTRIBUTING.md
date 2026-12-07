@@ -143,7 +143,7 @@ profile of a dependency implementation (see
   needs:
     rustic_ai.showcase.paper_banana.PaperBananaCoordinatorAgent:
       filesystem: fsspec.implementations.dirfs.DirFileSystem
-    "Memory Assistant":
+    "Assistant":
       uniko: uniko._uniko.Agent
   ```
 
@@ -156,7 +156,7 @@ profile of a dependency implementation (see
 
   ```yaml
   needs:
-    "Vector Agent":
+    "Knowledge Base":
       filesystem:
         type: fsspec.implementations.dirfs.DirFileSystem
         capabilities: [synchronous]

@@ -420,7 +420,7 @@ class DependencyChoices(unittest.TestCase):
         self.assertRegex(initial_recall["transformer"]["handler"], r"\$Synthesis\(\)")
         self.assertRegex(initial_recall["transformer"]["handler"], r"score > 0\.05")
         self.assertRegex(initial_recall["transformer"]["handler"], r"\$\.context\.original_query")
-        synthesis = [r for r in routes if (r.get("agent") or {}).get("name") == "Synthesis Agent"]
+        synthesis = [r for r in routes if (r.get("agent") or {}).get("name") == "Research Analyst"]
         self.assertGreaterEqual(len(synthesis), 3)
         self.assertTrue(any("insufficient_evidence" in ((r.get("transformer") or {}).get("handler") or "")
                             for r in synthesis))
@@ -461,7 +461,7 @@ class DependencyChoices(unittest.TestCase):
         # chunks to the embeddings bound beside it (BGE Small embeds at most
         # 512 tokens at a time).
         manifest = load_package_file("ai.rustic.researcher", "manifest.json")
-        stated = stated_needs(manifest)["Vector Agent"]
+        stated = stated_needs(manifest)["Knowledge Base"]
         self.assertIn("synchronous", stated["filesystem"][1])
         self.assertNotIn("textsplitter", stated)
         properties = load_blueprint("ai.rustic.researcher")["spec"]["configuration_schema"]["properties"]

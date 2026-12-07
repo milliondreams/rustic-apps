@@ -1,0 +1,10 @@
+id: follow_up_agent
+name: Follow-up Suggester
+description: Suggests questions to ask next, based on each answer.
+class_name: rustic_ai.llm_agent.llm_agent.LLMAgent
+additional_topics:
+  - follow_up_agent
+listen_to_default_topic: false
+properties:
+  max_tokens: '2048'
+  default_system_prompt: !code ../../prompts/follow-up-agent.md

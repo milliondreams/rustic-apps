@@ -1,5 +1,5 @@
-name: Research Manager
-description: A manager for the research process
+name: Researcher
+description: Plans the research and brings the findings together.
 class_name: rustic_ai.research_manager.agent.ResearchManager
 additional_topics: []
 properties:

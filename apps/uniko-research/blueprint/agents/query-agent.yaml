@@ -1,6 +1,6 @@
 id: query_agent
-name: Query Agent
-description: Generates optimized search queries using LLM for comprehensive research coverage
+name: Search Planner
+description: Develops search strategies to find missing information.
 class_name: rustic_ai.llm_agent.llm_agent.LLMAgent
 additional_topics:
   - query_agent

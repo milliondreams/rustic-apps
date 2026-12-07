@@ -1,6 +1,6 @@
 id: synthesis_agent
-name: Synthesis Agent
-description: Synthesizes research findings and generates comprehensive answers
+name: Research Analyst
+description: Evaluates evidence, identifies knowledge gaps, and synthesizes findings.
 class_name: rustic_ai.llm_agent.llm_agent.LLMAgent
 additional_topics:
   - synthesis_agent

@@ -1,9 +1,16 @@
 # The form shown when the app is launched.
 type: object
 properties:
+  council_member_1_name:
+    type: string
+    title: Council member 1 name
+    description: Shown on this member's answers.
+    minLength: 1
+    maxLength: 60
+    default: Analyst
   council_member_1:
     type: string
-    title: Council Member 1
+    title: Council member 1 model
     x-rustic-profile:
       selection: single
       required_type: rustic_ai.core.guild.agent_ext.depends.llm.llm.LLM
@@ -14,9 +21,16 @@ properties:
         kind: agent_dependency
         agent_id: council_member_1
         dependency_key: llm
+  council_member_2_name:
+    type: string
+    title: Council member 2 name
+    description: Shown on this member's answers.
+    minLength: 1
+    maxLength: 60
+    default: Skeptic
   council_member_2:
     type: string
-    title: Council Member 2
+    title: Council member 2 model
     x-rustic-profile:
       selection: single
       required_type: rustic_ai.core.guild.agent_ext.depends.llm.llm.LLM
@@ -27,9 +41,16 @@ properties:
         kind: agent_dependency
         agent_id: council_member_2
         dependency_key: llm
+  council_member_3_name:
+    type: string
+    title: Council member 3 name
+    description: Shown on this member's answers.
+    minLength: 1
+    maxLength: 60
+    default: Explorer
   council_member_3:
     type: string
-    title: Council Member 3
+    title: Council member 3 model
     x-rustic-profile:
       selection: single
       required_type: rustic_ai.core.guild.agent_ext.depends.llm.llm.LLM
@@ -55,7 +76,7 @@ properties:
         dependency_key: llm
   council_member_1_system_prompt:
     type: string
-    title: Council Member 1 instructions
+    title: Council member 1 instructions
     description: Customize this member’s perspective, expertise or reasoning style.
     minLength: 1
     maxLength: 8000
@@ -65,7 +86,7 @@ properties:
       multiline: true
   council_member_2_system_prompt:
     type: string
-    title: Council Member 2 instructions
+    title: Council member 2 instructions
     description: Customize this member’s perspective, expertise or reasoning style.
     minLength: 1
     maxLength: 8000
@@ -75,7 +96,7 @@ properties:
       multiline: true
   council_member_3_system_prompt:
     type: string
-    title: Council Member 3 instructions
+    title: Council member 3 instructions
     description: Customize this member’s perspective, expertise or reasoning style.
     minLength: 1
     maxLength: 8000
@@ -94,6 +115,9 @@ properties:
       advanced: true
       multiline: true
 required:
+  - council_member_1_name
+  - council_member_2_name
+  - council_member_3_name
   - council_member_1_system_prompt
   - council_member_2_system_prompt
   - council_member_3_system_prompt

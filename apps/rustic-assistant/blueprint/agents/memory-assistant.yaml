@@ -1,6 +1,6 @@
 id: memory_assistant
-name: Memory Assistant
-description: Memory Assistant
+name: Assistant
+description: Helps with questions, ideas, and everyday tasks while remembering useful context.
 class_name: rustic_ai.uniko_agent.conversation.ConversationMemoryAgent
 listen_to_default_topic: false
 additional_topics:

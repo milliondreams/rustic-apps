@@ -1,5 +1,5 @@
 id: council_member_1
-name: Council Member 1
+name: '{{council_member_1_name}}'
 description: First council member providing initial opinion
 class_name: rustic_ai.llm_agent.llm_agent.LLMAgent
 additional_topics:

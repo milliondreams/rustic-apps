@@ -1,6 +1,6 @@
 id: playwright_agent
-name: Web Scraper Agent
-description: Web scraping agent using Playwright for content extraction
+name: Web Reader
+description: Reads web pages and extracts relevant information.
 class_name: rustic_ai.playwright.agent.PlaywrightScraperAgent
 additional_topics:
   - playwright_agent

@@ -1,5 +1,5 @@
-name: Playwright Agent
-description: An agent that handles web scraping using Playwright
+name: Web Reader
+description: Opens and reads relevant web pages.
 class_name: rustic_ai.playwright.agent.PlaywrightScraperAgent
 additional_topics: []
 properties: {}
