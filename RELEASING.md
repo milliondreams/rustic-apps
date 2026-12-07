@@ -57,8 +57,9 @@ was signed from. A tag is never reused, even if its release failed.
       `version`; `make -s unreleased-deps` lists the ones the release
       publishes as signed `.rdep` packages.
 - [ ] `host/` and `implementations/` match Studio's files (`make check-host`).
-- [ ] The pull requests are merged to `main` and the check workflow passed
-      on `main`.
+- [ ] The pull requests are merged to `main`, and the check workflow passed
+      on each of them. It runs on pull requests only, not after a merge;
+      the release validates and packs `main` again.
 - [ ] The check workflow's summary, or `make -s unreleased`, lists exactly
       the apps you mean to publish. Apps you don't want published are
       under `unlisted` in `store/store.yaml`.
@@ -409,9 +410,9 @@ a commit: the kit runs `forge store export`, then Jekyll. Its settings:
 It runs:
 
 - as the last job of every release;
-- on `main`, when a change to `store/**`, `host/trusted-publishers.yaml` or
-  `.github/workflows/store.yml` is merged;
-- by hand, from the Actions tab (**store**, **Run workflow**).
+- by hand, from the Actions tab (**store**, **Run workflow**). A merged
+  change to `store/` or `host/trusted-publishers.yaml` doesn't republish the
+  store: run it by hand once the change is on `main`.
 
 Before the kit runs, the workflow downloads the `.rdep` assets of every
 release into `store/dependencies/` (git-ignored), which
@@ -441,7 +442,7 @@ yanked:
   ai.rustic.todo@1.2.0: Loses tasks on restart; use 1.2.1.
 ```
 
-The store republishes on its own. The version stays in the store, marked
+Then run the store workflow by hand (see [The app store](#the-app-store)). The version stays in the store, marked
 withdrawn, and Studio tells people running it why. The package stays in
 its release, since releases are immutable. To replace it, bump the app's
 version and release again.

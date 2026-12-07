@@ -1,4 +1,4 @@
-# Checks every app on pull requests and on main, so a problem is caught in
+# Checks every app on pull requests to main, so a problem is caught in
 # review rather than at release:
 #
 #   - an app or dependency implementation that changed since a release
@@ -34,8 +34,6 @@ name: check
 on:
   pull_request:
     branches: [main]
-  push:
-    branches: [main]
 
 permissions: {}
 
@@ -63,7 +61,7 @@ jobs:
 
       - name: Check that changed implementations have a new version
         env:
-          BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
+          BASE: origin/${{ github.base_ref }}
         run: make check-implementations BASE="$BASE"
 
       - name: List what the next release would publish
