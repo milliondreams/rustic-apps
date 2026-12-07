@@ -4,10 +4,10 @@ id: ai.rustic.kvstore-nats
 version: 1.0.0
 display_name: NATS KV store
 publisher: Rustic AI
-description: A key-value store kept in a NATS JetStream bucket, so values outlive the chat. Connects without credentials.
+description: A key-value store kept in a NATS JetStream bucket, so values outlive the chat. Uses the NATS server Forge runs agents with unless you name servers. Connects without credentials.
 class_name: rustic_ai.nats.agent_ext.kvstore.NATSKVStoreResolver
 provided_type: rustic_ai.core.guild.agent_ext.depends.kvstore.base.BaseKVStore
-package: rusticai-nats==1.5.1
+package: rusticai-nats==1.5.2
 capabilities:
 - kvstore
 properties_schema:
@@ -17,13 +17,12 @@ properties_schema:
   additionalProperties: false
   properties:
     servers:
-      type: array
+      type: [array, 'null']
       title: Servers
-      description: NATS server URLs, tried in order.
+      description: NATS server URLs, tried in order. Leave empty to use the server Forge runs agents with (NATS_URL), such as Rustic Studio's embedded one.
       items:
         type: string
-      minItems: 1
-      default: [nats://localhost:4222]
+      default: null
     name:
       type: [string, 'null']
       title: Connection name
@@ -46,12 +45,13 @@ properties_schema:
       title: Reconnect attempts
       description: -1 retries forever.
       default: -1
-  required: [servers]
+  required: []
 presets:
 - id: kvstore_nats
-  display_name: NATS KV Store (local)
+  display_name: NATS KV Store
+  description: Keeps values in the NATS server Forge runs agents with, such as Rustic Studio's embedded one
   provider: nats
   capabilities:
   - kvstore
-  properties:
-    servers: [nats://localhost:4222]
+  aliases:
+  - nats-kv
