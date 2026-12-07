@@ -13,6 +13,11 @@ packages:
   # Every signed package attached to a release of this repository.
   - github_releases: rustic-ai/rustic-apps
 
+# The signed dependency implementations (implementations/) the releases
+# published. The store workflow downloads them here before building the site.
+dependencies:
+  - dependencies/*.rdep
+
 # Link to the release assets instead of copying them into the site.
 host_packages: false
 
@@ -29,3 +34,13 @@ host_packages: false
 #
 # unlisted:
 #   ai.rustic.ui-component-demo: For trying UI components while developing.
+  ai.rustic.starter-chat: A starting point for new apps, not in the launch release.
+
+unlisted:
+  ai.rustic.todo: Not in the launch release.
+  ai.rustic.data-analyst: Not in the launch release.
+  ai.rustic.paper-banana: Not in the launch release; drawing needs Google Cloud Vertex AI.
+  ai.rustic.personal-workspace: Not in the launch release; needs a Notion connection.
+  ai.rustic.simple-echo: A test app, not in the launch release.
+  ai.rustic.ui-component-demo: For trying UI components while developing.
+  ai.rustic.starter-chat: A starting point for new apps, not in the launch release.

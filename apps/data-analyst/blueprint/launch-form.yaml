@@ -4,7 +4,6 @@ properties:
   react_data_analyst_llm:
     type: string
     title: Data Analyst Agent model
-    default: llm
     x-rustic-profile:
       selection: single
       required_type: rustic_ai.core.guild.agent_ext.depends.llm.llm.LLM
@@ -18,7 +17,6 @@ properties:
   codex_enrichment_llm_llm:
     type: string
     title: Codex Enrichment LLM model
-    default: llm
     x-rustic-profile:
       selection: single
       required_type: rustic_ai.core.guild.agent_ext.depends.llm.llm.LLM
@@ -29,21 +27,3 @@ properties:
         kind: agent_dependency
         agent_id: codex_enrichment_llm
         dependency_key: llm
-  codex_enrichment_llm_filesystem:
-    type: string
-    title: Codex Enrichment LLM file storage
-    default: filesystem
-    x-rustic-profile:
-      selection: single
-      required_type: fsspec.implementations.dirfs.DirFileSystem
-      filters:
-        capabilities:
-          - filesystem
-      target:
-        kind: agent_dependency
-        agent_id: codex_enrichment_llm
-        dependency_key: filesystem
-required:
-  - react_data_analyst_llm
-  - codex_enrichment_llm_llm
-  - codex_enrichment_llm_filesystem

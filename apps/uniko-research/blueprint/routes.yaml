@@ -79,7 +79,7 @@ steps:
     process_status: completed
   - agent:
       name: Research Gateway
-    message_format: rustic_ai.demos.research_guild.types.ResearchRequest
+    message_format: rustic_ai.showcase.uniko_research.ResearchRequest
     destination: null
     route_times: -1
     transformer:
@@ -90,7 +90,7 @@ steps:
       state_update: !code routes/07-research-gateway-researchrequest-guild-state.jsonata
   - agent:
       name: Research Gateway
-    message_format: rustic_ai.demos.research_guild.types.ResearchRequest
+    message_format: rustic_ai.showcase.uniko_research.ResearchRequest
     destination: null
     transformer:
       style: content_based_router
@@ -330,6 +330,33 @@ steps:
     guild_state_update:
       update_format: json-merge-patch
       state_update: !code routes/01-question-context-agent-chatcompletionresponse-guild-state.jsonata
+    process_status: error
+  # A research request from another guild (through the Research Gateway) gets
+  # its answer back as ResearchResults on the gateway's topic, which returns it
+  # to the guild that asked. A correction retry in progress sends nothing yet.
+  - agent:
+      name: Synthesis Agent
+    route_times: -1
+    message_format: rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionResponse
+    destination:
+      topics: outbound
+      recipient_list: []
+      priority: null
+    transformer:
+      style: content_based_router
+      handler: !code routes/33-synthesis-agent-chatcompletionresponse-gateway.jsonata
+    process_status: completed
+  - agent:
+      name: Synthesis Agent
+    route_times: -1
+    message_format: rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionError
+    destination:
+      topics: outbound
+      recipient_list: []
+      priority: null
+    transformer:
+      style: content_based_router
+      handler: !code routes/34-synthesis-agent-chatcompletionerror-gateway.jsonata
     process_status: error
   - agent:
       name: Retry Relay

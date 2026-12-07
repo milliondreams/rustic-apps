@@ -1,0 +1,57 @@
+# A dependency implementation: the resolver class, its package and ready-made
+# profiles (presets). Each preset id is the profile key launch forms name.
+id: ai.rustic.kvstore-nats
+version: 1.0.0
+display_name: NATS KV store
+publisher: Rustic AI
+description: A key-value store kept in a NATS JetStream bucket, so values outlive the chat. Uses the NATS server Forge runs agents with unless you name servers. Connects without credentials.
+class_name: rustic_ai.nats.agent_ext.kvstore.NATSKVStoreResolver
+provided_type: rustic_ai.core.guild.agent_ext.depends.kvstore.base.BaseKVStore
+package: rusticai-nats==1.5.2
+capabilities:
+- kvstore
+properties_schema:
+  type: object
+  title: NATS settings
+  description: The resolver takes a user, password or token only as plain properties, never from a credential, so this implementation leaves them out and connects without authentication.
+  additionalProperties: false
+  properties:
+    servers:
+      type: [array, 'null']
+      title: Servers
+      description: NATS server URLs, tried in order. Leave empty to use the server Forge runs agents with (NATS_URL), such as Rustic Studio's embedded one.
+      items:
+        type: string
+      default: null
+    name:
+      type: [string, 'null']
+      title: Connection name
+      description: The name this connection reports to the server.
+      default: null
+    tls:
+      type: boolean
+      title: Use TLS
+      default: false
+    connect_timeout:
+      type: number
+      title: Connect timeout (seconds)
+      default: 10.0
+    reconnect_time_wait:
+      type: number
+      title: Wait between reconnects (seconds)
+      default: 2.0
+    max_reconnect_attempts:
+      type: integer
+      title: Reconnect attempts
+      description: -1 retries forever.
+      default: -1
+  required: []
+presets:
+- id: kvstore_nats
+  display_name: NATS KV Store
+  description: Keeps values in the NATS server Forge runs agents with, such as Rustic Studio's embedded one
+  provider: nats
+  capabilities:
+  - kvstore
+  aliases:
+  - nats-kv

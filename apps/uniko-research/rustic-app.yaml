@@ -1,23 +1,45 @@
-# App manifest, converted from Studio's seed blueprint uniko_research_guild.json
-# (seed version label v12).
-schema: 1
+# App manifest. `forge app validate` checks it and `forge app pack` turns this
+# folder into a .rustic package.
+schema: 2
 id: ai.rustic.uniko-research
-version: 12.0.0
+version: 13.0.0
 publisher: Rustic AI
+created: 2026-07-21
 listing:
-  name: Uniko Research Guild
-  short_description: Advanced research guild with persistent memory using Uniko cognitive memory system,
-    combining KB search, web scraping, and intelligent memory management.
+  name: Scholar
+  tagline: Build on what you learn
+  short_description: Explore complex topics with an AI researcher that gathers evidence, remembers findings, and builds on previous research.
+  description: !code listing/description.md
+  great_for:
+    - Exploring complex topics in depth
+    - Ongoing research projects
+    - Building a personal knowledge base
+    - Investigating claims and gathering evidence
+    - Developing expertise in a subject
+    - Synthesizing information from multiple sources
+  category: Research & Discovery
   tags:
     - research
     - memory
-    - uniko
-    - knowledge-base
+    - knowledge base
+    - evidence
+    - web search
+engines:
+  forge: ">=0.10.0"
+
 blueprint:
   entry: blueprint/guild.yaml
   exposure: public
   intro: !code blueprint/intro.md
   starter_prompts:
-    - Research recent developments in quantum computing
-    - Find information about sustainable energy solutions
-    - What have I previously researched about AI?
+    - What does research tell us about how people learn most effectively?
+    - What does the evidence say about how we make decisions under uncertainty?
+    - What makes some organizations more innovative than others?
+
+# Implementations the app suggests for its needs; Studio offers them first
+# when a need isn't bound yet.
+preferred_implementation:
+  filesystem: ai.rustic.filesystem-local
+  uniko: ai.rustic.uniko-memory
+  llm: ai.rustic.litellm-chat
+  search: ai.rustic.browser-search

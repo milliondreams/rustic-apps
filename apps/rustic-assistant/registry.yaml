@@ -1,0 +1,30 @@
+# The agent classes this app runs, except the platform's (rustic_ai.core,
+# rustic_ai.forge). `forge app pack` locks each entry's packages and adds the
+# needs it reads from the classes. Dependency resolvers come from the host
+# when a need is bound, so their packages don't belong here.
+entries:
+- id: PlaywrightScraperAgent
+  class_name: rustic_ai.playwright.agent.PlaywrightScraperAgent
+  description: Headless browser scraping agent
+  runtime: uvx
+  package: rusticai-playwright==1.5.1
+- id: SemanticMemoryAssistantCoordinatorAgent
+  class_name: rustic_ai.showcase.semantic_memory.SemanticMemoryAssistantCoordinatorAgent
+  description: Coordinates Rustic Assistant memory, documents and web reads
+  runtime: uvx
+  package: rusticai-showcase==1.5.1
+- id: MemoryAgent
+  class_name: rustic_ai.uniko_agent.agent.MemoryAgent
+  description: Memory and knowledge management agent
+  runtime: uvx
+  package: rusticai-uniko-agent==0.1.1
+- id: ConversationMemoryAgent
+  class_name: rustic_ai.uniko_agent.conversation.ConversationMemoryAgent
+  description: LLM agent with private Uniko conversation memory
+  runtime: uvx
+  package: rusticai-uniko-agent==0.1.1
+- id: DocumentCoordinatorAgent
+  class_name: rustic_ai.uniko_agent.document_coordinator.DocumentCoordinatorAgent
+  description: Ingests documents into Uniko memory and recalls evidence
+  runtime: uvx
+  package: rusticai-uniko-agent==0.1.1

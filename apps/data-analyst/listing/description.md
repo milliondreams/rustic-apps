@@ -1,0 +1,1 @@
+Upload a CSV and ask questions in plain English. Data Desk loads your data, works out its structure, and runs the queries and calculations for you, from quick statistics to detailed SQL. No formulas or code needed. It explains what it found and how it got there.

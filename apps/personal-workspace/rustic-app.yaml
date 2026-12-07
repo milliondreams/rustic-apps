@@ -1,18 +1,28 @@
-# App manifest, converted from Studio's seed blueprint personal_workspace.json
-# (seed version label v3).
-schema: 1
+# App manifest. `forge app validate` checks it and `forge app pack` turns this
+# folder into a .rustic package.
+schema: 2
 id: ai.rustic.personal-workspace
-version: 3.0.0
+version: 4.0.0
 publisher: Rustic AI
+created: 2026-01-21
 listing:
-  name: Personal Workspace
-  short_description: Your personal workspace assistant that integrates with Notion and Playwright to help
-    capture web content and create Notion pages. Powered by MCP agents for seamless web scraping and content
-    organization.
+  name: Clipper
+  tagline: Save the web to Notion.
+  short_description: Captures web pages into organized Notion pages and works with your Notion notes and tasks.
+  description: !code listing/description.md
+  great_for:
+    - Saving articles
+    - Building research libraries
+    - Collecting inspiration
+    - Keeping Notion as your second brain
+  category: Productivity
   tags:
-    - MCP
-    - Productivity
-    - Workspace
+    - Notion
+    - web clipping
+    - notes
+engines:
+  forge: ">=0.10.0"
+
 blueprint:
   entry: blueprint/guild.yaml
   exposure: private
@@ -23,3 +33,8 @@ blueprint:
     - Navigate to a website and capture the text
     - Create a Notion page from web content
     - Browse a URL and summarize it in Notion
+
+# Implementations the app suggests for its needs; Studio offers them first
+# when a need isn't bound yet. A launch field may pick another model.
+preferred_implementation:
+  llm: ai.rustic.litellm-chat

@@ -12,8 +12,13 @@ properties:
     args:
       - -y
       - '@notionhq/notion-mcp-server'
-    env:
-      NOTION_TOKEN: <NOTION_TOKEN>
+    # The Notion integration token is a credential requirement of MCPAgent
+    # (registry.yaml): the launch asks for it and Forge sets NOTION_TOKEN in
+    # the agent's environment. It never goes in the blueprint. Note that
+    # rusticai-mcp 2.2.1 starts a stdio server with only a few safe variables
+    # (PATH, HOME, ...) plus the ones listed here, so the Notion server sees
+    # the token only once MCPAgent passes the agent's NOTION_TOKEN through.
+    env: {}
 listen_to_default_topic: false
 act_only_when_tagged: false
 resources:

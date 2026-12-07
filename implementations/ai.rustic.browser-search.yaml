@@ -1,0 +1,98 @@
+# A dependency implementation: the resolver class, its package and ready-made
+# profiles (presets). Each preset id is the profile key launch forms name.
+id: ai.rustic.browser-search
+version: 1.1.1
+display_name: Local browser search
+publisher: Rustic AI
+description: Searches the web from this computer with a headless browser. No API key needed.
+class_name: rustic_ai.serpapi.search.LocalBrowserSearchResolver
+provided_type: rustic_ai.serpapi.search.SearchProvider
+package: rusticai-serpapi[local]==1.5.2
+capabilities:
+- web-search
+properties_schema:
+  type: object
+  title: Local browser search settings
+  description: Settings of the local browser search (LocalSERPConfig in rusticai-serpapi). The maximum delay must be at least the minimum delay; JSON schema can't compare the two, and the resolver refuses a profile where it isn't.
+  additionalProperties: false
+  properties:
+    headless:
+      type: boolean
+      title: Headless
+      description: True runs an invisible browser. False opens a real Chrome window, kept minimized, which search engines trust more and which is shown when a CAPTCHA needs solving.
+      default: true
+    hide_window:
+      type: boolean
+      title: Hide window
+      description: With a visible browser, keep its window minimized except while a CAPTCHA must be solved.
+      default: true
+    captcha_wait_s:
+      type: number
+      title: CAPTCHA wait (seconds)
+      description: With a visible browser, how long to wait for a CAPTCHA or consent page to be solved; 0 doesn't wait.
+      minimum: 0
+      default: 120
+    browser_channel:
+      type: [string, 'null']
+      title: Browser channel
+      description: Playwright channel; chrome uses the installed Google Chrome, null the bundled Chromium.
+      default: chrome
+    user_data_dir:
+      type: [string, 'null']
+      title: Browser profile folder
+      description: Folder of the persistent browser profile; null uses ~/.rustic_ai/local_serp/profile.
+      default: null
+    hl:
+      type: string
+      title: Interface language
+      default: en
+    gl:
+      type: string
+      title: Country or region
+      default: us
+    min_delay_s:
+      type: number
+      title: Minimum delay (seconds)
+      description: Shortest pause between result pages. Must not exceed the maximum delay.
+      minimum: 0
+      default: 1
+    max_delay_s:
+      type: number
+      title: Maximum delay (seconds)
+      description: Longest pause between result pages. Must be at least the minimum delay.
+      minimum: 0
+      default: 3
+    max_pages:
+      type: integer
+      title: Maximum pages
+      description: Most result pages fetched per search.
+      minimum: 1
+      default: 5
+    navigation_timeout_s:
+      type: number
+      title: Page load timeout (seconds)
+      exclusiveMinimum: 0
+      default: 30
+    search_timeout_s:
+      type: number
+      title: Search timeout (seconds)
+      description: Timeout for a whole search, not counting time spent waiting for a CAPTCHA to be solved.
+      exclusiveMinimum: 0
+      default: 120
+    close_browser_after_request:
+      type: boolean
+      title: Close browser after each search
+      default: false
+  required: []
+presets:
+- id: search
+  display_name: Local browser (no API key)
+  description: Searches with Chrome on this computer
+  provider: local
+  capabilities:
+  - web-search
+  aliases:
+  - local-search
+  - browser-search
+  properties:
+    headless: false

@@ -1,12 +1,9 @@
 # The guild spec. Values in {{double braces}} come from the launch form.
-name: Data Analyst Guild
-description: Guild for data analysis using ReActAgent with DataAnalystReActToolset and Codex enrichment
+name: Data Desk
+description: Upload a CSV and ask questions in plain English; Data Desk runs the analysis for you.
 properties: {}
 configuration_schema: !include launch-form.yaml
-configuration:
-  react_data_analyst_llm: llm
-  codex_enrichment_llm_llm: llm
-  codex_enrichment_llm_filesystem: filesystem
+configuration: {}
 agents:
   - !include agents/react-data-analyst.yaml
   - !include agents/codex-enrichment-llm.yaml

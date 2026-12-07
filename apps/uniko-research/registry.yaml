@@ -1,0 +1,25 @@
+# The agent classes this app runs, except the platform's (rustic_ai.core,
+# rustic_ai.forge). `forge app pack` locks each entry's packages and adds the
+# needs it reads from the classes. Dependency resolvers come from the host
+# when a need is bound, so their packages don't belong here.
+entries:
+- id: LLMAgent
+  class_name: rustic_ai.llm_agent.llm_agent.LLMAgent
+  description: Generic LLM Interaction Agent (supports OpenAI, Anthropic, Gemini, o3, etc.)
+  runtime: uvx
+  package: rusticai-llm-agent==1.5.2
+- id: PlaywrightScraperAgent
+  class_name: rustic_ai.playwright.agent.PlaywrightScraperAgent
+  description: Headless browser scraping agent
+  runtime: uvx
+  package: rusticai-playwright==1.5.1
+- id: WebSearchAgent
+  class_name: rustic_ai.serpapi.search.WebSearchAgent
+  description: Web search through the selected search provider
+  runtime: uvx
+  package: rusticai-serpapi[local]==1.5.2
+- id: MemoryAgent
+  class_name: rustic_ai.uniko_agent.agent.MemoryAgent
+  description: Memory and knowledge management agent
+  runtime: uvx
+  package: rusticai-uniko-agent==0.1.1

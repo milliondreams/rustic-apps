@@ -1,0 +1,21 @@
+# The agent classes this app runs, except the platform's (rustic_ai.core,
+# rustic_ai.forge). `forge app pack` locks each entry's packages and adds the
+# needs it reads from the classes. Dependency resolvers come from the host
+# when a need is bound, so their packages don't belong here.
+entries:
+- id: FactCheckerAgent
+  class_name: rustic_ai.fact_checker.agent.FactCheckerAgent
+  description: Checks debaters' claims against Google Fact Check Tools and rates them
+  runtime: uvx
+  package: rusticai-fact-checker==1.5.2
+  requirements:
+    secrets:
+    - key: GOOGLE_CLOUD_API_KEY
+      env: GOOGLE_CLOUD_API_KEY
+      label: Google Fact Check API Key
+      optional: true
+- id: LLMAgent
+  class_name: rustic_ai.llm_agent.llm_agent.LLMAgent
+  description: Generic LLM Interaction Agent (supports OpenAI, Anthropic, Gemini, o3, etc.)
+  runtime: uvx
+  package: rusticai-llm-agent==1.5.2

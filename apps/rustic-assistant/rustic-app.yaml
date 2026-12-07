@@ -1,16 +1,53 @@
-# App manifest, converted from Studio's seed blueprint semantic_memory_assistant.json
-# (seed version label v4).
-schema: 1
+# App manifest. `forge app validate` checks it and `forge app pack` turns this
+# folder into a .rustic package.
+schema: 2
 id: ai.rustic.rustic-assistant
-version: 4.0.0
+version: 5.0.0
 publisher: Rustic AI
+created: 2026-01-06
 listing:
   name: Rustic Assistant
-  short_description: |-
-    A simple assistant you can talk to.
+  tagline: An assistant that remembers what matters.
+  short_description: Get help with everyday questions, ideas and tasks without having to explain yourself from scratch each time.
+  description: !code listing/description.md
+  great_for:
+    - Everyday questions
+    - Brainstorming and developing ideas
+    - Writing and planning
+    - Understanding articles and documents
+    - Ongoing projects where context matters
+  category: Everyday AI
+  tags:
+    - assistant
+    - memory
+    - documents
+    - web
+engines:
+  forge: ">=0.10.0"
 
-    Get help with questions, ideas, and everyday tasks. It remembers useful details over time and can read web pages and files you share.
 blueprint:
   entry: blueprint/guild.yaml
   exposure: private
   intro: !code blueprint/intro.md
+  starter_prompts:
+    - Ask me a few questions to get to know me and understand how you can be most helpful.
+    - Help me create a learning plan for something I've always wanted to learn.
+    - Let's brainstorm a side project based on my interests and skills.
+
+# Implementations the app suggests for its needs; Studio offers them first
+# when a need isn't bound yet.
+preferred_implementation:
+  llm: ai.rustic.litellm-chat
+  filesystem: ai.rustic.filesystem-local
+  uniko: ai.rustic.uniko-memory
+  upload_reader: ai.rustic.upload-reader-http
+
+# Types of needs the agent classes or plugins leave untyped, by class or
+# agent name. `forge app pack` refuses an untyped need.
+needs:
+  rustic_ai.showcase.semantic_memory.SemanticMemoryAssistantCoordinatorAgent:
+    filesystem: fsspec.implementations.dirfs.DirFileSystem
+  rustic_ai.uniko_agent.document_coordinator.DocumentCoordinatorAgent:
+    filesystem: fsspec.implementations.dirfs.DirFileSystem
+  "Memory Assistant":
+    uniko: uniko.Agent

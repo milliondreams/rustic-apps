@@ -1,0 +1,1 @@
+Turn your research into polished academic illustrations. Upload your paper or reference figures, or just describe the diagram you need, and PaperBanana plans, draws and refines figures ready for publication. It's based on the PaperBanana research framework for automatically generating academic illustrations.

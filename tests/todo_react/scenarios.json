@@ -1,0 +1,205 @@
+{
+  "board": "default_board",
+  "scenarios": [
+    {
+      "id": "mark_done",
+      "say": "mark buy groceries as done",
+      "expect": {
+        "changed": {
+          "task_a1": {
+            "status": "done"
+          }
+        }
+      }
+    },
+    {
+      "id": "push_back",
+      "say": "push the dentist task back 2 days",
+      "expect": {
+        "changed": {
+          "task_b2": {
+            "start_time_shift_days": 2,
+            "deadline_unchanged": true
+          }
+        }
+      }
+    },
+    {
+      "id": "delete",
+      "say": "delete the report task",
+      "expect": {
+        "deleted": [
+          "task_c3"
+        ]
+      }
+    },
+    {
+      "id": "rename",
+      "say": "rename call mom to call mom and dad",
+      "expect": {
+        "changed": {
+          "task_d4": {
+            "todo": "call mom and dad"
+          }
+        }
+      }
+    },
+    {
+      "id": "new_deadline",
+      "say": "change the groceries deadline to monday",
+      "expect": {
+        "changed": {
+          "task_a1": {
+            "deadline_weekday": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "two_changes",
+      "say": "mark the client meeting notes done and delete call mom",
+      "expect": {
+        "changed": {
+          "task_f6": {
+            "status": "done"
+          }
+        },
+        "deleted": [
+          "task_d4"
+        ]
+      }
+    },
+    {
+      "id": "ambiguous",
+      "say": "mark the meeting done",
+      "expect": {
+        "no_change": true,
+        "asks": true,
+        "reply_has": [
+          "team meeting prep",
+          "client meeting notes"
+        ]
+      }
+    },
+    {
+      "id": "no_such_task",
+      "say": "mark the gym task done",
+      "expect": {
+        "no_change": true,
+        "reply": true
+      }
+    },
+    {
+      "id": "question",
+      "say": "which task is due soonest?",
+      "expect": {
+        "no_change": true,
+        "reply_has": [
+          "team meeting"
+        ]
+      }
+    },
+    {
+      "id": "add",
+      "say": "add pay rent by friday",
+      "expect": {
+        "added": [
+          {
+            "todo_has": "rent",
+            "deadline_weekday": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "add_three",
+      "say": "add buy milk, call the bank and book flights",
+      "expect": {
+        "added": [
+          {
+            "todo_has": "milk"
+          },
+          {
+            "todo_has": "bank"
+          },
+          {
+            "todo_has": "flights"
+          }
+        ]
+      }
+    },
+    {
+      "id": "push_back_deadline",
+      "say": "push the report back 2 days",
+      "expect": {
+        "changed": {
+          "task_c3": {
+            "deadline_shift_days": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "reschedule",
+      "say": "move the dentist appointment to next tuesday",
+      "expect": {
+        "changed": {
+          "task_b2": {
+            "start_time_weekday": 1,
+            "deadline_unchanged": true
+          }
+        }
+      }
+    },
+    {
+      "id": "add_by_time",
+      "say": "add send invoice by tomorrow 9am",
+      "expect": {
+        "added": [
+          {
+            "todo_has": "invoice",
+            "deadline_offset_days": 1,
+            "deadline_hour": 9,
+            "start_now": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "add_appointment",
+      "say": "add haircut monday 10am",
+      "expect": {
+        "added": [
+          {
+            "todo_has": "haircut",
+            "start_time_weekday": 0,
+            "start_time_hour": 10,
+            "no_deadline": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "rename_lookup",
+      "say": "rename the groceries task to buy groceries and fruit",
+      "expect": {
+        "changed": {
+          "task_a1": {
+            "todo": "buy groceries and fruit"
+          }
+        }
+      }
+    },
+    {
+      "id": "list_all",
+      "say": "show me all my tasks",
+      "expect": {
+        "no_change": true,
+        "reply_has": [
+          "groceries",
+          "dentist"
+        ]
+      }
+    }
+  ]
+}

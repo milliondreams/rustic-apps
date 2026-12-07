@@ -1,0 +1,10 @@
+# Agent classes whose registry entry differs between apps on purpose.
+# `make check-registries` fails when two apps' entries for one class differ,
+# unless the class is listed here with the apps whose entry differs from the
+# others' and the reason. For example:
+#
+# differences:
+#   - class_name: rustic_ai.llm_agent.llm_agent.LLMAgent
+#     apps: [data-analyst]
+#     reason: Needs the pandas analyst plugins, which the other apps don't.
+differences: []

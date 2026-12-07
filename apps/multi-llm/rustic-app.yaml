@@ -1,21 +1,40 @@
-# App manifest, converted from Studio's seed blueprint multi_llm_blueprint.json
-# (seed version label v12).
-schema: 1
+# App manifest. `forge app validate` checks it and `forge app pack` turns this
+# folder into a .rustic package.
+schema: 2
 id: ai.rustic.multi-llm
-version: 12.0.0
+version: 13.0.0
 publisher: Rustic AI
+created: 2026-01-23
 listing:
-  name: Multi-LLM Guild
-  short_description: Compare configured LLM profiles and add approved models dynamically.
+  name: Model Explorer
+  tagline: One question. Multiple answers.
+  short_description: Compare responses from different AI models in one conversation and discover which works best for you.
+  description: !code listing/description.md
+  great_for:
+    - Choosing a model
+    - Testing prompts
+    - Comparing local and cloud models
+    - Seeing how answers vary
+  category: Thinking & Reasoning
   tags:
-    - llm
+    - models
     - comparison
+    - evaluation
+engines:
+  forge: ">=0.10.0"
+
 blueprint:
   entry: blueprint/guild.yaml
   exposure: private
   intro: !code blueprint/intro.md
   starter_prompts:
-    - Why is the sky blue?
-    - /add-agent
+    - A fully booked restaurant is losing money. Suggest five possible reasons and how to investigate each.
+    - Imagine humans no longer need to sleep. Describe five surprising consequences that few would anticipate.
+    - How would you give honest but empathetic feedback to someone who worked hard but delivered poor results?
   commands:
     - /add-agent
+
+# Implementations the app suggests for its needs; Studio offers them first
+# when a need isn't bound yet. A launch field may pick another model.
+preferred_implementation:
+  llm: ai.rustic.litellm-chat

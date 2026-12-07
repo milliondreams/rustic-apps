@@ -1,0 +1,92 @@
+# A dependency implementation: the resolver class, its package and ready-made
+# profiles (presets). Each preset id is the profile key launch forms name.
+id: ai.rustic.openai-embeddings
+version: 1.1.2
+display_name: OpenAI embeddings
+publisher: Rustic AI
+description: Turns text into vectors with OpenAI or any OpenAI-compatible embeddings server.
+class_name: rustic_ai.langchain.agent_ext.embeddings.openai.OpenAIEmbeddingsResolver
+provided_type: rustic_ai.core.guild.agent_ext.depends.embeddings.embeddings.Embeddings
+package: rusticai-langchain==1.5.3
+capabilities:
+- embeddings
+properties_schema:
+  type: object
+  title: OpenAI embeddings settings
+  description: The API key is a credential requirement (OPENAI_API_KEY), never a property.
+  additionalProperties: false
+  properties:
+    model_name:
+      type: string
+      title: Model
+      default: text-embedding-ada-002
+      examples: [text-embedding-3-small, text-embedding-3-large]
+    deployment:
+      type: [string, 'null']
+      title: Deployment
+      description: Model deployment name sent to the server; null uses the model name.
+      default: null
+    max_input_tokens:
+      type: [integer, 'null']
+      title: Input limit (tokens)
+      x-rustic-not-credential: true
+      description: The most tokens the model embeds in one input, such as 512 for BGE Small. A text splitter beside these embeddings keeps its chunks within it. Null uses the known limit of OpenAI's own models (8191) and none for other models.
+      minimum: 1
+      default: null
+    model_conf:
+      type: object
+      title: Client settings
+      additionalProperties: false
+      default: {}
+      properties:
+        openai_api_version:
+          type: [string, 'null']
+          title: API version
+          description: Null reads OPENAI_API_VERSION.
+          default: null
+        openai_api_base:
+          type: [string, 'null']
+          title: Base URL
+          description: For a proxy or an OpenAI-compatible server. Azure OpenAI is not supported (the resolver uses OpenAI's client, not Azure's).
+          default: null
+        openai_proxy:
+          type: [string, 'null']
+          title: Proxy
+          default: null
+        embedding_ctx_length:
+          type: integer
+          title: Context length
+          description: Most tokens embedded at once.
+          minimum: 1
+          default: 8191
+        openai_api_key:
+          type: [string, 'null']
+          title: Placeholder key
+          x-rustic-not-credential: true
+          description: Only for an OpenAI-compatible server that takes no key, such as a local llama.cpp server. A real key is the OPENAI_API_KEY credential; null reads it.
+          default: null
+        openai_organization:
+          type: [string, 'null']
+          title: Organization
+          description: Null reads OPENAI_ORG_ID.
+          default: null
+        check_embedding_ctx_length:
+          type: [boolean, 'null']
+          title: Send token IDs
+          description: Split inputs with OpenAI's tokenizer; false for OpenAI-compatible servers that need the text.
+          default: null
+  required: []
+presets:
+- id: embeddings_openai
+  display_name: OpenAI Embeddings
+  provider: openai
+  capabilities:
+  - embeddings
+  aliases:
+  - openai-embeddings
+  requirements:
+    secrets:
+    - key: OPENAI_API_KEY
+      env: OPENAI_API_KEY
+      label: OpenAI API Key
+      optional: false

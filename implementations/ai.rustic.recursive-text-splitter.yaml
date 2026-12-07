@@ -1,0 +1,105 @@
+# A dependency implementation: the resolver class, its package and ready-made
+# profiles (presets). Each preset id is the profile key launch forms name.
+id: ai.rustic.recursive-text-splitter
+version: 1.1.2
+display_name: Recursive text splitter
+publisher: Rustic AI
+description: Splits documents into chunks sized to fit the embeddings model beside it.
+class_name: rustic_ai.langchain.agent_ext.text_splitter.recursive_splitter.RecursiveSplitterResolver
+provided_type: rustic_ai.core.guild.agent_ext.depends.text_splitter.text_splitter.TextSplitter
+package: rusticai-langchain==1.5.3
+capabilities:
+- text-splitting
+properties_schema:
+  type: object
+  title: Recursive text splitter settings
+  additionalProperties: false
+  properties:
+    conf:
+      type: object
+      title: Splitter settings
+      description: RecursiveSplitterConf in rusticai-langchain.
+      additionalProperties: false
+      default: {}
+      properties:
+        chunk_size:
+          type: integer
+          title: Chunk size
+          description: Most characters in a chunk. An upper bound, kept larger than the chunk overlap; when the agent has embeddings under the embeddings key that say how many tokens they take, chunks are made small enough for them (about three characters a token).
+          minimum: 1
+          default: 1000
+        chunk_overlap:
+          type: integer
+          title: Chunk overlap
+          description: Characters repeated from the end of one chunk at the start of the next. Keep it smaller than the chunk size. JSON schema can't compare the two, and the splitter refuses an overlap larger than the chunk size.
+          minimum: 0
+          default: 100
+        add_start_index:
+          type: boolean
+          title: Add start index
+          default: false
+        strip_whitespace:
+          type: boolean
+          title: Strip whitespace
+          default: true
+        separators:
+          type: array
+          title: Separators
+          items:
+            type: string
+          default: ["\n\n", "\n", " ", ""]
+        keep_separator:
+          title: Keep separator
+          description: Whether to keep separators in chunks, and at which end.
+          oneOf:
+          - type: boolean
+          - type: string
+            enum: [start, end]
+          default: true
+        is_separator_regex:
+          type: boolean
+          title: Separators are regular expressions
+          default: false
+    embeddings_key:
+      type: string
+      title: Embeddings key
+      description: The dependency key of the embeddings whose input limit the chunks fit, as the vector store names it.
+      minLength: 1
+      default: embeddings
+    fit_to_embeddings:
+      type: boolean
+      title: Fit chunks to the embeddings
+      description: Lower the chunk size to the embeddings model's input limit. Turn it off to keep the chunk size as set, for embeddings that split long inputs themselves.
+      default: true
+  required: []
+# Optional: the splitter never brings embeddings of its own. When the agent
+# already has embeddings under embeddings_key (a vector store's, say), it fits
+# its chunks to the model's input limit, so the vector store can embed them.
+needs:
+- key_from_property: embeddings_key
+  type: rustic_ai.core.guild.agent_ext.depends.embeddings.embeddings.Embeddings
+  optional: true
+presets:
+- id: textsplitter
+  display_name: Recursive Text Splitter
+  provider: langchain
+  capabilities:
+  - text-splitting
+  aliases:
+  - recursive-splitter
+  properties:
+    conf:
+      chunk_size: 4000
+      chunk_overlap: 200
+- id: textsplitter_compact
+  display_name: Recursive Text Splitter (compact chunks)
+  provider: langchain
+  capabilities:
+  - text-splitting
+  - compact-chunks
+  aliases:
+  - compact-splitter
+  properties:
+    conf:
+      chunk_size: 1000
+      chunk_overlap: 100

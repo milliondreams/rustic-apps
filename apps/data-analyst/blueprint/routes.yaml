@@ -77,7 +77,7 @@ steps:
       expression_type: jsonata
       handler: !code routes/04-llmagent-chatcompletionerror.jsonata
     process_status: error
-  - agent_type: rustic_ai.llm_agent.react.react_agent.ReActAgent
+  - agent_type: rustic_ai.pandas_analyst.agent.DataAnalystAgent
     message_format: rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionError
     route_times: -1
     transformer:

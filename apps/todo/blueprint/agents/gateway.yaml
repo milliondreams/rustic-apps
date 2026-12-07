@@ -2,6 +2,10 @@ id: gateway
 name: Gateway
 description: Gateway agent for G2G cross-guild communication. Accepts task requests from other guilds.
 class_name: rustic_ai.core.guild.g2g.gateway_agent.GatewayAgent
+# Answers to another guild's requests are routed here, and the gateway sends
+# them back to that guild.
+additional_topics:
+  - outbound
 properties:
   input_formats:
     - rustic_ai.core.agents.planners.todolist_agent.AddTaskRequest

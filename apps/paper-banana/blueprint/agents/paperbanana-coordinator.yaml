@@ -8,8 +8,3 @@ additional_topics:
   - paperbanana.results
 properties:
   corpus_session_id: corpus:paperbanana:references
-dependency_map:
-  upload_reader:
-    class_name: rustic_ai.showcase.paper_banana_sources.HttpUploadSourceResolver
-    properties:
-      allowed_origins: []

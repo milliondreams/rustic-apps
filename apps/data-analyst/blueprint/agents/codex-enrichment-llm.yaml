@@ -6,7 +6,6 @@ additional_topics:
   - enrichment_requests
 properties:
   default_system_prompt: !code ../../prompts/codex-enrichment-llm.md
-  temperature: 0.3
 listen_to_default_topic: false
 act_only_when_tagged: false
 predicates: {}

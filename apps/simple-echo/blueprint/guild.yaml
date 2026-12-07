@@ -1,7 +1,6 @@
 # The guild spec. Values in {{double braces}} come from the launch form.
-name: Simple Echo
-description: Simple Echo is a lightweight app that mirrors your input. Whatever you say, it says back—perfect
-  for testing, demos, or lightweight message flows.
+name: Echo
+description: Repeats back whatever you send; the quickest way to check Studio is working.
 properties: {}
 agents:
   - !include agents/echo-agent.yaml

@@ -1,17 +1,42 @@
-# App manifest, converted from Studio's seed blueprint debate_simulator_blueprint.json
-# (seed version label v5).
-schema: 1
+# App manifest. `forge app validate` checks it and `forge app pack` turns this
+# folder into a .rustic package.
+schema: 2
 id: ai.rustic.debate-simulator
-version: 5.0.0
+version: 6.0.0
 publisher: Rustic AI
+created: 2025-12-11
 listing:
-  name: Debate Simulator
-  short_description: A guild where two AI actors debate a topic, with real-time fact checking.
+  name: Debate Club
+  tagline: See both sides of the argument.
+  short_description: Choose two debaters, give them a topic, and watch them debate opposing viewpoints, with optional fact-checking.
+  description: !code listing/description.md
+  great_for:
+    - Exploring opposing viewpoints
+    - Challenging your own beliefs and assumptions
+    - Preparing for debates and discussions
+    - Understanding different philosophies and ideologies
+    - Exploring hypothetical conversations between historical figures
+    - Learning through argument and counterargument
+  category: Thinking & Reasoning
+  tags:
+    - debate
+    - critical thinking
+    - perspectives
+    - fact-checking
+    - learning
+engines:
+  forge: ">=0.10.0"
+
 blueprint:
   entry: blueprint/guild.yaml
   exposure: private
   intro: !code blueprint/intro.md
   starter_prompts:
-    - Can machines ever be truly creative?
-    - Should cities ban private cars from their centres?
-    - Is space exploration worth its cost?
+    - Can artificial intelligence ever be truly creative?
+    - Would humans be better off if they could erase painful memories?
+    - If we could live for 200 years, would life become more or less meaningful?
+
+# Implementations the app suggests for its needs; Studio offers them first
+# when a need isn't bound yet. A launch field may pick another model.
+preferred_implementation:
+  llm: ai.rustic.litellm-chat

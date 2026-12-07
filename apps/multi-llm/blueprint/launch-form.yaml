@@ -125,42 +125,9 @@ properties:
         kind: runtime_catalog
         catalog_key: dynamic_models
         dependency_key: llm
-  model_agent_1_filesystem:
-    type: string
-    title: Model 1 file storage
-    default: filesystem
-    x-rustic-profile:
-      selection: single
-      required_type: fsspec.implementations.dirfs.DirFileSystem
-      filters:
-        capabilities:
-          - filesystem
-      target:
-        kind: agent_dependency
-        agent_id: model-agent-1
-        dependency_key: filesystem
-  model_agent_2_filesystem:
-    type: string
-    title: Model 2 file storage
-    default: filesystem
-    x-rustic-profile:
-      selection: single
-      required_type: fsspec.implementations.dirfs.DirFileSystem
-      filters:
-        capabilities:
-          - filesystem
-      target:
-        kind: agent_dependency
-        agent_id: model-agent-2
-        dependency_key: filesystem
 required:
-  - model_1
   - model_1_name
   - model_1_system_prompt
-  - model_2
   - model_2_name
   - model_2_system_prompt
-  - dynamic_models
-  - model_agent_1_filesystem
-  - model_agent_2_filesystem
 additionalProperties: false

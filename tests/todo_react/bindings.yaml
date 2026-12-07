@@ -1,0 +1,43 @@
+# Test bindings for the Todo eval, in Forge's format: the implementations
+# (as in implementations/*.yaml), the profiles set up from them, and the
+# bindings of needs to profiles, by level (as the dependency API's
+# DependencyBindingRequest: level, app_id, key, provided_type, profile_id).
+#
+# The harness resolves them as Forge does at guild creation (an app binding
+# before the organization's default) and writes the result into the guild
+# spec's dependency_map, which is where Forge records resolved bindings. The
+# blueprint itself binds nothing.
+#
+# The resolvers are test doubles in harness.py: the model is scripted or a
+# live server (RecordingLLMResolver), and files go to a temporary folder.
+
+implementations:
+  - id: test.todo-eval.recording-llm
+    version: 1.0.0
+    display_name: Recorded model (scripted or live)
+    class_name: harness.RecordingLLMResolver
+    provided_type: rustic_ai.core.guild.agent_ext.depends.llm.llm.LLM
+  - id: test.todo-eval.local-files
+    version: 1.0.0
+    display_name: Files in a temporary folder
+    class_name: harness.LocalFiles
+    provided_type: fsspec.implementations.dirfs.DirFileSystem
+
+profiles:
+  - id: eval_llm
+    display_name: Eval model
+    implementation_id: test.todo-eval.recording-llm
+  - id: eval_files
+    display_name: Eval files
+    implementation_id: test.todo-eval.local-files
+
+bindings:
+  - level: app
+    app_id: ai.rustic.todo
+    key: llm
+    provided_type: rustic_ai.core.guild.agent_ext.depends.llm.llm.LLM
+    profile_id: eval_llm
+  - level: org
+    key: filesystem
+    provided_type: fsspec.implementations.dirfs.DirFileSystem
+    profile_id: eval_files

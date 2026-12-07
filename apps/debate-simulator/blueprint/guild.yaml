@@ -1,15 +1,11 @@
 # The guild spec. Values in {{double braces}} come from the launch form.
-name: Debate Simulator
-description: Two actors debate a topic.
+name: Debate Club
+description: Choose two debaters, give them a topic, and watch them debate opposing viewpoints, with optional fact-checking.
 properties: {}
 configuration_schema: !include launch-form.yaml
 configuration:
   actor_1: Elon Musk
   actor_2: Mark Zuckerberg
-  actor_1_agent_llm: llm
-  actor_1_agent_filesystem: filesystem
-  actor_2_agent_llm: llm
-  actor_2_agent_filesystem: filesystem
   actor_1_profile: ''
   actor_2_profile: ''
 guild_state:

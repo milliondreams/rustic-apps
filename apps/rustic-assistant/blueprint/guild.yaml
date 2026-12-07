@@ -1,9 +1,6 @@
 # The guild spec. Values in {{double braces}} come from the launch form.
-name: Semantic Memory Guild
-description: |-
-  A simple assistant you can talk to.
-
-  Get help with questions, ideas, and everyday tasks. It remembers useful details over time and can read web pages and files you share.
+name: Rustic Assistant
+description: Get help with everyday questions, ideas and tasks without having to explain yourself from scratch each time.
 properties: {}
 agents:
   - !include agents/semantic-memory-coordinator.yaml
@@ -11,21 +8,6 @@ agents:
   - !include agents/playwright-agent.yaml
   - !include agents/document-coordinator.yaml
   - !include agents/document-memory.yaml
-dependency_map:
-  filesystem:
-    class_name: rustic_ai.core.guild.agent_ext.depends.filesystem.FileSystemResolver
-    properties:
-      path_base: /
-      protocol: file
-      storage_options:
-        auto_mkdir: true
-      asynchronous: false
-  uniko:
-    class_name: rustic_ai.uniko_agent.resolver.UnikoResolver
-    properties:
-      storage_path: semantic-assistant.db
-      streaming: false
 routes: !include routes.yaml
 configuration_schema: !include launch-form.yaml
-configuration:
-  memory_assistant_llm: llm
+configuration: {}

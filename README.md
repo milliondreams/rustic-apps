@@ -9,17 +9,15 @@ Signed releases are listed in Rustic AI's app store,
 after each release (see [App store](#app-store)). Studio adds that store by
 default, so new releases show up in its App Store.
 
-The source of every app that ships with Rustic Studio lives here. Studio
-still seeds 12 of them as blueprint JSON from its own
-`electron-resources/rustic-seed/blueprints` folder rather than installing
-packages, because bundled packages must be signed by a trusted publisher
-and none can sign them yet. Until it switches, those JSON files are built
-from the sources here: see
-[Studio's seed blueprints](CONTRIBUTING.md#studios-seed-blueprints).
+Rustic Studio ships no apps of its own: people install these from the store.
+Each package carries an entry for every agent class it runs, with the
+dependencies each needs; Studio chooses how those needs are met, from the
+dependency implementations in `implementations/` that it ships and the store
+publishes.
 
 - [CONTRIBUTING.md](CONTRIBUTING.md): adding and changing apps, versions,
-  locks and SBOM, host configuration, seed blueprints, running the checks,
-  and review.
+  agents and their needs, locks and SBOM, host configuration, dependency
+  implementations, running the checks, and review.
 - [RELEASING.md](RELEASING.md): releases, signing with Sigstore, the
   release workflow, the app store, withdrawing a version, and
   troubleshooting.
@@ -28,10 +26,11 @@ from the sources here: see
 
 ```
 apps/<app>/              one app: rustic-app.yaml, blueprint/, prompts/, assets/
-host/                    copies of Rustic Studio's Forge configuration
+implementations/         dependency implementations Studio ships and the store publishes
+host/                    copies of Rustic Studio's platform registry and trust store
 store/                   Rustic AI's app store site
+tests/                   blueprint route tests, app checks, and the Todo Guild eval
 tools/                   scripts behind the Makefile targets
-studio-seed.json         apps Studio still seeds, and their seed files
 .github/workflows/       check.yml, release.yml, store.yml
 ```
 
@@ -89,21 +88,24 @@ marks withdrawn (`yanked`), and the apps it leaves out (`unlisted`). See
 
 ## Apps
 
-| App | Id | What it is |
-| --- | --- | --- |
-| Starter Chat | `ai.rustic.starter-chat` | One assistant on the model you pick. A starting point for new apps. |
-| Data Analyst Assistant | `ai.rustic.data-analyst` | Analyses uploaded CSV files with a ReAct agent. Seeded by Studio from `react_data_analyst.json`. |
-| Debate Simulator | `ai.rustic.debate-simulator` | Two AI actors debate a topic while a third checks facts. Seeded by Studio from `debate_simulator_blueprint.json`. |
-| LLM Council | `ai.rustic.llm-council` | Several models answer, review each other, and a chair combines them. Seeded by Studio from `llm_council.json`. |
-| Multi-LLM Guild | `ai.rustic.multi-llm` | Compares answers from the model profiles you configure. Seeded by Studio from `multi_llm_blueprint.json`. |
-| PaperBanana | `ai.rustic.paper-banana` | Generates academic illustrations for papers. Seeded by Studio from `paper_banana_guild.json`. |
-| Personal Workspace | `ai.rustic.personal-workspace` | Captures web pages into Notion through MCP agents. Seeded by Studio from `personal_workspace.json`. |
-| Researcher | `ai.rustic.researcher` | Researches a question on the web and answers from what it found. Seeded by Studio from `researcher.json`. |
-| Rustic Assistant | `ai.rustic.rustic-assistant` | An assistant that remembers useful details and reads pages and files you share. Seeded by Studio from `semantic_memory_assistant.json`. |
-| Simple Echo | `ai.rustic.simple-echo` | Repeats your messages. A test app. Seeded by Studio from `echo_app.json`. |
-| Todo Guild | `ai.rustic.todo` | Manages tasks, and takes tasks other chats delegate. Seeded by Studio from `todo_blueprint.json`. |
-| UI Component Demo App | `ai.rustic.ui-component-demo` | Sends messages in each UI format. A test app. Seeded by Studio from `ui_component_blueprint.json`. |
-| Uniko Research Guild | `ai.rustic.uniko-research` | Research with persistent memory in Uniko. Seeded by Studio from `uniko_research_guild.json`. |
+| App | Id | Listed | What it is |
+| --- | --- | --- | --- |
+| Rustic Assistant | `ai.rustic.rustic-assistant` | Yes | An assistant that remembers useful details and reads pages and files you share. |
+| Scout | `ai.rustic.researcher` | Yes | Researches a question on the web and answers from what it found. |
+| Scholar | `ai.rustic.uniko-research` | Yes | Research with long-term memory in Uniko that builds on earlier findings. |
+| Council | `ai.rustic.llm-council` | Yes | Three council members answer and review each other, and a chair combines them. |
+| Model Explorer | `ai.rustic.multi-llm` | Yes | Compares answers from the models you pick, and adds more with `/add-agent`. |
+| Debate Club | `ai.rustic.debate-simulator` | Yes | Two debaters argue a topic, with optional fact-checking. |
+| Agenda | `ai.rustic.todo` | No | Manages tasks, and takes tasks other chats delegate. |
+| Data Desk | `ai.rustic.data-analyst` | No | Analyses uploaded CSV files with a ReAct agent. |
+| PaperBanana | `ai.rustic.paper-banana` | No | Generates academic illustrations for papers. |
+| Clipper | `ai.rustic.personal-workspace` | No | Captures web pages into Notion through MCP agents. |
+| Echo | `ai.rustic.simple-echo` | No | Repeats your messages. A test app. |
+| Component Gallery | `ai.rustic.ui-component-demo` | No | Sends messages in each UI format. A test app. |
+| Starter Chat | `ai.rustic.starter-chat` | No | One assistant on the model you pick. A starting point for new apps. |
+
+"Listed" says whether the store lists the app; unlisted apps are under
+`unlisted` in [store/store.yaml](store/store.yaml), and releases don't pack them.
 
 ## Contributing and security
 

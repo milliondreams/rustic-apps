@@ -5,10 +5,13 @@ properties:
     type: string
     title: Uniko memory profile
     description: Where Uniko stores memory and which embedding model it uses.
-    default: uniko_local_bge_small
+    # A preset of ai.rustic.uniko-memory, the implementation rustic-app.yaml
+    # prefers: memory with no language model or key. Studio leaves the field
+    # empty when no profile has this key.
+    default: uniko_local
     x-rustic-profile:
       selection: single
-      required_type: uniko._uniko.Agent
+      required_type: uniko.Agent
       filters:
         capabilities:
           - memory
@@ -19,7 +22,6 @@ properties:
   synthesis_agent_llm:
     type: string
     title: Synthesis Agent model
-    default: llm
     x-rustic-profile:
       selection: single
       required_type: rustic_ai.core.guild.agent_ext.depends.llm.llm.LLM
@@ -33,7 +35,6 @@ properties:
   query_agent_llm:
     type: string
     title: Query Agent model
-    default: llm
     x-rustic-profile:
       selection: single
       required_type: rustic_ai.core.guild.agent_ext.depends.llm.llm.LLM
@@ -47,7 +48,6 @@ properties:
   question_context_agent_llm:
     type: string
     title: Context Model
-    default: llm
     x-rustic-profile:
       selection: single
       required_type: rustic_ai.core.guild.agent_ext.depends.llm.llm.LLM
@@ -83,8 +83,5 @@ properties:
 additionalProperties: false
 required:
   - memory_agent_uniko
-  - synthesis_agent_llm
-  - query_agent_llm
-  - question_context_agent_llm
   - max_research_attempts
   - serp_agent_search

@@ -5,21 +5,26 @@ a release is made and published, see [RELEASING.md](RELEASING.md).
 
 ## Prerequisites
 
-- **Forge CLI**, 0.9.0 or later: the first release with `forge app sign`
-  and `forge app verify --require`. Download it from
+- **Forge CLI**, 0.10.0 or later: the first release that packs schema 2
+  apps (agent entries with typed needs) and dependency implementations
+  (`forge dep`). Download it from
   [rustic-ai/forge releases](https://github.com/rustic-ai/forge/releases)
   and put `forge` on your `PATH`, or point the Makefile at it with
   `FORGE=/path/to/forge`.
 - **uv**. `forge app pack` uses it to lock each agent's Python packages.
   CI uses uv 0.13.12.
-- **Python 3**. The scripts in `tools/` use only the standard library. Set
-  `PYTHON` if `python3` isn't the one you want.
+- **Python 3**. The scripts in `tools/` use only the standard library,
+  except `tools/registry_entries.py`, which needs PyYAML. Set `PYTHON` if
+  `python3` isn't the one you want. The tests in `tests/` also need
+  `jsonata-python`, `rusticai-core` and PyYAML, and the Todo flow's tests
+  `rusticai-llm-agent` and `pytest` (see
+  [Running the checks CI runs](#running-the-checks-ci-runs) for a `uv`
+  command that brings them).
 - **make** and **git**.
 - **gh**, signed in, for `make releases`, `make unreleased` and
   `make check-versions`.
 - **Optional:** a [rustic-ui](https://github.com/rustic-ai/rustic-ui)
-  checkout next to this repository, for `make check-host` and
-  `make check-seed`, and Node with DiceBear 9.4.3 (rustic-ui's
+  checkout next to this repository, for `make check-host`, and Node with DiceBear 9.4.3 (rustic-ui's
   `node_modules` has it) for `make store-icons`.
 
 Packing needs network access the first time, to resolve and download agent
@@ -43,17 +48,19 @@ needs those release tags in your clone.
 
 ```
 apps/<app>/              one folder per app (see "How an app is built")
-host/                    copies of Rustic Studio's Forge configuration
+implementations/         dependency implementations Rustic Studio ships and
+                         the store publishes (see "Dependency implementations")
+host/                    copies of Rustic Studio's platform registry and trust store
 store/                   Rustic AI's app store site, built by store.yml
+tests/                   blueprint route tests, app checks, and the Todo Guild eval
 tools/                   scripts behind the Makefile targets
-studio-seed.json         apps Studio still seeds, and their seed files
 Makefile                 every local command; `make` targets loop over apps/
 .github/workflows/       check.yml, release.yml, store.yml
 .github/actions/forge/   installs a verified Forge CLI in CI
 .github/CODEOWNERS       required reviewers
 ```
 
-`dist/` (packages) and `build/` (release lists, seed output) are generated
+`dist/` (packages) and `build/` (release lists, blueprints for the tests) are generated
 and ignored by git. `make clean` removes both.
 
 ## How an app is built
@@ -68,30 +75,36 @@ apps/<app>/
   blueprint/...          agents, routes, launch form, intro
   prompts/               prompts pulled in with !code
   assets/                icon and screenshots
-  registry.yaml          optional: agent registry entries the app adds
-  profiles.yaml          optional: dependency profiles the app adds
-  agents.json            optional: catalog entries for the agents it adds
+  registry.yaml          an entry for every agent class the app runs
 ```
 
 `apps/starter-chat` is the reference. It has every common part:
 
-- `rustic-app.yaml` sets `schema: 1`, the `id` (reverse-DNS), `version`,
-  `publisher`, `license`, the `listing` (name, tagline, descriptions,
-  `great_for`, category, tags, icon), `engines.forge`, and the `blueprint`
-  section (`entry`, `exposure`, `intro`, `starter_prompts`).
+- `rustic-app.yaml` sets `schema: 2`, the `id` (reverse-DNS), `version`,
+  `publisher`, `license`, `created`, the `listing` (name, tagline,
+  descriptions, `great_for`, category, tags, icon), `engines.forge`, and
+  the `blueprint` section (`entry`, `exposure`, `intro`, `starter_prompts`).
+- `created` is the day the app was first made, as `YYYY-MM-DD`. It stays
+  the same across versions; the store shows it on the app's page. `pack`
+  copies it into the package and stamps the time of the build as
+  `updated_at` (or `SOURCE_DATE_EPOCH`, when set, so a rebuild gives the
+  same bytes). `pack` refuses a creation date after the build.
 - `blueprint/guild.yaml` is the guild spec. It includes the launch form,
   the agents and the routes.
 - `blueprint/launch-form.yaml` is the form shown at launch. Fields with
-  `x-rustic-profile` pick a dependency profile (a model, file storage) and
-  bind it to an agent's dependency. Values in `{{double braces}}` elsewhere
+  `x-rustic-profile` pick a dependency profile (such as a model) and bind
+  it to one agent's dependency. Only a need the agent uses at agent scope
+  can be bound this way: `pack` refuses a field for a shared (guild- or
+  organization-scoped) need, such as `LLMAgent`'s `filesystem`, which is
+  bound once for every agent. Values in `{{double braces}}` elsewhere
   in the blueprint come from this form.
 - `blueprint/agents/<agent>.yaml` holds one agent each.
 - `blueprint/routes.yaml` holds the routing steps; JSONata handlers live in
   `blueprint/routes/`.
 - `prompts/` holds long prompts, and `assets/` the icon.
 
-The apps converted from Studio's seed blueprints follow the same shape.
-Their JSONata handlers are named
+The apps first converted from Studio's old seed blueprints follow the same
+shape. Their JSONata handlers are named
 `blueprint/routes/<step>-<agent>-<message>.jsonata`.
 
 Blueprint YAML can use two tags:
@@ -102,10 +115,88 @@ Blueprint YAML can use two tags:
 Paths are relative to the file that uses them and must stay inside the app
 folder.
 
-An app only needs `registry.yaml`, `profiles.yaml` and `agents.json` when it
-uses agents or dependency profiles the host doesn't already have. No app
-here uses them yet. Profiles must not contain secrets: name them under
-`requirements` and the install review asks the user for them.
+### Agents and their needs
+
+`registry.yaml` has an entry for every agent class the blueprint uses,
+except the platform's (`rustic_ai.core`, `rustic_ai.forge`, in
+`host/forge-agent-registry.yaml`): how to run it (`runtime`, `package`,
+`with_dependencies`) and what it may reach (`network`, `filesystem`).
+`pack` installs each entry's packages, imports the class, and writes the
+needs it reads (each dependency key, its type and the scopes it is used
+at) and the class's catalog entry into the package.
+
+An app never chooses how a need is met: the host binds each need to a
+profile of a dependency implementation (see
+[Dependency implementations](#dependency-implementations)). So:
+
+- a blueprint has no `dependency_map`; name the implementation you'd suggest
+  under `preferred_implementation` in `rustic-app.yaml`, by need key, and
+  Studio offers it first;
+- an entry's `with_dependencies` leaves out resolver packages, which the host
+  installs when a need is bound. `validate` warns about one; keep it only
+  when the agent's plugins import the package (the Data Analyst's ReAct
+  agent does);
+- a need whose class or plugin leaves it untyped gets its type under
+  `needs:` in `rustic-app.yaml`, by class or blueprint agent name:
+
+  ```yaml
+  needs:
+    rustic_ai.showcase.paper_banana.PaperBananaCoordinatorAgent:
+      filesystem: fsspec.implementations.dirfs.DirFileSystem
+    "Memory Assistant":
+      uniko: uniko._uniko.Agent
+  ```
+
+  `pack` refuses an untyped need, and says which.
+
+- a need the app's agents can only use with some profiles states the
+  capabilities a profile must have, in the mapping form, and a binding
+  without them is asked again at launch. The Researcher's VectorAgent reads
+  files synchronously:
+
+  ```yaml
+  needs:
+    "Vector Agent":
+      filesystem:
+        type: fsspec.implementations.dirfs.DirFileSystem
+        capabilities: [synchronous]
+  ```
+
+  The capabilities come from the implementation and the preset a profile
+  was made from (`filesystem_sync` in `ai.rustic.filesystem-local` has
+  `synchronous`).
+
+A launch form field (`x-rustic-profile` with an `agent_dependency` target)
+may bind only a need its agent uses at agent scope, such as each model's
+`llm`. A need used at guild or organization scope anywhere (VectorAgent's
+`vectorstore`, `filesystem` and `textsplitter`, LLMAgent's `filesystem`) is
+shared by every agent and bound once, in Studio; Forge refuses a launch
+field that binds one. `make app-tests` checks every app for it.
+
+A model launch field is an optional, per-launch choice: leave it out of
+`required` and give it no `default`. Left empty, the need falls through to
+the app's binding or the organization's default, and the launch preflight
+asks for a binding when there is neither, offering the app's
+`preferred_implementation` first. A required field, or a default naming a
+profile id such as `llm` (which only some hosts have), binds the need at
+launch level instead: the app and organization bindings never reach the
+agent, and Forge refuses the launch when no profile has that id. Name the
+implementation the app is meant to run with in `preferred_implementation`
+(`llm: ai.rustic.litellm-chat`). `make app-tests` checks it.
+
+Every `package` and `with_dependencies` item pins an exact version (`==`):
+`make check-registries` fails on one that doesn't.
+
+Several apps run the same class (LLMAgent is in most of them), each with its
+own copy of the entry. `make check-registries` also fails when the copies
+differ, unless `tools/registry-differences.yaml` lists the class, the apps
+and why. To move a package to a new version in every app:
+
+```bash
+python3 tools/registry_entries.py pin rusticai-llm-agent==1.5.3
+```
+
+It prints the apps it changed; bump each one's version.
 
 ## Commands
 
@@ -127,16 +218,25 @@ The Makefile runs them for every app, or for the folders in `APPS`:
 | Target | What it does |
 | --- | --- |
 | `make validate` | Validates every app against the host configuration. |
-| `make pack` | Writes `dist/<id>-<version>.rustic` for every app, with locks and an SBOM. |
+| `make pack` | Writes `dist/<id>-<version>.rustic` for every app, with locks, an SBOM and the needs read from each agent class. |
+| `make pack-deps` | Writes `dist/<id>-<version>.rdep` for every implementation in `implementations/`. |
 | `make sbom` | Lists the packages of every package in `dist/`. |
 | `make install` | Installs the packages in `dist/` into the Forge at `SERVER` (default `http://localhost:9090`). |
-| `make sign` / `make verify` | Sign and check packages in `dist/`. See [RELEASING.md](RELEASING.md#signing-by-hand). |
-| `make check-host` | Compares `host/` with Studio's files. |
-| `make seed` / `make check-seed` | Write or check Studio's seed blueprints. |
+| `make prune-dist` | Removes packages in `dist/` that a newer version of the same id supersedes. `make pack` and `make pack-deps` warn about them, and `make blueprints` uses the highest version. |
+| `make sign` / `make verify` | Sign and check the packages and implementations in `dist/`. See [RELEASING.md](RELEASING.md#signing-by-hand). |
+| `make check-host` | Compares `host/` and `implementations/` with Studio's files, then runs `check-implementations`. |
+| `make check-implementations` | Fails if an implementation differs from `BASE` (default `main`) but keeps its version. |
+| `make check-registries` | Fails if an entry's `package` or `with_dependencies` lacks an exact `==` pin, or if two apps' entries for one agent class differ without a reason in `tools/registry-differences.yaml`. |
+| `make blueprints` | Writes each packed app's blueprint to `build/blueprints/<app id>.json`, and its manifest and catalog to `build/packages/<app id>/`. |
+| `make route-tests` | Runs the blueprint route tests in `tests/` against those blueprints. |
+| `make app-tests` | Checks every packed app's launch fields, routes, registry entries and dependency choices (`tests/test_app_blueprints.py`). |
+| `make todo-tests` | Runs the Todo flow's contract tests with a scripted model (`tests/todo_react/`). |
+| `make e2e` | Runs the end-to-end test against a Forge set up as Studio sets it up (`tests/e2e/`). See [End-to-end test](#end-to-end-test). |
 | `make releases` | Writes `REPO`'s releases to `build/releases.jsonl`. |
 | `make unreleased` | Lists the apps whose version no release has published. |
+| `make unreleased-deps` | The same for implementations. |
 | `make unlisted` | Lists the apps `store/store.yaml` leaves out. |
-| `make check-versions` | Fails if a published app changed without a version bump. |
+| `make check-versions` | Fails if a published app or implementation changed without a version bump. |
 | `make store-icons` | Writes the icon Studio draws for each app to `store/assets/app-icons`. |
 | `make clean` | Removes `dist/` and `build/`. |
 
@@ -165,14 +265,14 @@ run `make clean` first when that matters.
    other id.
 
 2. Edit `rustic-app.yaml`: the listing, `version`, and the `blueprint`
-   section. Pick a starting version, such as `0.1.0` or `1.0.0`.
+   section. Pick a starting version, such as `0.1.0` or `1.0.0`. `init`
+   sets `created` to today; leave it as it is from then on.
 
 3. Build the blueprint under `blueprint/`: agents in `blueprint/agents/`,
    routes in `blueprint/routes.yaml`, the launch form in
-   `blueprint/launch-form.yaml`, prompts in `prompts/`. Use only agent
-   classes in `host/forge-agent-registry.yaml` and profiles in
-   `host/agent-dependencies.yaml`, or add `registry.yaml` and
-   `profiles.yaml` to the app.
+   `blueprint/launch-form.yaml`, prompts in `prompts/`. Add an entry to
+   the app's `registry.yaml` for every agent class it uses that isn't the
+   platform's (see [Agents and their needs](#agents-and-their-needs)).
 
 4. Validate and pack it:
 
@@ -237,9 +337,6 @@ listing:
 When `release_notes` is set and `engines.forge` isn't, `forge app pack` adds
 `engines.forge: ">=<its own version>"`, so a Forge too old to show the notes
 refuses the package instead of ignoring them.
-
-For an app Studio still seeds, bump the **major** version. See
-[Studio's seed blueprints](#studios-seed-blueprints).
 
 To see what the next release would publish:
 
@@ -310,24 +407,76 @@ steps, which you can run locally in the same order:
 ```bash
 git fetch --tags
 make check-versions   # a published app changed without a version bump?
+make check-implementations BASE=origin/main   # a changed implementation kept its version?
 make -s unreleased    # what the next release would publish
 make -s unlisted      # apps the store leaves out
+make check-registries # the apps' copies of shared agent entries match (PyYAML)
 make validate         # every app validates against host/
 make pack             # every app packs, with locks
-make seed             # Studio's seed blueprints build
+make pack-deps        # every implementation packs (Forge 0.10.0 or later)
+make blueprints       # the packed blueprints, manifests and catalogs, for the tests
+uv run --no-project --python 3.13 --with jsonata-python==0.7.2 --with rusticai-core==1.5.4 --with rusticai-llm-agent==1.5.2 \
+  make route-tests app-tests PYTHON=python
+uv run --no-project --python 3.13 --with rusticai-core==1.5.4 --with rusticai-llm-agent==1.5.2 \
+  --with pytest==8.4.2 make todo-tests PYTHON=python
 ```
+
+The Todo flow's tests boot the guild in-process with a scripted model, so
+they need no model server or keys. Its live-model eval,
+`tests/todo_react/run_eval.py`, needs a model server and is run by hand
+(see `tests/todo_react/README.md`). Both bind the guild's needs from
+`tests/todo_react/bindings.yaml`, a test bindings file in Forge's format,
+not from Studio.
 
 CI also installs Forge with `.github/actions/forge`: the latest Forge
 release, or the version in the `FORGE_VERSION` repository variable (see
 [RELEASING.md](RELEASING.md#forge-in-ci)).
 
-Two checks are not in CI because they need a rustic-ui checkout. Run them
-when you touch `host/` or a seeded app:
+One check is not in CI because it needs a rustic-ui checkout. Run it when
+you touch `host/` or `implementations/`:
 
 ```bash
 make check-host
-make check-seed
 ```
+
+### End-to-end test
+
+`make e2e` runs `tests/e2e/test_studio_live.py`. It builds Forge from
+source and starts it the way Rustic Studio does, with Studio's registry,
+implementations and platform catalog. Then it:
+
+1. packs Todo, Multi-LLM and the implementations they need, signs them
+   with a throwaway key it trusts, exports a store and serves it on
+   127.0.0.1;
+2. installs the apps from that store into a fresh Forge home;
+3. runs the launch preflight and checks for a `dependency` requirement;
+4. binds profiles of a fake model to the org and to the app;
+5. chats with Todo and checks each agent's `forge_app` and `forge_lock`,
+   and which binding wins;
+6. adds an agent with Multi-LLM's `/add-agent` from another
+   implementation.
+
+The model is a fake OpenAI-compatible server on 127.0.0.1, set up by the
+test implementations in `tests/e2e/fixtures/implementations/`. No API
+keys or network models are used. A run takes about 2 minutes once uv's
+cache holds the agents' packages.
+
+It needs uv, Python 3.13, Go, a Forge checkout and a rustic-ui checkout,
+and skips with a message when one is missing:
+
+```bash
+make e2e                                    # ../forge and ../rustic-ui
+make e2e FORGE_SRC=~/src/forge STUDIO_RESOURCES=~/src/rustic-ui/electron-resources
+E2E_KEEP=1 make e2e                         # keep the temporary Forge home and store
+PYTEST_ARGS="-k multi_llm" make e2e         # pytest arguments
+```
+
+`E2E_UV_CACHE` picks the uv cache for the agents' environments (default:
+uv's own). Forge's log is copied to `build/e2e/forge.log`.
+
+It is not in CI: Studio's resources are in the private rustic-ui
+repository, and it needs Forge features newer than the latest Forge
+release.
 
 ## Testing an app in Rustic Studio
 
@@ -358,21 +507,23 @@ it a new version first.
 
 ## Host configuration
 
-Apps are checked against the host they install into: agent classes against
-its agent registry, launch-form profiles against its dependency profiles.
-Starter Chat's agent class comes from Rustic Studio's registry, so packing
-fails without it. `host/` holds copies of Studio's files from
+`host/` holds copies of Rustic Studio's files from
 `rustic-ui/electron-resources/rustic-forge-conf/`, and the Makefile uses them
 by default:
 
 | File | Makefile variable | Used by |
 | --- | --- | --- |
 | `host/forge-agent-registry.yaml` | `REGISTRY` | `validate`, `pack` |
-| `host/agent-dependencies.yaml` | `DEPENDENCY_CONFIG` | `validate`, `pack` |
+| `implementations/` | `IMPLEMENTATIONS` | `validate`, `pack` |
 | `host/trusted-publishers.yaml` | `TRUST` | `verify`, and the release workflow |
 
-When Studio changes any of these files, copy them over in the same change.
-To check, with a rustic-ui checkout next to this repo (or anywhere, with
+The registry holds only the platform's agents. An app may use them but not
+replace them; every other class comes from the app's own `registry.yaml`.
+`implementations/` tells `validate` and `pack` which packages are resolver
+packages. Studio ships the same folder as its built-in implementations.
+
+When Studio changes any of these, copy them over in the same change. To
+check, with a rustic-ui checkout next to this repo (or anywhere, with
 `STUDIO_CONF`):
 
 ```bash
@@ -380,51 +531,73 @@ make check-host
 make check-host STUDIO_CONF=~/src/rustic-ui/electron-resources/rustic-forge-conf
 ```
 
-It prints a diff and fails if any file differs. To check against other host
-files, override the variables, for example
-`make validate REGISTRY=path/to/registry.yaml DEPENDENCY_CONFIG="mine.yaml host/agent-dependencies.yaml"`
-(several dependency files are allowed, highest priority first).
-
-A warning that the `llm` profile isn't in the dependency config is expected:
-Studio creates that profile at runtime from the model the user picks. So
-are warnings about the local model profiles Multi-LLM Guild and Uniko
-Research Guild default to (`llm_local_qwen3_5_*`, `uniko_local_bge_small`),
-which Studio also adds at runtime.
+It prints a diff and fails if any file differs.
 
 `host/trusted-publishers.yaml` decides which signatures count as Rustic AI.
 A change to it needs a code owner's review, and it republishes the store.
 
-## Studio's seed blueprints
+## Dependency implementations
 
-The source of every app that ships with Rustic Studio lives here. Studio
-still seeds 12 of them as blueprint JSON from its own
-`electron-resources/rustic-seed/blueprints` folder rather than installing
-packages, because bundled packages must be signed by a trusted publisher
-and none can sign them yet. Until it switches, those JSON files are built
-from the sources here.
+A dependency implementation is a resolver class with its pinned package,
+the type it provides, the needs it injects itself, and ready-made profiles
+(presets). Studio binds an app's needs to profiles of these. Each file in
+`implementations/` is one:
 
-`studio-seed.json` maps each app Studio still seeds to its file in
-`rustic-ui/electron-resources/rustic-seed/blueprints`. Change the app here,
-then write the seed file and copy it to Studio in the same change:
-
-```bash
-make seed                 # writes build/seed/<file>.json for every seeded app
-make check-seed           # fails if Studio's files differ from the apps
-make check-seed STUDIO_SEED=~/src/rustic-ui/electron-resources/rustic-seed/blueprints
+```yaml
+id: ai.rustic.uniko-memory
+version: 1.1.0
+display_name: Uniko cognitive memory
+publisher: Rustic AI
+class_name: rustic_ai.uniko_agent.resolver.UnikoResolver
+provided_type: uniko._uniko.Agent
+package: rusticai-uniko-agent==0.1.1
+properties_schema:
+  type: object
+  additionalProperties: false
+  properties:
+    storage_path:
+      type: [string, 'null']
+      title: Storage path
+      description: Where the store is kept in the agent's filesystem; null keeps it in memory.
+      default: null
+    # ...
+  required: []
+needs:
+  - key: filesystem
+    type: fsspec.implementations.dirfs.DirFileSystem
+presets:
+  - id: uniko_local
+    display_name: Uniko memory (no LLM)
+    properties:
+      storage_path: ./memory
 ```
 
-`make seed` writes to `SEED_OUT` (default `build/seed`). Both pack the apps
-without locks into `build/seed-packages` (never `dist/`) and read
-`blueprint.json` from each package. Studio labels seed versions `vN`, so
-version `N.0.0` here is written as `vN`; Studio uses the label and the name
-to tell whether a blueprint is already seeded, so bump the major version
-when a seeded app changes. A blueprint with no exposure counts as
-`private`, as Forge stores it.
+`publisher` is who publishes the implementation; the store lists it, as it
+does an app's, and lists the signer's name for a file that names none.
 
-The apps were converted from those JSON files once: prompts longer than a
-few lines went to `prompts/`, and JSONata handlers to
-`blueprint/routes/<step>-<agent>-<message>.jsonata`. `make check-seed`
-showed every converted blueprint identical to the original.
+A preset's `id` is the profile id Studio creates from it (`llm_openai`,
+`uniko_local`), which a launch field may name as its default. Credentials go under `requirements`, never in properties.
+
+`properties_schema` is the JSON schema (draft 2020-12, written as YAML) of a
+profile's properties: the resolver's constructor arguments, with a type,
+title, description and default for each, enums where the values are fixed,
+and `required`. Forge refuses a profile whose properties don't fit it.
+`make check-properties` (in CI) fails unless every implementation has one,
+every preset's properties fit it, and it declares no credential such as an
+`api_key`.
+
+Studio ships this folder as its built-in implementations, and each release
+publishes the implementations whose version no release has published, as
+signed `.rdep` packages the store lists. This folder is the source: change
+an implementation here, then copy it to Studio's
+`electron-resources/rustic-forge-conf/implementations/`. A host keeps the
+version it has, so bump `version` with any change, published or not;
+`make check-implementations` (in CI, against the branch a pull request
+targets) fails when a changed file keeps its version.
+
+A preset's `capabilities` are added to the implementation's in every profile
+made from it, and a need that asks for capabilities is satisfied only by a
+profile that has them all.
 
 ## Changing the store site
 
@@ -474,9 +647,9 @@ uses; it has no dark mode), its header, Inter type and cards (rustic-ui
   not use Conventional Commits.
 - Use the body to say why, and list the changes as bullets when there are
   several.
-- Keep one change per pull request. Bump the version of every app it
-  changes, and copy changed seed blueprints and host files to rustic-ui in
-  the same change.
+- Keep one change per pull request. Bump the version of every app and
+  implementation it changes, and copy changed host files and
+  implementations to rustic-ui in the same change.
 - Run the checks above before you push.
 
 ## Review

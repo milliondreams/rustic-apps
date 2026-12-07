@@ -1,18 +1,45 @@
-# App manifest, converted from Studio's seed blueprint paper_banana_guild.json
-# (seed version label v4).
-schema: 1
+# App manifest. `forge app validate` checks it and `forge app pack` turns this
+# folder into a .rustic package.
+schema: 2
 id: ai.rustic.paper-banana
-version: 4.0.0
+version: 5.0.0
 publisher: Rustic AI
+created: 2026-02-15
 listing:
   name: PaperBanana
-  short_description: 'Agentic framework for automated generation of publication-ready academic illustrations.
-    Original research paper: https://arxiv.org/abs/2601.23265'
+  tagline: Publication-ready figures from your paper.
+  short_description: Turns your paper or a description into polished, publication-ready academic illustrations.
+  description: !code listing/description.md
+  great_for:
+    - Method diagrams
+    - Paper figures
+    - Posters and slides
+    - Quickly visualizing an idea
+  category: Research
   tags:
-    - Research
-    - Illustration
-    - Academic
+    - academic
+    - illustration
+    - figures
+engines:
+  forge: ">=0.10.0"
+
 blueprint:
   entry: blueprint/guild.yaml
   exposure: private
   intro: !code blueprint/intro.md
+
+# Implementations the app suggests for its needs; Studio offers them first
+# when a need isn't bound yet.
+preferred_implementation:
+  llm: ai.rustic.litellm-chat
+  filesystem: ai.rustic.filesystem-local
+  uniko: ai.rustic.uniko-memory
+  upload_reader: ai.rustic.upload-reader-http
+
+# Types of needs the agent classes or plugins leave untyped, by class or
+# agent name. `forge app pack` refuses an untyped need.
+needs:
+  rustic_ai.showcase.paper_banana.PaperBananaCoordinatorAgent:
+    filesystem: fsspec.implementations.dirfs.DirFileSystem
+  rustic_ai.uniko_agent.document_coordinator.DocumentCoordinatorAgent:
+    filesystem: fsspec.implementations.dirfs.DirFileSystem

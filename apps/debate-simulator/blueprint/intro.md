@@ -1,1 +1,7 @@
-Welcome to the Debate Simulator! Give a topic and the two actors you chose at launch will debate it, five turns each. Each turn ends with a belief, and the Fact Checker collects its checks of those beliefs in one card, also pinned to the Boards panel. Claims are fact checked only when a Google Fact Check API key is added at launch.
+## Let the debate begin
+
+Choose a topic and watch your debaters present their arguments, challenge each other's reasoning, and defend their positions.
+
+You might find yourself reconsidering what you thought you knew.
+
+Try one of the topics below, or start a debate of your own.

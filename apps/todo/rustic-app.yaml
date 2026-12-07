@@ -1,17 +1,28 @@
-# App manifest, converted from Studio's seed blueprint todo_blueprint.json
-# (seed version label v11).
-schema: 1
+# App manifest. `forge app validate` checks it and `forge app pack` turns this
+# folder into a .rustic package.
+schema: 2
 id: ai.rustic.todo
-version: 11.0.0
+version: 12.0.0
 publisher: Rustic AI
+created: 2026-03-23
 listing:
-  name: Todo Guild
-  short_description: Central task management guild with G2G support for cross-guild task delegation. Acts
-    as a control center where users can manage tasks and other guilds can delegate work.
+  name: Agenda
+  tagline: Your tasks, managed in plain language.
+  short_description: Manage your tasks by just saying what you need, with everyday dates and a live board.
+  description: !code listing/description.md
+  great_for:
+    - Personal to-do lists
+    - Deadlines
+    - Managing tasks hands-free
+    - Collecting follow-ups from other apps
+  category: Productivity
   tags:
-    - Productivity
-    - Task Management
-    - G2G
+    - tasks
+    - to-do
+    - planning
+engines:
+  forge: ">=0.10.0"
+
 blueprint:
   entry: blueprint/guild.yaml
   exposure: public
@@ -21,3 +32,8 @@ blueprint:
     - Add a task to review the pull request
     - What's my next task?
     - Mark task as done
+
+# Implementations the app suggests for its needs; Studio offers them first
+# when a need isn't bound yet. A launch field may pick another model.
+preferred_implementation:
+  llm: ai.rustic.litellm-chat

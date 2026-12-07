@@ -1,21 +1,28 @@
-# App manifest, converted from Studio's seed blueprint react_data_analyst.json
-# (seed version label v3).
-schema: 1
+# App manifest. `forge app validate` checks it and `forge app pack` turns this
+# folder into a .rustic package.
+schema: 2
 id: ai.rustic.data-analyst
-version: 3.0.0
+version: 4.0.0
 publisher: Rustic AI
+created: 2026-02-24
 listing:
-  name: Data Analyst Assistant
-  short_description: An intelligent data analysis assistant powered by the ReAct pattern with Codex-style
-    dataset enrichment. Upload CSV files and ask questions about your data - the assistant will load,
-    query, and analyze your datasets automatically.
+  name: Data Desk
+  tagline: Ask your spreadsheets anything.
+  short_description: Upload a CSV and ask questions in plain English; Data Desk runs the analysis for you.
+  description: !code listing/description.md
+  great_for:
+    - Exploring a new dataset
+    - Quick business questions
+    - Summary statistics
+    - Checking a hunch against the data
+  category: Research
   tags:
-    - Data Analysis
+    - data analysis
     - CSV
     - SQL
-    - Pandas
-    - ReAct
-    - Codex Enrichment
+engines:
+  forge: ">=0.10.0"
+
 blueprint:
   entry: blueprint/guild.yaml
   exposure: public
@@ -26,3 +33,9 @@ blueprint:
     - Load the employees file and tell me the total salary by department
     - Show me the schema of the loaded dataset
     - Find all products with quantity greater than 30
+
+# Implementations the app suggests for its needs; Studio offers them first
+# when a need isn't bound yet. A launch field may pick another model.
+preferred_implementation:
+  llm: ai.rustic.litellm-chat
+  filesystem: ai.rustic.filesystem-local
