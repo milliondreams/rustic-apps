@@ -534,7 +534,8 @@ make check-host STUDIO_CONF=~/src/rustic-ui/electron-resources/rustic-forge-conf
 It prints a diff and fails if any file differs.
 
 `host/trusted-publishers.yaml` decides which signatures count as Rustic AI.
-A change to it needs a code owner's review, and it republishes the store.
+A change to it needs a code owner's review; once merged, run the store
+workflow by hand to republish the store.
 
 ## Dependency implementations
 
@@ -602,9 +603,10 @@ profile that has them all.
 ## Changing the store site
 
 `store/` is the app store site. The packages it lists come from the
-releases; the files here are its settings and look. A change to `store/`,
-to `host/trusted-publishers.yaml` or to `.github/workflows/store.yml`
-republishes the store when it is merged to `main`. See
+releases; the files here are its settings and look. A change to `store/` or
+to `host/trusted-publishers.yaml` reaches the site when the store next
+builds: run the store workflow by hand (**Actions**, **store**, **Run
+workflow**) once it is merged, or wait for the next release. See
 [RELEASING.md](RELEASING.md#the-app-store) for how it is built.
 
 - `store/store.yaml`: the store's name, where its packages come from,
