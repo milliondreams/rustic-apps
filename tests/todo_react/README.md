@@ -39,6 +39,7 @@ with text only.
 | `history_calls` | As `routes`, and its own earlier calls as assistant lines, from `CallAwareHistoryStore`, a small subclass of the stock store |
 | `snapshot` | As `routes_call`, and the current tasks with each user message: the board route writes them to guild state (`guild_state_update`) and route 0 adds them as a system message |
 | `words` | As `routes_call`, and the model names a task by the user's words (`id: "the meeting"`); TodoListAgent finds it, and words that fit several tasks or none come back as an error naming the candidates |
+| `tool_messages` | As `shipped`, and each result comes back as the chat API's own pair: an assistant message carrying the call and a `tool` message answering it, with an id made from the request's message id. Route 22 does this from 12.0.0, so it matches `shipped` once the blueprint is packed again |
 
 Every variant except `baseline` also adds the confirm route and tightens the prompt:
 - call `list_tasks` instead of asking for an id;
@@ -66,7 +67,7 @@ Every variant except `baseline` also adds the confirm route and tightens the pro
     - model calls;
     - seconds.
   - Scenarios: mark done, push back, delete, rename, new deadline, two changes in one message, an
-    ambiguous name (must ask), a missing task, a question, add, and three adds in one message.
+    ambiguous name (must ask), a missing task, a question, listing all tasks, add, and three adds in one message.
 
 ## Running
 
@@ -123,6 +124,23 @@ What fixed each issue found in Studio:
 | task tables and errors in the chat | routes 16, 17 and 20 send every reply to the chat | replies to the orchestrator's own calls stay out of the chat; the model answers |
 | the model's reasoning in the chat | Gemma writes text beside its tool calls, and route 15 forwards any text | route 15 forwards text only from replies without tool calls |
 | "push back" renamed the task to "the dentist appointment" | Gemma repeats the words it found the task by as `todo` (17 runs that the old scorer passed) | `update_task` ignores a `todo` that repeats those words; the scorer now fails any rename nobody asked for |
+
+### Results as a `tool` message (route 22)
+
+Route 22 used to send each result back as a user message, `You called list_tasks {…}. Result: {…}`.
+The model's own call never appears in its history (it leaves as a typed request, not a chat
+reply), so the model saw a user asking for tasks followed by text about a call, and could make
+the call again. In Studio, Qwen 3.5 0.8B called `list_tasks` seven times for "show me all my
+tasks" until `route_times` stopped the loop, and the chat got no reply. Sending the call and its
+result as an assistant message and a `tool` message fixes it:
+
+| Model, scenarios (runs) | before (user message) | `tool_messages` |
+|---|---|---|
+| Gemma 4 E2B, 17 scenarios (×3) | 50/51, 2 repeated writes, 1.3 calls, 4.9 s | 50/51, 0 repeated writes, 1.2 calls, 3.7 s |
+| Qwen 3.5 0.8B, 6 lookup scenarios (×3) | 10/18, 7 wrong changes, 2.4 calls, 4.3 s | 10/18, 1 wrong change, 1.9 calls, 2.9 s |
+| Qwen 3.5 0.8B, `list_all`: model calls per run | 4, 2, 5 | 2, 2, 2 |
+
+The two Gemma failures made one model call each, so route 22 played no part.
 
 ## Known gaps
 

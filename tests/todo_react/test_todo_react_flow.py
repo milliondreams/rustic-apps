@@ -25,7 +25,15 @@ CANDIDATES = ["shipped", "routes", "routes_call", "history_calls", "snapshot", "
 
 
 def contents(call):
-    return [m.content if isinstance(m.content, str) else json.dumps(m.content) for m in call.request.messages]
+    """The text of each message the model got; a ``tool`` result is read with the call it answers."""
+    texts = []
+    for m in call.request.messages:
+        text = m.content if isinstance(m.content, str) else json.dumps(m.content)
+        if m.role == "tool" and texts:
+            texts[-1] = f"{texts[-1]} {text}"
+        else:
+            texts.append(text)
+    return texts
 
 
 def run(variant, steps, text="mark buy groceries as done", **spec_args):
@@ -84,6 +92,38 @@ def test_history_calls_shows_the_agent_its_own_calls():
     turn = run("history_calls", LOOK_UP_TWICE)
     own = [m.content for m in turn.model_calls[2].request.messages if m.role == "assistant"]
     assert any("list_tasks" in c for c in own) and any("get_task" in c for c in own)
+
+
+def test_tool_messages_answer_each_call():
+    """Each result is a ``tool`` message right after the assistant call it answers, in every round.
+
+    The model reads the result as the answer to its own call, so it does not make the call again.
+    The history store drops repeated messages, so a repeated call must not leave a result behind
+    without its call: chat APIs reject a ``tool`` message no call precedes.
+    """
+    steps = [
+        ("calls", [("list_tasks", {"status": "all"})]),
+        ("calls", [("get_task", {"id": "task_a1"})]),
+        ("calls", [("list_tasks", {"status": "all"})]),
+        ("text", "Buy groceries is due soon."),
+    ]
+    turn = run("tool_messages", steps, text="when is buy groceries due?")
+
+    assert len(turn.model_calls) == 4
+    for call in turn.model_calls[1:]:
+        messages = call.request.messages
+        assert messages[-2].role == "assistant" and messages[-1].role == "tool"
+        assert not any(m.role == "user" and "list_tasks" in str(m.content) for m in messages)
+        for i, m in enumerate(messages):
+            if m.role == "tool":
+                previous = messages[i - 1]
+                assert previous.role in ("assistant", "tool"), [x.role for x in messages]
+                calls = [c.id for x in messages[:i] if x.role == "assistant" for c in (x.tool_calls or [])]
+                assert m.tool_call_id in calls
+    last = turn.model_calls[1].request.messages
+    assert last[-2].tool_calls[0].function.name == "list_tasks"
+    assert "task_a1" in last[-1].content
+    assert turn.replies == ["Buy groceries is due soon."]
 
 
 @pytest.mark.parametrize("variant", CANDIDATES)

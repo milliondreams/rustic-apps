@@ -127,6 +127,35 @@ def return_route(show_call: bool, max_round_trips: int, history: int) -> dict[st
     }
 
 
+def tool_message_handler(history: int) -> str:
+    """The return route's transformer for ``tool_messages``: the reply comes back as the standard pair
+    of chat messages, an assistant message carrying the call and a ``tool`` message with its result.
+
+    The call's id is made from the id of the request the orchestrator sent, so the pair matches.
+    The assistant message names the call in its text as well: the history store drops repeated
+    messages by their text, and an empty text would drop every earlier call but the first while
+    keeping their results.
+    """
+    names = json.dumps(TOOL_NAMES).replace('"', "'")
+    return (
+        "("
+        f"$names := {names};"
+        "$tool := $lookup($names, $substringAfter($.origin.format, 'todolist_agent.'));"
+        "$isError := $contains($.format, 'ErrorMessage');"
+        "$skip := $contains($.format, 'TaskUnblockedEvent') or $contains($.format, 'TaskCompletedEvent')"
+        " or $contains($.format, 'TaskChangedResponse');"
+        "$result := $isError ? ('it failed: ' & $string($.payload.error_message)) : $string($.payload);"
+        "$args := $string($.origin.payload);"
+        "$id := 'call_' & $string($.origin.id);"
+        f"($tool and $not($skip)) ? {{'format': '{CHAT_REQUEST}', 'enrich_with_history': {history},"
+        " 'payload': {'messages': ["
+        "{'role': 'assistant', 'content': $tool & ' ' & $args, 'tool_calls': [{'id': $id, 'type': 'function',"
+        " 'function': {'name': $tool, 'arguments': $args}}]},"
+        " {'role': 'tool', 'tool_call_id': $id, 'content': $result}]}} : null"
+        ")"
+    )
+
+
 def confirm_route() -> dict[str, Any]:
     """Show each change the orchestrator made as a short line in the chat, without waking the model.
 
@@ -339,9 +368,17 @@ def variant_spec(name: str, max_round_trips: int = 6, history: int = 16) -> dict
     - ``routes_call``: as ``routes``, and each result message also names the call it answers
       (taken from the route's origin, no code).
     - ``history_calls``: as ``routes``, and a history store that also shows the agent its own calls.
+    - ``tool_messages``: the shipped blueprint, with each result sent back as the model's call and a
+      ``tool`` message answering it (``tool_message_handler``).
     """
     if name == "shipped":
         return shipped_spec()
+    if name == "tool_messages":
+        spec = shipped_spec()
+        route = next(r for r in spec["routes"]["steps"] if r.get("description") == RETURN_ROUTE_DESCRIPTION)
+        route["transformer"]["handler"] = tool_message_handler(history)
+        route["route_times"] = max_round_trips
+        return spec
     spec = one_way_spec()
     if name == "baseline":
         return spec
@@ -371,7 +408,7 @@ def variant_spec(name: str, max_round_trips: int = 6, history: int = 16) -> dict
     return spec
 
 
-VARIANTS = ("baseline", "routes", "routes_call", "history_calls", "snapshot", "words")
+VARIANTS = ("baseline", "routes", "routes_call", "history_calls", "snapshot", "words", "tool_messages")
 
 # ---------------------------------------------------------------------------------------------------
 # Models
