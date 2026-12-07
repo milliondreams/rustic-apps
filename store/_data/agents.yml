@@ -1,0 +1,46 @@
+# What each agent class lets an app do, in words for the store's pages.
+#
+# The store lists, under "What it can do", the line (does) of every agent an
+# app's newest version runs, once each. model: true means the agent uses the
+# AI model chosen at launch, so the page says the app needs one.
+#
+# tests/test_store_data.py fails when an app uses a class that isn't here,
+# except the platform's plumbing (rustic_ai.core classes not listed below),
+# which the pages leave out.
+rustic_ai.llm_agent.llm_agent.LLMAgent:
+  does: Uses the AI model you choose
+  model: true
+rustic_ai.fact_checker.agent.FactCheckerAgent:
+  does: Checks claims against published fact-checks (Google Fact Check Tools)
+rustic_ai.mcp.agent.MCPAgent:
+  does: Connects to tools you sign in to, such as Notion
+rustic_ai.pandas_analyst.agent.DataAnalystAgent:
+  does: Analyses the data files you share
+rustic_ai.playwright.agent.PlaywrightScraperAgent:
+  does: Reads web pages
+rustic_ai.research_manager.agent.ResearchManager:
+  does: Plans the research and writes up the findings
+  model: true
+rustic_ai.serpapi.search.WebSearchAgent:
+  does: Searches the web
+rustic_ai.showcase.paper_banana.PaperBananaCoordinatorAgent:
+  does: Plans each figure and checks it against your description
+  model: true
+rustic_ai.showcase.semantic_memory.SemanticMemoryAssistantCoordinatorAgent:
+  does: Remembers what you share, across conversations
+  model: true
+rustic_ai.uniko_agent.agent.MemoryAgent:
+  does: Remembers what you share, across conversations
+rustic_ai.uniko_agent.conversation.ConversationMemoryAgent:
+  does: Remembers what you share, across conversations
+rustic_ai.uniko_agent.document_coordinator.DocumentCoordinatorAgent:
+  does: Reads the documents you share
+rustic_ai.vertexai.agents.content_moderation.ContentModerationAgent:
+  does: Checks content with Google Cloud Vertex AI
+rustic_ai.vertexai.agents.image_generation.VertexAiImagenAgent:
+  does: Draws images with Google Cloud Vertex AI
+# Platform agents worth naming; the rest are plumbing.
+rustic_ai.core.agents.indexing.vector_agent.VectorAgent:
+  does: Finds what it has read before
+rustic_ai.core.agents.planners.todolist_agent.TodoListAgent:
+  does: Keeps your task list

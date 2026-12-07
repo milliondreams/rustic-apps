@@ -1,6 +1,6 @@
 # The guild spec. Values in {{double braces}} come from the launch form.
 name: Scholar
-description: Explore complex topics with an AI researcher that gathers evidence, remembers findings, and builds on previous research.
+description: "For research that runs over days: Scholar gathers evidence, cites its sources and remembers what it finds, so each question builds on the last."
 properties:
   state_manager: rustic_ai.core.state.manager.diskcache_state_manager.DiskCacheStateManager
 configuration:

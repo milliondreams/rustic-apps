@@ -1,0 +1,26 @@
+{%- comment -%}
+  Replaces rustic-store-kit's _includes/software.html (82ad4d4) with plainer
+  words, under an h3 because it sits inside Technical details.
+{%- endcomment -%}
+{%- assign software = include.software -%}
+{%- if software %}
+<section class="software">
+  <h3>Software</h3>
+  <p>{{ software.packages }} Python package{% if software.packages != 1 %}s{% endif %}{% if software.host_provided > 0 %}, {{ software.host_provided }} of them already part of Forge{% endif %}.</p>
+  {%- for agent in software.agents %}
+  {%- if agent.packages.size > 0 %}
+  <details>
+    <summary><code>{{ agent.class_name | escape }}</code> ({{ agent.packages.size }})</summary>
+    <ul class="plain small">
+      {%- for item in agent.packages %}
+      <li>{{ item.name | escape }} {{ item.version | escape }}{% if item.license %} <span class="muted">{{ item.license | escape }}</span>{% endif %}</li>
+      {%- endfor %}
+    </ul>
+  </details>
+  {%- endif %}
+  {%- endfor %}
+  {%- if software.images.size > 0 %}
+  <p>Images: {% for image in software.images %}<code>{{ image | escape }}</code>{% unless forloop.last %}, {% endunless %}{% endfor %}</p>
+  {%- endif %}
+</section>
+{%- endif %}

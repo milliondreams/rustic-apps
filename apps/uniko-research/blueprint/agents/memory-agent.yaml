@@ -1,7 +1,6 @@
 id: memory_agent
 name: Knowledge Base
-description: Stores research findings and retrieves relevant knowledge.
-  storage and recall
+description: Stores research findings and recalls them when they are relevant.
 class_name: rustic_ai.uniko_agent.agent.MemoryAgent
 additional_topics:
   - memory_recall

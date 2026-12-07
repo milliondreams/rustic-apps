@@ -1,0 +1,402 @@
+// The store's layout, after Rustic Studio's look: its default theme
+// (rusticLightTheme in @rustic-ai/ui-components): Inter, a #f4f4f4 page,
+// white panels with #e1d9d5 borders and 16px corners, round buttons with
+// Studio's orange (#ff6928) for the main action. Classes start with sf-
+// so they don't meet the kit theme's.
+
+:root {
+  --sf-page: #f4f4f4;
+  --sf-paper: #ffffff;
+  --sf-border: #e1d9d5;
+  --sf-border-hover: #bdb2ad;
+  --sf-text: #1e0c04;
+  --sf-muted: #4e443f;
+  --sf-orange: #ff6928;
+  --sf-orange-hover: #ff8655;
+  --sf-warm: #fff4ee;           // a hint of Studio's orange, behind featured apps
+  --sf-chip: #f4efec;
+  --sf-verified: #00653f;
+  --sf-radius: 16px;
+  --sf-control-border: #8a7d77; // 3:1 against white and the page, for inputs and chips
+  --sf-step: #b5410f;           // Studio's orange, dark enough for small text
+
+  // One spacing scale and two heading sizes for every page. A section is a
+  // titled part of a page; a block is a part of a section (or of the app
+  // page's main column). Phones get the smaller values below.
+  --sf-gutter: 24px;
+  --sf-section: 64px;
+  --sf-block: 32px;
+  --sf-head: 20px;              // a section title to its content
+  --sf-h2: 26px;                // section titles
+  --sf-h3: 18px;                // titles inside panels and cards
+  color-scheme: light;
+}
+@media (max-width: 640px) {
+  :root { --sf-section: 48px; --sf-block: 24px; --sf-head: 16px; --sf-h2: 22px; }
+}
+@media (max-width: 400px) {
+  :root { --sf-gutter: 16px; }
+}
+
+// The store is light only, like Studio's default theme. The kit's theme
+// switches its own variables to dark colours when the system is dark, which
+// left light text on this store's white panels; keep them light.
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #{$text};
+    --muted: #{$muted};
+    --surface: #{$surface};
+    --page: #{$page};
+    --border: #{$border};
+  }
+}
+
+// Page frame
+body { background: var(--sf-page); color: var(--sf-text); min-height: 100vh; display: flex; flex-direction: column; }
+// The kit pads every <main> (32px 20px 56px), which put the content out of
+// line with the header and footer and kept the home page's band from
+// reaching the edges. Here the containers own their spacing.
+.sf-main { flex: 1 0 auto; padding: 0; }
+[hidden] { display: none !important; } // the panels and grids below set display, which would beat it
+:focus-visible { outline: 3px solid var(--sf-orange); outline-offset: 2px; }
+.skip-link:focus { background: var(--sf-text); color: #ffffff; border-radius: 8px; padding: 10px 14px; font-weight: 600; }
+a { color: var(--sf-text); }
+a:hover { color: var(--sf-muted); }
+
+// Gutters are inline padding only, so a container's own vertical padding
+// (the header row, the hero, each section) survives on a phone.
+.sf-wrap { max-width: 1160px; margin: 0 auto; padding-inline: var(--sf-gutter); box-sizing: border-box; }
+.sf-muted { color: var(--sf-muted); }
+.sf-panel {
+  background: var(--sf-paper);
+  border: 1px solid var(--sf-border);
+  border-radius: var(--sf-radius);
+}
+.sf-page { padding-bottom: var(--sf-section); }
+.sf-section { padding-bottom: var(--sf-section); }
+.sf-section-top { padding-top: var(--sf-section); }
+.sf-section-title { margin: 0 0 var(--sf-head); font-size: var(--sf-h2); line-height: 1.2; font-weight: 700; letter-spacing: -0.01em; }
+.sf-section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; margin-bottom: var(--sf-head); }
+.sf-section-head .sf-section-title { margin: 0; }
+.sf-section-link { font-size: 15px; font-weight: 600; }
+
+// Header. The nav sits beside the logo and the button takes the far end,
+// so the bar stays balanced at every width. The current page is marked
+// with an underline rather than bold, so the links never change width.
+.sf-header { background: var(--sf-paper); border-bottom: 1px solid var(--sf-border); }
+.sf-header-row { display: flex; align-items: center; gap: 24px; padding-block: 14px; }
+.sf-brand { display: flex; align-items: center; gap: 10px; flex-shrink: 0; font-weight: 700; font-size: 18px; text-decoration: none; }
+.sf-nav { display: flex; gap: 20px; min-width: 0; }
+.sf-nav a {
+  font-size: 15px; font-weight: 500; text-decoration: none; white-space: nowrap;
+  text-underline-offset: 8px; text-decoration-thickness: 2px;
+}
+.sf-nav a:hover { text-decoration-line: underline; text-decoration-color: var(--sf-border-hover); color: var(--sf-text); }
+.sf-nav a[aria-current="page"] { text-decoration-line: underline; text-decoration-color: var(--sf-orange); color: var(--sf-text); }
+.sf-header-cta { margin-left: auto; flex-shrink: 0; }
+// On a phone: a smaller name, then only the icon, and the button says "Get
+// Studio". The name is still read out.
+@media (max-width: 640px) {
+  .sf-header-row { gap: 16px; padding-block: 12px; }
+  .sf-brand { font-size: 16px; }
+  .sf-nav { gap: 16px; }
+  .sf-button.small.sf-header-cta { min-height: 36px; padding: 0 14px; font-size: 14px; }
+  .sf-wide-only { display: none; }
+}
+@media (max-width: 440px) {
+  .sf-brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+@media (max-width: 359px) {
+  .sf-header-row { gap: 12px; }
+  .sf-nav { gap: 12px; }
+  .sf-nav a { font-size: 14px; }
+  .sf-button.small.sf-header-cta { padding: 0 12px; font-size: 13px; }
+}
+
+// Footer: a white band under a border, so it reads as the page's end.
+.sf-footer { background: var(--sf-paper); border-top: 1px solid var(--sf-border); padding: 32px 0 40px; font-size: 14px; color: var(--sf-muted); }
+.sf-footer p { margin: 0 0 6px; max-width: 560px; line-height: 1.5; }
+.sf-footer-row { display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; }
+.sf-footer-nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.sf-footer-nav a { color: var(--sf-muted); }
+@media (max-width: 640px) { .sf-footer-nav { flex-direction: column; gap: 12px; } }
+
+// Buttons and chips
+.sf-button {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 0 22px; box-sizing: border-box;
+  border-radius: 999px; border: 1px solid var(--sf-control-border); background: var(--sf-paper);
+  font: inherit; font-weight: 600; font-size: 16px; text-decoration: none; color: var(--sf-text); cursor: pointer;
+}
+.sf-button:hover { border-color: var(--sf-text); color: var(--sf-text); }
+.sf-button.primary { background: var(--sf-orange); border-color: var(--sf-orange); }
+.sf-button.primary:hover { background: var(--sf-orange-hover); border-color: var(--sf-orange-hover); }
+.sf-button.small { min-height: 40px; font-size: 15px; padding: 0 18px; }
+.sf-button span[aria-hidden="true"] { margin-left: 6px; }
+.sf-text-button { font: inherit; font-size: 15px; font-weight: 600; color: var(--sf-text); background: none; border: 0; padding: 4px 0; text-decoration: underline; cursor: pointer; }
+.sf-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+.sf-actions p { margin: 0; font-size: 15px; }
+.sf-studio-line { margin: 0; font-size: 15px; color: var(--sf-muted); max-width: 620px; }
+
+.sf-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.sf-chip {
+  flex: none; font: inherit; font-size: 14px; font-weight: 500; white-space: nowrap; cursor: pointer;
+  min-height: 40px; padding: 0 16px; border-radius: 999px;
+  border: 1px solid var(--sf-control-border); background: var(--sf-paper); color: var(--sf-text);
+}
+.sf-chip:hover { border-color: var(--sf-text); }
+.sf-chip[aria-pressed="true"] { background: var(--sf-text); border-color: var(--sf-text); color: #ffffff; }
+
+.sf-icon { display: block; flex: none; border-radius: 22%; }
+.sf-icon-letter { display: flex; align-items: center; justify-content: center; background: var(--sf-chip); font-weight: 700; }
+
+// Who made an app, with its check (_includes/publisher.html)
+.sf-publisher { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 14px; color: var(--sf-muted); }
+.sf-publisher-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sf-publisher-verified { color: var(--sf-verified); font-weight: 600; }
+.sf-trust { width: 16px; height: 16px; flex-shrink: 0; }
+.sf-trust-verified { color: var(--sf-verified); }
+.sf-trust-unverified { color: #b35c00; }
+
+// Page heads: the h1 and lead every page but the home page starts with.
+.sf-crumbs { padding-top: 24px; font-size: 14px; }
+.sf-crumbs a { color: var(--sf-muted); text-decoration: none; }
+.sf-crumbs a:hover { text-decoration: underline; }
+.sf-crumbs [aria-current="page"] { color: var(--sf-text); }
+.sf-page-head { padding: 48px 0 var(--sf-block); }
+.sf-crumbs + .sf-page-head { padding-top: 12px; }
+.sf-page-head h1 { margin: 0 0 8px; font-size: clamp(30px, 4vw, 40px); line-height: 1.15; font-weight: 800; letter-spacing: -0.01em; }
+.sf-page-head .sf-lead { margin: 0; }
+.sf-page-head .sf-studio-line { margin-top: 8px; }
+.sf-page-meta { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 16px 0 0; font-size: 15px; font-weight: 600; }
+.sf-page-meta span { color: var(--sf-muted); }
+.sf-eyebrow { margin: 0 0 16px; font-size: 14px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sf-muted); }
+.sf-lead { margin: 0 0 24px; font-size: 19px; line-height: 1.55; color: var(--sf-muted); max-width: 620px; }
+@media (max-width: 640px) {
+  .sf-crumbs { padding-top: 16px; }
+  .sf-page-head { padding-top: 28px; }
+  .sf-lead { font-size: 17px; }
+}
+
+// The grid every card-like list shares (app cards, category tiles, the
+// home page's points, the steps on /start/): 3 columns from 900px, 2 from
+// 600px, else 1. One track system, so lists stacked on a page line up.
+.sf-cards, .sf-category-tiles, .sf-points, .sf-steps { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+.sf-cards, .sf-category-tiles, .sf-steps { list-style: none; margin: 0; padding: 0; }
+@media (min-width: 600px) {
+  .sf-cards, .sf-category-tiles, .sf-points, .sf-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 900px) {
+  .sf-cards, .sf-category-tiles, .sf-points, .sf-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  // One or two items keep two wide columns: a category's few apps, and the
+  // other categories under them, so the two lists still line up.
+  .sf-cards-wide, .sf-category-tiles.sf-tiles-wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+// Three points or steps on two columns would leave one alone; it spans both.
+@media (min-width: 600px) and (max-width: 899px) {
+  .sf-points > :last-child:nth-child(odd), .sf-steps > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+// App card (_includes/app-card.html)
+.sf-card { display: flex; flex-direction: column; gap: 12px; height: 100%; box-sizing: border-box; padding: 20px; text-decoration: none; }
+.sf-card:hover, .sf-feature:hover, .sf-category-tile:hover { border-color: var(--sf-border-hover); color: var(--sf-text); }
+.sf-card-head, .sf-feature-head { display: flex; align-items: center; gap: 14px; }
+.sf-card-title, .sf-feature-title { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sf-card-name { font-size: var(--sf-h3); font-weight: 700; overflow-wrap: anywhere; }
+.sf-card-description { font-size: 15px; line-height: 1.5; color: var(--sf-muted); display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.sf-card-more { margin-top: auto; font-size: 14px; font-weight: 600; color: var(--sf-text); }
+
+// Home: hero. Two columns from 900px, the words and a stack of app cards.
+.sf-hero { display: grid; gap: 48px; align-items: center; padding-top: 64px; padding-bottom: var(--sf-section); }
+.sf-hero h1 { margin: 0 0 16px; font-size: clamp(36px, 5.2vw, 56px); line-height: 1.05; font-weight: 800; letter-spacing: -0.02em; }
+.sf-hero .sf-actions + .sf-studio-line { margin-top: 14px; }
+.sf-hero-art { display: none; }
+@media (min-width: 900px) {
+  .sf-hero { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+  .sf-hero-art {
+    display: flex; flex-direction: column; gap: 14px; padding: 40px 32px;
+    border-radius: 28px; background: linear-gradient(150deg, #ffe4d6 0%, var(--sf-warm) 55%, #fbf8f6 100%);
+  }
+}
+.sf-hero-card { display: flex; align-items: center; gap: 14px; width: 86%; box-sizing: border-box; padding: 16px 18px; box-shadow: 0 10px 28px rgba(30, 12, 4, 0.08); }
+.sf-hero-card:nth-child(2) { margin-left: auto; }
+.sf-hero-card:nth-child(3) { margin-left: 5%; }
+.sf-hero-card-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sf-hero-card-name { font-size: 16px; font-weight: 700; }
+.sf-hero-card .sf-publisher { font-size: 13px; }
+.sf-hero-card-tagline { font-size: 14px; color: var(--sf-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 640px) { .sf-hero { padding-top: 40px; } }
+
+// Home: points, featured apps, the band for newcomers
+.sf-points .sf-panel { padding: 24px; }
+.sf-points h2 { margin: 0 0 8px; font-size: var(--sf-h3); }
+.sf-points p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--sf-muted); }
+
+// Featured apps differ on purpose: two wide cards on a warm tint, with the
+// tagline as well as the description.
+.sf-featured { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 600px) { .sf-featured { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.sf-feature {
+  display: flex; flex-direction: column; gap: 12px; padding: 28px; text-decoration: none;
+  background: linear-gradient(160deg, var(--sf-warm) 0%, var(--sf-paper) 60%); border-color: #f1d5c7;
+}
+.sf-feature-head { gap: 16px; }
+.sf-feature-name { font-size: 22px; font-weight: 700; }
+.sf-feature-tagline { font-size: 16px; font-weight: 600; line-height: 1.4; }
+.sf-feature-text { font-size: 15px; line-height: 1.55; color: var(--sf-muted); }
+.sf-feature-more { margin-top: auto; font-size: 15px; font-weight: 600; }
+@media (max-width: 640px) {
+  .sf-feature { padding: 20px; }
+  .sf-feature-head { align-items: flex-start; gap: 14px; }
+  .sf-feature .sf-icon { width: 48px; height: 48px; }
+  .sf-feature-name { font-size: 20px; }
+}
+
+.sf-band { background: var(--sf-paper); border-top: 1px solid var(--sf-border); padding: var(--sf-section) 0; }
+.sf-band-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.sf-band-row .sf-section-title { margin-bottom: 4px; }
+.sf-band-row p { margin: 0; }
+
+// /apps/: one toolbar panel (search, then the category chips), a results
+// header right above the cards, and an empty state in the grid's place.
+.sf-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px; margin-bottom: var(--sf-block); }
+.sf-search { position: relative; flex: 1 1 100%; }
+.sf-search-icon { position: absolute; left: 16px; top: 50%; width: 18px; height: 18px; margin-top: -9px; color: var(--sf-muted); pointer-events: none; }
+.sf-search input {
+  font: inherit; font-size: 15px; width: 100%; box-sizing: border-box;
+  min-height: 44px; padding: 0 16px 0 42px; border-radius: 999px; border: 1px solid var(--sf-control-border); background: var(--sf-paper); color: var(--sf-text);
+}
+@media (min-width: 900px) {
+  .sf-toolbar { flex-wrap: nowrap; }
+  .sf-search { flex: 0 0 300px; }
+  .sf-toolbar .sf-chips { flex: 1 1 auto; padding-left: 12px; border-left: 1px solid var(--sf-border); }
+}
+// On a phone the chips are one row that scrolls sideways, fading at the
+// edge so the cut-off chip reads as "more this way".
+@media (max-width: 640px) {
+  .sf-toolbar .sf-chips {
+    flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+    margin: -6px -12px; padding: 6px 12px;
+    mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  }
+  .sf-toolbar .sf-chips::-webkit-scrollbar { display: none; }
+}
+.sf-results-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-bottom: 16px; }
+.sf-count-line { margin: 0; font-size: 15px; font-weight: 600; }
+// Hidden from sight only, so its role="status" count is still read out.
+.sf-results-head.is-empty { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sf-empty { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 56px 24px; text-align: center; }
+.sf-empty-icon { width: 44px; height: 44px; color: var(--sf-muted); }
+.sf-empty-title { margin: 0; font-size: var(--sf-h3); font-weight: 700; }
+
+// Category tiles: the name, what it is for, then its apps by name
+.sf-category-tile { display: flex; flex-direction: column; gap: 6px; height: 100%; box-sizing: border-box; padding: 20px; text-decoration: none; }
+.sf-category-name { font-size: var(--sf-h3); font-weight: 700; }
+.sf-category-text { font-size: 15px; line-height: 1.5; color: var(--sf-muted); }
+.sf-category-apps { display: flex; flex-direction: column; gap: 8px; flex-grow: 1; margin-top: 10px; padding-top: 14px; border-top: 1px solid var(--sf-border); }
+.sf-category-app { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; min-width: 0; }
+.sf-category-app > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sf-category-count { margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--sf-muted); }
+
+// /start/: each step a column, its action pinned to the bottom so the
+// actions share a line across the row.
+.sf-step { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 24px; }
+.sf-step-number { flex: none; width: 36px; height: 36px; margin-bottom: 8px; border-radius: 50%; background: var(--sf-orange); display: flex; align-items: center; justify-content: center; font-weight: 700; }
+.sf-step-title { font-size: var(--sf-h3); font-weight: 700; }
+.sf-step-text { padding-bottom: 16px; font-size: 15px; line-height: 1.5; color: var(--sf-muted); }
+.sf-step-action { margin-top: auto; white-space: nowrap; }
+.sf-step-link { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-size: 15px; font-weight: 600; }
+@media (max-width: 400px) { .sf-step { padding: 20px; } }
+
+// App page: hero
+.sf-app-hero { display: flex; flex-direction: column; gap: 24px; padding: 20px 0 var(--sf-block); }
+.sf-app-title { display: flex; align-items: flex-start; gap: 20px; }
+.sf-app-title-text { min-width: 0; }
+.sf-app-title h1 { margin: 0; font-size: clamp(30px, 4.5vw, 40px); line-height: 1.1; font-weight: 800; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.sf-app-byline { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 8px 0 0; font-size: 15px; color: var(--sf-muted); }
+.sf-app-byline .sf-publisher { font-size: 15px; }
+.sf-app-byline a { color: var(--sf-muted); }
+.sf-app-title .sf-lead { margin: 10px 0 0; font-size: 18px; }
+.sf-actions .sf-actions-note { max-width: 520px; font-size: 14px; line-height: 1.45; color: var(--sf-muted); }
+.sf-notice { margin: 0; padding: 12px 16px; border-radius: 12px; background: #fff4e0; color: #7a4a00; }
+@media (max-width: 640px) {
+  .sf-app-title { gap: 14px; }
+  .sf-app-title .sf-icon { width: 56px; height: 56px; }
+  // The category gets its own line rather than a dot left at a line end.
+  .sf-app-byline .sf-dot { display: none; }
+  .sf-app-byline > a { flex-basis: 100%; }
+  .sf-app-title .sf-lead { font-size: 16px; }
+}
+.sf-screenshots { display: flex; gap: 16px; overflow-x: auto; padding-bottom: var(--sf-block); }
+.sf-screenshots img { max-height: 420px; border-radius: var(--sf-radius); border: 1px solid var(--sf-border); }
+
+// App page: columns. Below 900px the side column's panels are laid out
+// with the page (display: contents): what you need first, then the main
+// column, then the rest, side by side from 641px. From 900px, a 300px
+// side column that stays in view beside a main column of one measure.
+.sf-app-columns { display: flex; flex-direction: column; gap: var(--sf-block); }
+.sf-app-main { min-width: 0; display: flex; flex-direction: column; gap: var(--sf-block); }
+.sf-app-side { display: contents; }
+.sf-side-need { order: -1; }
+.sf-side-more { order: 1; }
+@media (min-width: 641px) and (max-width: 899px) {
+  .sf-app-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sf-block) 16px; align-items: start; }
+  .sf-app-main, .sf-side-need, .sf-app-side > .sf-side-more:nth-child(2):last-child { grid-column: 1 / -1; }
+}
+@media (min-width: 900px) {
+  .sf-app-columns { display: grid; grid-template-columns: minmax(0, 1fr) 300px; column-gap: clamp(32px, 4vw, 64px); align-items: start; }
+  .sf-app-side { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 24px; }
+}
+.sf-app-main h2 { margin: 0 0 var(--sf-head); font-size: var(--sf-h2); line-height: 1.2; font-weight: 700; letter-spacing: -0.01em; }
+.sf-app-side .sf-panel { padding: 20px; }
+.sf-app-side h2 { margin: 0 0 10px; font-size: var(--sf-h3); font-weight: 700; }
+.sf-app-side p { margin: 10px 0 0; font-size: 14px; }
+
+.sf-prose p { margin: 0 0 12px; font-size: 16px; line-height: 1.65; }
+.sf-prose > :last-child { margin-bottom: 0; }
+.sf-prose-panel { max-width: 720px; box-sizing: border-box; padding: 32px; }
+@media (max-width: 640px) { .sf-prose-panel { padding: 20px; } }
+
+// How it works: three equal columns, or a numbered list on a phone
+.sf-how { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 641px) { .sf-how { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.sf-how li { padding: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.5; }
+.sf-how-title { font-size: 13px; font-weight: 700; color: var(--sf-step); }
+
+.sf-prompts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.sf-prompts li { padding: 4px 0 4px 16px; border: 0; border-left: 3px solid var(--sf-orange); border-radius: 0; background: none; font-size: 16px; line-height: 1.5; }
+.sf-prompts li::before { content: "\201C"; }
+.sf-prompts li::after { content: "\201D"; }
+.sf-checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 16px; line-height: 1.5; }
+.sf-checks li { position: relative; padding-left: 28px; }
+.sf-checks li::before { content: "\2713"; position: absolute; left: 4px; color: var(--sf-verified); font-weight: 700; }
+.sf-list { margin: 0; padding-left: 18px; font-size: 15px; line-height: 1.45; }
+.sf-list li { margin-bottom: 6px; }
+
+// Facts: the side panel's and Technical details' alike
+.sf-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; margin: 0; font-size: 14px; }
+.sf-facts dt { color: var(--sf-muted); }
+.sf-facts dd { margin: 2px 0 0; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.sf-technical-body .sf-facts { margin: 20px 0; }
+
+// Technical details. Every summary in it, nested ones too, has the same
+// chevron, turned only when its own details is open.
+.sf-technical { padding: 18px 20px; }
+.sf-technical summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; }
+.sf-technical > summary { font-size: 16px; font-weight: 600; }
+.sf-technical summary::-webkit-details-marker { display: none; }
+.sf-technical summary::before { content: ""; flex: none; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform 0.15s; }
+.sf-technical[open] > summary::before, .sf-technical details[open] > summary::before { transform: rotate(45deg); }
+.sf-technical-body { margin-top: 16px; font-size: 14px; overflow-wrap: anywhere; }
+.sf-technical-body > p:first-child { margin-top: 0; }
+.sf-technical-body h3 { font-size: 16px; margin: 24px 0 8px; }
+.sf-technical-body h4 { font-size: 15px; margin: 0; }
+.sf-technical-body .hint { margin: 0 0 10px; }
+.sf-technical-body details { margin: 6px 0; }
+.sf-technical .sf-agents { margin-bottom: 8px; }
+
+.sf-agents { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.sf-agents li { display: flex; align-items: flex-start; gap: 12px; }
+.sf-agent-mark { flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--sf-chip); color: var(--sf-text); font-size: 14px; font-weight: 600; }
+.sf-agent-name { display: block; font-size: 14px; font-weight: 600; }
+.sf-agent-text { display: block; font-size: 13px; line-height: 1.4; color: var(--sf-muted); }

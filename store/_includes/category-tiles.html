@@ -1,0 +1,32 @@
+{%- comment -%}
+  A tile for each category the store lists: its name, what it is for
+  (_data/storefront.yml categories), and its apps, each with its icon and
+  name (the first three, then how many more). Each links to the category's
+  page (_plugins/category_pages.rb). include.skip leaves one category out;
+  include.wide keeps them to two columns (sf-tiles-wide), as a category
+  page's few apps are.
+  App names come from packages, so each is printed with | escape.
+{%- endcomment -%}
+{%- assign store = site.data.store -%}
+<ul class="sf-category-tiles{% if include.wide %} sf-tiles-wide{% endif %}">
+  {%- for category in store.categories %}
+  {%- if category != include.skip %}
+  {%- assign in_category = store.apps | where: "category", category -%}
+  {%- assign about = site.data.storefront.categories[category] -%}
+  {%- assign slug = category | slugify -%}
+  <li>
+    <a class="sf-panel sf-category-tile" href="{{ '/categories/' | append: slug | append: '/' | relative_url }}">
+      <span class="sf-category-name">{{ category | escape }}</span>
+      {%- if about %}<span class="sf-category-text">{{ about | escape }}</span>{% endif %}
+      <span class="sf-category-apps">
+        {%- for app in in_category limit: 3 %}
+        <span class="sf-category-app">{% include app-icon.html app=app size=24 %}<span>{{ app.name | escape }}</span></span>
+        {%- endfor %}
+      </span>
+      {%- assign more = in_category.size | minus: 3 %}
+      <span class="sf-category-count">{% if more > 0 %}And {{ more }} more · {% endif %}{{ in_category.size }} {% if in_category.size == 1 %}app{% else %}apps{% endif %} <span aria-hidden="true">→</span></span>
+    </a>
+  </li>
+  {%- endif %}
+  {%- endfor %}
+</ul>

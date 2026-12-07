@@ -1,0 +1,59 @@
+# The store's words and the address of Rustic Studio, for its templates:
+# the home page (_layouts/home.html), the apps page (_layouts/apps.html),
+# the categories (categories.md, _layouts/category.html), Getting started
+# (start.md) and the header (_layouts/default.html).
+
+# Where people get Rustic Studio. Every "Get Rustic Studio" button links here.
+# TODO: point it at Studio's download page once there is one.
+studio_url: https://rustic.ai
+
+# What Rustic Studio is, beside every "Get Rustic Studio" button.
+studio_line: Rustic Studio is a desktop app for macOS, Windows and Linux that runs these apps.
+
+# The footer's line on every page, the one place the site explains signing.
+signing: Rustic AI signs every app, and Rustic Studio checks the signature before installing it.
+
+hero:
+  eyebrow: Apps for Rustic Studio
+  title: AI apps that run on your computer.
+  text: >-
+    Research, decide, debate and remember. Each app runs in Rustic Studio,
+    with a local AI model on your computer or a cloud one you connect.
+
+points:
+  - title: Runs in Rustic Studio
+    text: Install an app from Studio's App Store and start a chat. Studio shows what the app can reach before you install it.
+  - title: Your choice of model
+    text: Use a local AI model on your computer, or connect a cloud one with its key.
+  - title: Remembers what you share
+    text: Scholar, Scout and Rustic Assistant keep what they learn, so the next question builds on the last.
+
+# Getting started. The first step carries the "Get Rustic Studio" button.
+steps:
+  - title: Get Rustic Studio
+    text: Download it for macOS, Windows or Linux and open it.
+  - title: Pick an app
+    text: Open the App Store in Studio, choose an app and review what it can do before you install it.
+  - title: Ask your first question
+    text: Choose a model when you start the app. Each app suggests a few questions to begin with.
+
+start:
+  intro: Three steps from here to your first answer.
+  first_apps: Good first apps
+
+home:
+  new_text: Get Studio, pick an app and ask your first question.
+
+apps_page:
+  intro: Search by name or task, or filter by category.
+
+categories_page:
+  intro: Apps grouped by what they help you do.
+
+# What each category is for, on its tile and its page. A category with no
+# line here shows without one; tests/test_store_data.py fails when an app's
+# category has none.
+categories:
+  Everyday AI: Help with questions, ideas and everyday tasks.
+  Research & Discovery: Find, read and keep what you learn.
+  Thinking & Reasoning: Weigh a question from more than one side.

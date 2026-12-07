@@ -1,7 +1,6 @@
 id: question_context_agent
 name: Question Interpreter
-description: Understands your question in the context of the conversation.
-  summary forward.
+description: Reads your question in the light of the conversation so far.
 class_name: rustic_ai.llm_agent.llm_agent.LLMAgent
 additional_topics:
   - question_context

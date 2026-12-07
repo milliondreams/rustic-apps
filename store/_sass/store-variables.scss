@@ -1,7 +1,7 @@
 // The store-kit theme's variables, set to Rustic Studio's default theme:
 // rusticLightTheme in @rustic-ai/ui-components (what Studio uses when no
-// THEME is configured, as in the desktop app). _sass/studio.scss adds the
-// rest: Studio's header, cards, chips, buttons and type scale.
+// THEME is configured, as in the desktop app). _sass/storefront.scss adds
+// the store's own layout.
 
 $accent: #2d2825;        // primary.main: links
 $text: #1e0c04;          // text.primary
@@ -10,7 +10,7 @@ $surface: #ffffff;       // background.paper
 $page: #f4f4f4;          // background.default
 $border: #e1d9d5;        // divider
 $verified: #007f51;      // success.main
-$warning: #dc8400;       // warning.dark, readable as text
-$danger: #f82a43;        // error.main
+$warning: #9a5a00;       // darker than Studio's warning.dark, for 4.5:1 text on white
+$danger: #c8102e;        // darker than Studio's error.main, for 4.5:1 text on white
 $radius: 16px;           // shape.borderRadius
 $font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;

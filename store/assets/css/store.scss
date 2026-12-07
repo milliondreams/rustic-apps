@@ -1,6 +1,6 @@
 ---
 ---
-// The store-kit theme, then Rustic Studio's look on top of it
-// (_sass/studio.scss).
+// The store-kit theme for the basics (type, links, versions, details), then
+// this store's own layout (_sass/storefront.scss).
 @import "rustic-store";
-@import "studio";
+@import "storefront";

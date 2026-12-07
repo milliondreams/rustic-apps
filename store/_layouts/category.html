@@ -1,0 +1,43 @@
+---
+layout: default
+---
+{%- comment -%}
+  A category's page, which _plugins/category_pages.rb makes for each
+  category the store lists: what the category is for, how many apps it
+  has, a link to search them on /apps/ (?category=…, which search.js
+  reads), its apps, and the other categories. A category with fewer than
+  three apps gets wider cards (sf-cards-wide), so one or two don't sit in
+  the left third of the page; the other categories' tiles then take the
+  same two columns when there are fewer than three, so the lists line up.
+{%- endcomment -%}
+{%- assign store = site.data.store -%}
+{%- assign in_category = store.apps | where: "category", page.category -%}
+{%- assign about = site.data.storefront.categories[page.category] -%}
+<div class="sf-wrap sf-page">
+  <nav class="sf-crumbs" aria-label="Breadcrumb">
+    <a href="{{ '/apps/' | relative_url }}">Apps</a> <span aria-hidden="true">›</span>
+    <a href="{{ '/categories/' | relative_url }}">Categories</a> <span aria-hidden="true">›</span>
+    <span aria-current="page">{{ page.category | escape }}</span>
+  </nav>
+  <header class="sf-page-head">
+    <h1>{{ page.category | escape }}</h1>
+    {%- if about %}<p class="sf-lead">{{ about | escape }}</p>{% endif %}
+    <p class="sf-page-meta">
+      <span>{{ in_category.size }} {% if in_category.size == 1 %}app{% else %}apps{% endif %}</span>
+      <a href="{{ '/apps/' | relative_url }}?category={{ page.category | url_encode }}">Search all apps <span aria-hidden="true">→</span></a>
+    </p>
+  </header>
+  <ul class="sf-cards{% if in_category.size < 3 %} sf-cards-wide{% endif %}">
+    {%- for app in in_category %}
+    {%- include app-card.html app=app %}
+    {%- endfor %}
+  </ul>
+  {%- if store.categories.size > 1 %}
+  <section class="sf-section-top" aria-labelledby="other-heading">
+    <h2 id="other-heading" class="sf-section-title">Other categories</h2>
+    {%- assign others = store.categories.size | minus: 1 -%}
+    {%- if in_category.size < 3 and others < 3 %}{% assign wide_tiles = true %}{% else %}{% assign wide_tiles = false %}{% endif %}
+    {%- include category-tiles.html skip=page.category wide=wide_tiles %}
+  </section>
+  {%- endif %}
+</div>

@@ -1,6 +1,6 @@
 id: document_memory
 name: Reference Memory
-description: Reference Memory
+description: Keeps the documents and pages you share, so the assistant can draw on them.
 class_name: rustic_ai.uniko_agent.agent.MemoryAgent
 listen_to_default_topic: false
 additional_topics:

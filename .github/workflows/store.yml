@@ -83,6 +83,24 @@ jobs:
             fi
           fi
 
+      # The app pages list the agents each version's blueprint names, which
+      # the store's catalog does not carry. Read them from the packages the
+      # releases published.
+      - name: Read each released app version's agents
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          packages="$RUNNER_TEMP/packages"
+          mkdir -p "$packages"
+          gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --limit 1000 --json tagName --jq '.[].tagName' |
+          while read -r tag; do
+            assets="$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '[.assets[].name | select(endswith(".rustic"))] | length')"
+            if [ "$assets" -gt 0 ]; then
+              gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern '*.rustic' --dir "$packages" --skip-existing
+            fi
+          done
+          python3 tools/store_agents.py "$packages" store/_data/app_agents.json
+
       - id: pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 

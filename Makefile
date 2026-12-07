@@ -116,7 +116,7 @@ PACKAGES = set -- dist/*.rustic; test -e "$$1" || { echo "no packages in dist/: 
 # Fails unless dist/ holds an app package or a dependency implementation.
 ANY_PACKAGES = set -- dist/*.rustic dist/*.rdep; for f in "$$@"; do test -e "$$f" && exit 0; done; echo "no packages in dist/: run make pack or make pack-deps first" >&2; exit 1
 
-.PHONY: validate pack pack-deps prune-dist sign verify sbom install check-host check-implementations check-properties check-registries blueprints route-tests app-tests todo-tests e2e releases unreleased unreleased-deps unlisted check-versions store-icons clean
+.PHONY: validate pack pack-deps prune-dist sign verify sbom install check-host check-implementations check-properties check-registries blueprints store-tests route-tests app-tests todo-tests e2e releases unreleased unreleased-deps unlisted check-versions store-icons clean
 
 validate:
 	@set -e; for app in $(APPS); do "$(FORGE)" app validate "$$app" $(HOST_FLAGS); done
@@ -171,6 +171,9 @@ check-registries:
 
 blueprints:
 	@$(PYTHON) tools/blueprints.py dist build/blueprints
+
+store-tests:
+	@$(PYTHON) -m unittest discover -s tests -p 'test_store_*.py'
 
 route-tests:
 	@$(PYTHON) -m unittest discover -s tests -p 'test_*_routes.py'

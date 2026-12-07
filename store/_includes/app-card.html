@@ -1,52 +1,26 @@
 {%- comment -%}
-  An app card laid out like Rustic Studio's App Store card (rustic-ui
-  StoreAppCard): icon, name, store and category chips, publisher, version
-  and signer, description, then a details link and an Install button.
+  An app's card, the same as Studio's App Store shows it: icon, name, who
+  made it and whether that is verified, then what the app does. The
+  tagline, category and version are on the app's page. The whole card
+  links there.
 
-  Replaces the store-kit theme's card. Keep the data-app, data-category and
-  data-text attributes: the theme's search script filters on them. Every
-  field comes from an app package, so each is printed with | escape.
+  Keep the data-app, data-category and data-text attributes:
+  assets/js/search.js filters on them. Every field comes from an app
+  package, so each is printed with | escape. The publisher line is
+  _includes/publisher.html, shared with the featured cards and app pages.
 {%- endcomment -%}
 {%- assign app = include.app -%}
 {%- capture search_text -%}{{ app.name }} {{ app.tagline }} {{ app.short_description }} {{ app.category }} {{ app.publisher }} {{ app.tags | join: " " }}{%- endcapture -%}
-{%- assign description = app.tagline | default: app.short_description -%}
-<li class="studio-card" data-app data-category="{{ app.category | escape }}" data-text="{{ search_text | downcase | escape }}">
-  <div class="studio-card-info">
-    {%- comment -%} The package's icon, else the one Studio draws (tools/store_icons.mjs). {%- endcomment -%}
-    {%- assign studio_icon_path = '/assets/app-icons/' | append: app.app_id | append: '.svg' -%}
-    {%- assign studio_icon = site.static_files | where: "path", studio_icon_path | first -%}
-    {%- if app.icon %}
-    <img class="studio-app-icon" src="{{ app.icon | relative_url }}" alt="" width="36" height="36" loading="lazy">
-    {%- elsif studio_icon %}
-    <img class="studio-app-icon" src="{{ studio_icon_path | relative_url }}" alt="" width="36" height="36" loading="lazy">
-    {%- else %}
-    <span class="studio-app-icon placeholder" aria-hidden="true">{{ app.name | slice: 0 | upcase | escape }}</span>
-    {%- endif %}
-    <div>
-      <h3 class="studio-card-title">{{ app.name | escape }}</h3>
-      <div class="studio-card-chips">
-        <span class="studio-chip small">{{ site.data.store.name | default: site.title | escape }}</span>
-        {%- if app.category %}
-        <span class="studio-chip small">{{ app.category | escape }}</span>
-        {%- endif %}
-      </div>
-      <p class="studio-card-meta">
-        {%- if app.publisher %}By {{ app.publisher | escape }} · {% endif -%}
-        Version {{ app.newest | escape }} ·
-        {% case app.trust -%}
-        {%- when "verified" -%}{% if app.publisher %}Signed by {{ app.publisher | escape }}{% else %}Signed{% endif %}
-        {%- when "unverified" -%}Signed, not verified
-        {%- when "invalid" -%}Invalid signature
-        {%- else -%}Unsigned
-        {%- endcase -%}
-      </p>
-      {%- if description %}
-      <p class="studio-card-description">{{ description | escape }}</p>
-      {%- endif %}
-    </div>
-  </div>
-  <div class="studio-card-actions">
-    <a class="studio-text-button" href="{{ app.page | relative_url }}">More Details<span class="material-symbols-rounded" aria-hidden="true">arrow_forward_ios</span></a>
-    <a class="studio-button contained" href="{{ app.page | relative_url }}" aria-label="Install {{ app.name | escape }}">Install</a>
-  </div>
+<li class="sf-card-item" data-app data-category="{{ app.category | escape }}" data-text="{{ search_text | downcase | escape }}">
+  <a class="sf-panel sf-card" href="{{ app.page | relative_url }}">
+    <span class="sf-card-head">
+      {%- include app-icon.html app=app size=40 -%}
+      <span class="sf-card-title">
+        <span class="sf-card-name">{{ app.name | escape }}</span>
+        {%- include publisher.html publisher=app.publisher trust=app.trust %}
+      </span>
+    </span>
+    <span class="sf-card-description">{{ app.short_description | default: app.tagline | escape }}</span>
+    <span class="sf-card-more" aria-hidden="true">More details →</span>
+  </a>
 </li>

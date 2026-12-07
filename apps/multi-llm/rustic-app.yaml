@@ -2,7 +2,7 @@
 # folder into a .rustic package.
 schema: 2
 id: ai.rustic.multi-llm
-version: 13.0.0
+version: 13.0.1
 publisher: Rustic AI
 created: 2026-01-23
 listing:

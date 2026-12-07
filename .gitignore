@@ -1,5 +1,6 @@
 dist/
 build/
 .DS_Store
-# Downloaded by the store workflow.
+# Downloaded or written by the store workflow.
 store/dependencies/
+store/_data/app_agents.json

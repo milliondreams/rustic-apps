@@ -1,0 +1,20 @@
+{%- comment -%}
+  Replaces rustic-store-kit's _includes/trust.html (82ad4d4): says in words
+  when the signature was checked, instead of in a tooltip.
+{%- endcomment -%}
+{%- assign trust = include.trust -%}
+<section class="sf-signature">
+<h3>Signature</h3>
+{%- case trust.status -%}
+{%- when "verified" -%}
+<p class="trust verified">Verified: signed by {{ trust.publisher | escape }}.</p>
+{%- if trust.signer %}<p class="muted sf-signer">Signing identity: <code>{{ trust.signer | escape }}</code></p>{% endif -%}
+{%- when "unverified" -%}
+<p class="trust unverified">Signed by {{ trust.signer | default: "an unknown signer" | escape }}, but the publisher isn't verified.</p>
+{%- when "invalid" -%}
+<p class="trust invalid">The signature is invalid{% if trust.problem %}: {{ trust.problem | escape }}{% endif %}.</p>
+{%- else -%}
+<p class="trust unsigned">Unsigned.</p>
+{%- endcase -%}
+<p class="hint">Checked when this page was built. Rustic Studio checks it again when you install the app.</p>
+</section>

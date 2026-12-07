@@ -1,0 +1,38 @@
+{%- comment -%}
+  Replaces rustic-store-kit's _includes/versions.html (82ad4d4): says what
+  the package file is for, under an h3 because it sits inside Technical
+  details.
+{%- endcomment -%}
+{%- assign versions = include.versions -%}
+{%- if versions.size > 0 %}
+<section class="versions">
+  <h3>Versions</h3>
+  <ol>
+    {%- for version in versions %}
+    {%- assign download = version.download -%}
+    {%- unless download contains "://" %}{% assign download = download | relative_url %}{% endunless %}
+    <li id="v{{ version.version | slugify }}"{% if version.yanked %} class="yanked"{% endif %}>
+      <h4>
+        {{ version.version | escape }}
+        {%- if version.released_at %} <time datetime="{{ version.released_at | date_to_xmlschema }}">{{ version.released_at | date: "%-d %b %Y" }}</time>{% endif %}
+      </h4>
+      {%- if version.yanked %}
+      <p class="notice warning">Withdrawn: {{ version.yanked | escape }}</p>
+      {%- endif %}
+      {%- if version.release_notes_html %}
+      <div class="notes">{{ version.release_notes_html }}</div>
+      {%- endif %}
+      <p class="version-meta">
+        <a href="{{ download | escape }}" download>Package file</a> (for installing by hand,
+        {{ version.size | divided_by: 1024 }} KB)
+        · {% include trust-short.html trust=version.trust %}
+      </p>
+      <details>
+        <summary>SHA-256</summary>
+        <code class="hash">{{ version.sha256 | escape }}</code>
+      </details>
+    </li>
+    {%- endfor %}
+  </ol>
+</section>
+{%- endif %}
