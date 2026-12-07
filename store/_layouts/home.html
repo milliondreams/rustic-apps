@@ -2,28 +2,65 @@
 layout: default
 ---
 {%- comment -%}
-  The home page: what the store is for, why use it, featured apps, every
-  app with search and categories, and how to get started. Replaces
-  rustic-store-kit's _layouts/home.html (82ad4d4). The words come from
-  _data/storefront.yml; featured apps from _data/apps.yml.
+  The home page: what the store is for, featured apps, the categories, the
+  apps updated last, and a way in for someone new to Rustic Studio. Every
+  app, with search, is on the apps page (apps.md); each category has its
+  own page (_plugins/category_pages.rb). Replaces rustic-store-kit's
+  _layouts/home.html (82ad4d4). The words come from _data/storefront.yml;
+  featured apps from _data/apps.yml.
 
-  The catalog keeps the kit's data-search, data-category, data-count,
-  data-cards and data-empty attributes: its search script reads them.
+  The hero is two columns on a wide screen: the words on the left, and on
+  the right a stack of app cards drawn from the catalog, featured apps
+  first (_includes/hero-card.html; no images beyond the apps' own icons).
+  The stack is decoration, hidden from screen readers, since the same apps
+  are listed below. Recently updated leaves out the featured apps, so no
+  app shows twice in the lists.
 {%- endcomment -%}
 {%- assign store = site.data.store -%}
 {%- assign front = site.data.storefront -%}
 {%- assign extras = site.data.apps.apps -%}
-<section class="sf-hero sf-wrap">
-  <p class="sf-eyebrow">{{ front.hero.eyebrow | escape }}</p>
-  <h1>{{ front.hero.title | escape }}</h1>
-  <p class="sf-lead">{{ front.hero.text | escape }}</p>
-  <div class="sf-actions">
-    <a class="sf-button primary" href="{{ front.studio_url | escape }}" rel="noopener">Get Rustic Studio</a>
-    <a class="sf-button" href="#apps">Browse apps</a>
+{%- capture featured_ids -%}
+{%- for pair in extras -%}{%- if pair[1].featured -%}{{ pair[1].featured | prepend: "000" | slice: -3, 3 }}:{{ pair[0] }} {% endif -%}{%- endfor -%}
+{%- endcapture -%}
+{%- assign featured_ids = featured_ids | split: " " | sort -%}
+{%- comment -%} ",id,id," so a lookup can't match part of a longer id. {%- endcomment -%}
+{%- capture featured_set -%},{% for entry in featured_ids %}{{ entry | split: ":" | last }},{% endfor %}{%- endcapture -%}
+{%- assign recent = store.apps | sort: "updated_at" | reverse -%}
+
+<section class="sf-wrap sf-hero">
+  <div class="sf-hero-text">
+    <p class="sf-eyebrow">{{ front.hero.eyebrow | escape }}</p>
+    <h1>{{ front.hero.title | escape }}</h1>
+    <p class="sf-lead">{{ front.hero.text | escape }}</p>
+    <div class="sf-actions">
+      <a class="sf-button primary" href="{{ front.studio_url | escape }}" rel="noopener">Get Rustic Studio</a>
+      <a class="sf-button" href="{{ '/apps/' | relative_url }}">Browse apps</a>
+    </div>
+    <p class="sf-studio-line">{{ front.studio_line | escape }}</p>
   </div>
+  {%- if store.apps and store.apps.size > 0 %}
+  <div class="sf-hero-art" aria-hidden="true">
+    {%- assign shown = 0 -%}
+    {%- for entry in featured_ids %}
+    {%- assign app_id = entry | split: ":" | last -%}
+    {%- assign app = store.apps | where: "app_id", app_id | first -%}
+    {%- if app and shown < 3 %}
+    {%- assign shown = shown | plus: 1 %}
+    {%- include hero-card.html app=app %}
+    {%- endif %}
+    {%- endfor %}
+    {%- for app in recent %}
+    {%- assign key = "," | append: app.app_id | append: "," -%}
+    {%- if shown < 3 %}{% unless featured_set contains key %}
+    {%- assign shown = shown | plus: 1 %}
+    {%- include hero-card.html app=app %}
+    {%- endunless %}{% endif %}
+    {%- endfor %}
+  </div>
+  {%- endif %}
 </section>
 
-<section class="sf-wrap sf-points" aria-label="Why these apps">
+<section class="sf-wrap sf-section sf-points" aria-label="Why these apps">
   {%- for point in front.points %}
   <div class="sf-panel">
     <h2>{{ point.title | escape }}</h2>
@@ -34,10 +71,6 @@ layout: default
 
 {{ content }}
 
-{%- capture featured_ids -%}
-{%- for pair in extras -%}{%- if pair[1].featured -%}{{ pair[1].featured | prepend: "000" | slice: -3, 3 }}:{{ pair[0] }} {% endif -%}{%- endfor -%}
-{%- endcapture -%}
-{%- assign featured_ids = featured_ids | split: " " | sort -%}
 {%- if featured_ids.size > 0 %}
 <section class="sf-wrap sf-section" aria-labelledby="featured-heading">
   <h2 id="featured-heading" class="sf-section-title">Featured</h2>
@@ -46,15 +79,15 @@ layout: default
     {%- assign app_id = entry | split: ":" | last -%}
     {%- assign app = store.apps | where: "app_id", app_id | first -%}
     {%- if app %}
-    {%- assign app_page = site.apps | where: "app_id", app_id | first -%}
     <a class="sf-panel sf-feature" href="{{ app.page | relative_url }}">
       <span class="sf-feature-head">
         {%- include app-icon.html app=app size=64 -%}
-        <span>
+        <span class="sf-feature-title">
           <span class="sf-feature-name">{{ app.name | escape }}</span>
-          <span class="sf-feature-tagline">{{ app.tagline | escape }}</span>
+          {%- include publisher.html publisher=app.publisher trust=app.trust %}
         </span>
       </span>
+      <span class="sf-feature-tagline">{{ app.tagline | escape }}</span>
       <span class="sf-feature-text">{{ app.short_description | escape }}</span>
       <span class="sf-feature-more">See {{ app.name | escape }} <span aria-hidden="true">→</span></span>
     </a>
@@ -65,47 +98,47 @@ layout: default
 {%- endif %}
 
 {%- if store.apps and store.apps.size > 0 %}
-<section id="apps" class="sf-wrap sf-section" aria-labelledby="apps-heading">
-  <div class="sf-catalog-bar">
-    <h2 id="apps-heading" class="sf-section-title">All apps <span class="sf-count" data-count>{{ store.apps.size }}</span></h2>
-    <label class="sf-search">
-      <span class="visually-hidden">Search apps</span>
-      <input type="search" placeholder="Search apps" data-search autocomplete="off">
-    </label>
+{%- if store.categories.size > 0 %}
+<section class="sf-wrap sf-section" aria-labelledby="categories-heading">
+  <div class="sf-section-head">
+    <h2 id="categories-heading" class="sf-section-title">Browse by category</h2>
+    <a class="sf-section-link" href="{{ '/categories/' | relative_url }}">All categories <span aria-hidden="true">→</span></a>
   </div>
-  {%- if store.categories.size > 1 %}
-  <div class="sf-chips" role="group" aria-label="Category">
-    <button type="button" class="sf-chip" aria-pressed="true" data-category="">All</button>
-    {%- for category in store.categories %}
-    <button type="button" class="sf-chip" aria-pressed="false" data-category="{{ category | escape }}">{{ category | escape }}</button>
-    {%- endfor %}
-  </div>
-  {%- endif %}
-  <ul class="sf-cards" data-cards>
-    {%- for app in store.apps %}
-    {%- include app-card.html app=app %}
-    {%- endfor %}
-  </ul>
-  <p class="sf-muted" data-empty hidden>No apps match.</p>
+  {%- include category-tiles.html %}
 </section>
-{%- else %}
-<p class="sf-wrap sf-muted">This store has no apps yet.</p>
 {%- endif %}
 
-<section id="start" class="sf-band" aria-labelledby="start-heading">
-  <div class="sf-wrap">
-    <h2 id="start-heading" class="sf-section-title">Getting started</h2>
-    <ol class="sf-steps">
-      {%- for step in front.steps %}
-      <li>
-        <span class="sf-step-number" aria-hidden="true">{{ forloop.index }}</span>
-        <span>
-          <span class="sf-step-title">{{ step.title | escape }}</span>
-          <span class="sf-step-text">{{ step.text | escape }}</span>
-        </span>
-      </li>
-      {%- endfor %}
-    </ol>
-    <a class="sf-button primary" href="{{ front.studio_url | escape }}" rel="noopener">Get Rustic Studio</a>
+{%- assign listed = 0 -%}
+{%- capture recent_cards -%}
+{%- for app in recent %}
+{%- assign key = "," | append: app.app_id | append: "," -%}
+{%- if listed < 3 %}{% unless featured_set contains key %}
+{%- assign listed = listed | plus: 1 %}
+{%- include app-card.html app=app %}
+{%- endunless %}{% endif %}
+{%- endfor %}
+{%- endcapture -%}
+{%- if listed > 0 %}
+<section class="sf-wrap sf-section" aria-labelledby="recent-heading">
+  <div class="sf-section-head">
+    <h2 id="recent-heading" class="sf-section-title">Recently updated</h2>
+    <a class="sf-section-link" href="{{ '/apps/' | relative_url }}">See all {{ store.apps.size }} apps <span aria-hidden="true">→</span></a>
+  </div>
+  <ul class="sf-cards">
+    {{- recent_cards -}}
+  </ul>
+</section>
+{%- endif %}
+{%- else %}
+<p class="sf-wrap sf-section sf-muted">This store has no apps yet.</p>
+{%- endif %}
+
+<section class="sf-band" aria-labelledby="new-heading">
+  <div class="sf-wrap sf-band-row">
+    <div>
+      <h2 id="new-heading" class="sf-section-title">New to Rustic Studio?</h2>
+      <p class="sf-muted">{{ front.home.new_text | escape }}</p>
+    </div>
+    <a class="sf-button" href="{{ '/start/' | relative_url }}">Getting started <span aria-hidden="true">→</span></a>
   </div>
 </section>

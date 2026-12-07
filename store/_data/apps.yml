@@ -5,6 +5,8 @@
 #   featured       position in the home page's Featured row (1 first); leave
 #                  out to keep an app out of it
 #   how_it_works   three short steps, each a title and a sentence
+#   model_need     what the app needs in place of "An AI model", for an app
+#                  that uses more than one
 apps:
   ai.rustic.uniko-research:
     featured: 1
@@ -41,6 +43,7 @@ apps:
       - title: Share more
         text: Give it a web page or a document to summarize or ask about.
   ai.rustic.multi-llm:
+    model_need: Two or more AI models, chosen when you start the app
     how_it_works:
       - title: Ask once
         text: Your question goes to every model in the conversation.

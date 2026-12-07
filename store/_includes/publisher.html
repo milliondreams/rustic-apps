@@ -1,0 +1,18 @@
+{%- comment -%}
+  Who made an app and whether that is verified, as Studio's App Store card
+  shows it: the publisher's name, then a check (verified) or a warning
+  shield. Used by the app card, the home page's featured cards and the app
+  page's header, so all three say it the same way. include.publisher and
+  include.trust come from a package, so both are printed with | escape;
+  include.label adds the word "Verified" beside the check.
+{%- endcomment -%}
+{%- assign publisher = include.publisher | default: "Unknown publisher" -%}
+<span class="sf-publisher">
+  <span class="sf-publisher-name">{{ publisher | escape }}</span>
+  {%- if include.trust == "verified" %}
+  <svg class="sf-trust sf-trust-verified" viewBox="0 0 24 24" role="img" aria-label="Verified: signed by {{ publisher | escape }}"><title>Signed by {{ publisher | escape }}</title><path fill="currentColor" d="M23 12l-2.44-2.79.34-3.69-3.61-.82-1.89-3.2L12 2.96 8.6 1.5 6.71 4.69 3.1 5.5l.34 3.7L1 12l2.44 2.79-.34 3.7 3.61.82L8.6 22.5l3.4-1.47 3.4 1.46 1.89-3.19 3.61-.82-.34-3.69L23 12zm-12.91 4.72l-3.8-3.81 1.48-1.48 2.32 2.33 5.85-5.87 1.48 1.48-7.33 7.35z"/></svg>
+  {%- if include.label %}<span class="sf-publisher-verified" aria-hidden="true">Verified</span>{% endif %}
+  {%- else %}
+  <svg class="sf-trust sf-trust-unverified" viewBox="0 0 24 24" role="img" aria-label="Not verified"><title>Not verified. Studio checks the package again when you install it.</title><path fill="currentColor" d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+  {%- endif %}
+</span>

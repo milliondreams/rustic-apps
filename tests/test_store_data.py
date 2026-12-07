@@ -77,7 +77,7 @@ class StoreDataTest(unittest.TestCase):
         for app_id, extra in apps.items():
             with self.subTest(app=app_id):
                 self.assertIn(app_id, known)
-                self.assertLessEqual(set(extra), {"featured", "how_it_works"})
+                self.assertLessEqual(set(extra), {"featured", "how_it_works", "model_need"})
                 steps = extra.get("how_it_works") or []
                 if steps:
                     self.assertEqual(len(steps), 3, "how_it_works has three steps")
@@ -91,11 +91,32 @@ class StoreDataTest(unittest.TestCase):
     def test_storefront_has_its_words(self):
         front = load("storefront.yml")
         self.assertTrue(front["studio_url"].startswith("https://"))
+        for key in ("studio_line", "signing"):
+            self.assertTrue(front[key], key)
         for key in ("eyebrow", "title", "text"):
             self.assertTrue(front["hero"][key])
         for section in ("points", "steps"):
             for item in front[section]:
                 self.assertEqual(set(item), {"title", "text"})
+        for page, keys in (("start", ("intro", "first_apps")), ("home", ("new_text",)), ("apps_page", ("intro",)), ("categories_page", ("intro",))):
+            for key in keys:
+                self.assertTrue(front[page][key], f"{page}.{key}")
+
+    def test_every_app_category_is_described(self):
+        # A category's tile and page lead with this line.
+        # Apps store.yaml leaves unlisted have no page, so their category needn't.
+        categories = load("storefront.yml")["categories"]
+        unlisted = yaml.safe_load((ROOT / "store" / "store.yaml").read_text()).get("unlisted") or {}
+        for path in sorted((ROOT / "apps").glob("*/rustic-app.yaml")):
+            text = path.read_text()
+            if re.search(r"^id:\s*(\S+)\s*$", text, re.M).group(1) in unlisted:
+                continue
+            match = re.search(r"^  category:\s*(.+?)\s*$", text, re.M)
+            if not match:
+                continue
+            category = match.group(1).strip("\"'")
+            with self.subTest(app=path.parent.name, category=category):
+                self.assertTrue(categories.get(category), "add it to categories in store/_data/storefront.yml")
 
 
 if __name__ == "__main__":

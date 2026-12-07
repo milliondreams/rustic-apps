@@ -619,23 +619,37 @@ The site is written for people who don't have Rustic Studio yet: what the
 apps are for, what each one does and needs, and a button to get Studio. It
 uses Studio's colors and Inter type (`rusticLightTheme` in
 `@rustic-ai/ui-components`). Its templates replace the store kit's, which
-supplies the search script, the base styles and the includes listed under
-Technical details on an app's page:
+supplies the base styles and a few small includes (`trust-short.html`):
 
-- `store/_layouts/default.html`, `home.html` and `app.html`, and
-  `store/_includes/app-card.html` and `app-icon.html`: the header and
-  footer, the home page, an app's page and its card. The card matches
-  Studio's App Store card (`StoreAppCard` in rustic-ui): change both together. Keep
-  the card's `data-app`, `data-category` and `data-text` attributes and the
-  home page's `data-*` hooks: the kit's search uses them. When the kit pin
-  in `store.yml` moves, check its templates' changes against these.
+- The pages: the home page (`store/_layouts/home.html`: featured apps,
+  categories, recently updated), every app with search (`store/apps.md`,
+  `_layouts/apps.html`), the categories (`store/categories.md`, and a page
+  per category from `_layouts/category.html`), Getting started
+  (`store/start.md`), About, and each app's page (`_layouts/app.html`).
+  `store/_plugins/category_pages.rb` makes a category's page from the
+  categories `forge store export` lists, so a new category needs no file;
+  give it a line under `categories` in `store/_data/storefront.yml` (the
+  store tests ask for one).
+- `store/_layouts/default.html`, `store/_includes/app-card.html`,
+  `app-icon.html` and `category-tiles.html`: the header and footer, an
+  app's card and a category's tile. The card matches Studio's App Store
+  card (`StoreAppCard` in rustic-ui): change both together. Keep the card's
+  `data-app`, `data-category` and `data-text` attributes and the apps
+  page's `data-*` hooks: `store/assets/js/search.js` uses them. It
+  replaces the kit's search script and keeps a search in the address
+  (`/apps/?q=…&category=…`).
+- `store/_includes/access.html`, `trust.html`, `software.html` and
+  `versions.html`: the sections under Technical details on an app's page,
+  copied from the kit and reworded for people who don't run Forge.
+  When the kit pin in `store.yml` moves, check its templates' changes
+  against every file here that replaces one of the kit's.
 - `store/_sass/storefront.scss` and `store/assets/css/store.scss`: the
   layout and look, on top of the kit's styles; `store/_sass/store-variables.scss`
   sets the kit's own colors to Studio's.
-- `store/_data/storefront.yml`: the home page's words, and `studio_url`,
-  where every "Get Rustic Studio" button goes.
-- `store/_data/apps.yml`: per app, its "How it works" steps and its place
-  in Featured. Everything else on an app's page comes from its package's
+- `store/_data/storefront.yml`: the pages' words, each category's line,
+  and `studio_url`, where every "Get Rustic Studio" button goes.
+- `store/_data/apps.yml`: per app, its "How it works" steps, its place
+  in Featured, and `model_need` when it needs more than one AI model. Everything else on an app's page comes from its package's
   `listing`, so it changes only with a release.
 - `store/_data/agents.yml`: what each agent class lets an app do, in plain
   words. An app's "What it can do" lists
@@ -643,7 +657,7 @@ Technical details on an app's page:
 - `store/_data/app_agents.json`: not in git. The store workflow writes it
   from the packages the releases published (`tools/store_agents.py`): the
   agents each app version's blueprint names, for the Agents list on its
-  page. To see the list in a local build, run the tool on a folder of
+  page, under Technical details. To see the list in a local build, run the tool on a folder of
   packages (`dist/` after `make pack`).
 - `store/_data/secrets.yml`: each key apps ask for, whether it's optional
   and what it adds. The catalog lists every key as required.
@@ -655,8 +669,7 @@ means adding a line to `agents.yml`.
 
 - `store/assets/store-icon.png`: Rustic's mark from Studio (rustic-ui
   `public/rustic-logo-icon.png`), the store's icon in `store.yaml`.
-- `store/_includes/head-custom.html`: loads Inter and Material Symbols, as
-  Studio does.
+- `store/_includes/head-custom.html`: loads Inter, as Studio does.
 - `store/assets/app-icons/<app id>.svg`: for an app without an icon, the
   avatar Studio draws for it (DiceBear "shapes", seeded with the app id).
   After adding an app, run `make store-icons DICEBEAR=../rustic-ui/node_modules`

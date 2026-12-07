@@ -1,0 +1,55 @@
+---
+layout: default
+---
+{%- comment -%}
+  Every app, with search and category filters. One toolbar panel holds the
+  search and the category chips; the count sits right above the cards it
+  counts, as their results header; when nothing matches, an empty-state
+  panel takes the grid's place. assets/js/search.js reads the data-search,
+  data-category, data-count, data-clear, data-cards, data-empty and
+  data-results attributes, and keeps the search in the address
+  (?q=…&category=…). Both "Clear filters" buttons carry data-clear.
+{%- endcomment -%}
+{%- assign store = site.data.store -%}
+<div class="sf-wrap sf-page">
+  <header class="sf-page-head">
+    <h1>{{ page.title | escape }}</h1>
+    <p class="sf-lead">{{ site.data.storefront.apps_page.intro | escape }}</p>
+  </header>
+  {%- if store.apps and store.apps.size > 0 %}
+  <section aria-labelledby="apps-heading">
+    <h2 id="apps-heading" class="visually-hidden">Apps</h2>
+    <div class="sf-panel sf-toolbar">
+      <label class="sf-search">
+        <span class="visually-hidden">Search apps</span>
+        <svg class="sf-search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10.5 18a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zM16 16l5 5"/></svg>
+        <input type="search" name="q" placeholder="Search apps" data-search autocomplete="off">
+      </label>
+      {%- if store.categories.size > 1 %}
+      <div class="sf-chips" role="group" aria-label="Category">
+        <button type="button" class="sf-chip" aria-pressed="true" data-category="">All</button>
+        {%- for category in store.categories %}
+        <button type="button" class="sf-chip" aria-pressed="false" data-category="{{ category | escape }}">{{ category | escape }}</button>
+        {%- endfor %}
+      </div>
+      {%- endif %}
+    </div>
+    <div class="sf-results-head" data-results>
+      <p class="sf-count-line" role="status"><span data-count>{{ store.apps.size }} apps</span></p>
+      <button type="button" class="sf-text-button" data-clear hidden>Clear filters</button>
+    </div>
+    <ul class="sf-cards" data-cards>
+      {%- for app in store.apps %}
+      {%- include app-card.html app=app %}
+      {%- endfor %}
+    </ul>
+    <div class="sf-panel sf-empty" data-empty hidden>
+      <svg class="sf-empty-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M10.5 18a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zM16 16l5 5M8 8.5l5 4M13 8.5l-5 4"/></svg>
+      <p class="sf-empty-title">No apps match.</p>
+      <button type="button" class="sf-button" data-clear>Clear filters</button>
+    </div>
+  </section>
+  {%- else %}
+  <p class="sf-muted">This store has no apps yet.</p>
+  {%- endif %}
+</div>

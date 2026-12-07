@@ -1,0 +1,16 @@
+{%- comment -%}
+  One card of the home page hero's stack (_layouts/home.html): an app's
+  icon, name, publisher and tagline, as a picture of what the store holds.
+  It isn't a link: the stack sits inside aria-hidden, and the same apps are
+  linked below it. Every field comes from a package, so each is printed
+  with | escape.
+{%- endcomment -%}
+{%- assign app = include.app -%}
+<div class="sf-panel sf-hero-card">
+  {%- include app-icon.html app=app size=48 eager=true -%}
+  <div class="sf-hero-card-text">
+    <span class="sf-hero-card-name">{{ app.name | escape }}</span>
+    {%- include publisher.html publisher=app.publisher trust=app.trust %}
+    <span class="sf-hero-card-tagline">{{ app.tagline | default: app.short_description | escape }}</span>
+  </div>
+</div>

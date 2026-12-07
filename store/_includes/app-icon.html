@@ -1,7 +1,8 @@
 {%- comment -%}
   An app's icon: the package's, else the one Rustic Studio draws for it
   (tools/store_icons.mjs), else its first letter. app is a catalog app or an
-  app page's listing with app_id; size is in pixels.
+  app page's listing with app_id; size is in pixels;
+  eager loads it at once, for an icon at the top of a page.
 {%- endcomment -%}
 {%- assign app = include.app -%}
 {%- assign size = include.size | default: 48 -%}
@@ -10,9 +11,9 @@
 {%- assign studio_icon_path = '/assets/app-icons/' | append: app.app_id | append: '.svg' -%}
 {%- assign studio_icon = site.static_files | where: "path", studio_icon_path | first -%}
 {%- if icon -%}
-<img class="sf-icon" src="{{ icon | relative_url }}" alt="" width="{{ size }}" height="{{ size }}" loading="lazy">
+<img class="sf-icon" src="{{ icon | relative_url }}" alt="" width="{{ size }}" height="{{ size }}" loading="{% if include.eager %}eager{% else %}lazy{% endif %}">
 {%- elsif studio_icon -%}
-<img class="sf-icon" src="{{ studio_icon_path | relative_url }}" alt="" width="{{ size }}" height="{{ size }}" loading="lazy">
+<img class="sf-icon" src="{{ studio_icon_path | relative_url }}" alt="" width="{{ size }}" height="{{ size }}" loading="{% if include.eager %}eager{% else %}lazy{% endif %}">
 {%- else -%}
 <span class="sf-icon sf-icon-letter" style="width: {{ size }}px; height: {{ size }}px" aria-hidden="true">{{ name | slice: 0 | upcase | escape }}</span>
 {%- endif -%}

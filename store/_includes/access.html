@@ -1,0 +1,35 @@
+{%- comment -%}
+  Replaces rustic-store-kit's _includes/access.html (82ad4d4) with plainer
+  words, under an h3 because it sits inside Technical details.
+{%- endcomment -%}
+{%- assign agents = include.agents -%}
+{%- if agents.size > 0 %}
+<section class="access">
+  <h3>Components</h3>
+  <p class="hint">The code each agent runs, where it comes from, and the network and files it may use.</p>
+  <ul class="plain">
+    {%- for agent in agents %}
+    <li>
+      <code>{{ agent.class_name | escape }}</code>
+      <span class="muted">
+        {%- case agent.source -%}
+        {%- when "host" -%} built into Forge
+        {%- when "shared" -%} the same as the one built into Forge
+        {%- else -%} comes with the app
+        {%- endcase -%}
+        {%- if agent.runtime %}, {{ agent.runtime | escape }}{% endif -%}
+        {%- if agent.package %} <code>{{ agent.package | escape }}</code>{% endif -%}
+        {%- if agent.image %} <code>{{ agent.image | escape }}</code>{% endif -%}
+        {%- if agent.executable %} <code>{{ agent.executable | escape }}</code>{% endif -%}
+      </span>
+      {%- if agent.network.size > 0 %}
+      <br>Network: {% for host in agent.network %}<code>{{ host | escape }}</code>{% unless forloop.last %}, {% endunless %}{% endfor %}
+      {%- endif %}
+      {%- if agent.filesystem.size > 0 %}
+      <br>Files: {% for fs in agent.filesystem %}<code>{{ fs.path | escape }}</code>{% if fs.mode %} ({{ fs.mode | escape }}){% endif %}{% unless forloop.last %}, {% endunless %}{% endfor %}
+      {%- endif %}
+    </li>
+    {%- endfor %}
+  </ul>
+</section>
+{%- endif %}

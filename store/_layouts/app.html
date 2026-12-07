@@ -4,7 +4,8 @@ layout: default
 {%- comment -%}
   An app's page, for someone deciding whether to try it: what it does, how
   it works, what to ask, what it needs and what it can do, in plain words.
-  Signatures, versions, hashes and packages sit under Technical details.
+  Agents, signatures, versions, hashes and packages sit under Technical
+  details.
 
   Replaces rustic-store-kit's _layouts/app.html (82ad4d4). From the app's
   package: the listing, description, starter prompts, requirements,
@@ -17,6 +18,14 @@ layout: default
   Plain fields are printed with | escape; only description_html and
   release_notes_html are printed as HTML, because Forge rendered them from
   Markdown without raw HTML.
+
+  Layout: a compact hero (icon, name, publisher with its check and the
+  category, tagline, then the button with what Studio is), then two
+  columns at 900px and wider: the main column, one measure for every
+  block, and a 300px side column that stays in view as you scroll. Below
+  900px the side column's panels join the page's flow (display: contents):
+  "What you need" comes before "What it does", and the rest follow the
+  main column, side by side from 641px.
 {%- endcomment -%}
 {%- assign listing = page.listing -%}
 {%- assign front = site.data.storefront -%}
@@ -37,29 +46,32 @@ layout: default
 {%- assign required_keys = 0 -%}
 {%- for label in secrets -%}{%- unless site.data.secrets[label].optional -%}{%- assign required_keys = required_keys | plus: 1 -%}{%- endunless -%}{%- endfor -%}
 <div class="sf-wrap">
-<nav class="sf-crumbs" aria-label="Breadcrumb"><a href="{{ '/#apps' | relative_url }}"><span aria-hidden="true">←</span> All apps</a></nav>
+{%- assign category_slug = listing.category | slugify -%}
+<nav class="sf-crumbs" aria-label="Breadcrumb">
+  <a href="{{ '/apps/' | relative_url }}">Apps</a>
+  {%- if listing.category %} <span aria-hidden="true">›</span> <a href="{{ '/categories/' | append: category_slug | append: '/' | relative_url }}">{{ listing.category | escape }}</a>{% endif %}
+  <span aria-hidden="true">›</span> <span aria-current="page">{{ listing.name | escape }}</span>
+</nav>
 
 <article class="sf-app">
   <header class="sf-app-hero">
     <div class="sf-app-title">
-      {%- include app-icon.html app=page size=88 -%}
-      <div>
+      {%- include app-icon.html app=page size=80 eager=true -%}
+      <div class="sf-app-title-text">
         <h1>{{ listing.name | escape }}</h1>
+        <p class="sf-app-byline">
+          {%- include publisher.html publisher=page.publisher trust=page.trust.status label=true %}
+          {%- if listing.category %}<span class="sf-dot" aria-hidden="true">·</span><a href="{{ '/categories/' | append: category_slug | append: '/' | relative_url }}">{{ listing.category | escape }}</a>{% endif %}
+        </p>
         {%- if listing.tagline %}<p class="sf-lead">{{ listing.tagline | escape }}</p>{% endif %}
       </div>
     </div>
-    <ul class="sf-tags">
-      {%- if page.trust.status == "verified" %}
-      <li class="sf-verified"><span aria-hidden="true">✓</span> Verified: made by {{ page.trust.publisher | escape }}</li>
-      {%- endif %}
-      {%- if listing.category %}<li>{{ listing.category | escape }}</li>{% endif %}
-    </ul>
     {%- if newest.yanked %}
     <p class="sf-notice">This version was withdrawn: {{ newest.yanked | escape }}</p>
     {%- endif %}
     <div class="sf-actions">
       <a class="sf-button primary" href="{{ front.studio_url | escape }}" rel="noopener">Get Rustic Studio</a>
-      <p class="sf-muted">Then find {{ listing.name | escape }} in Studio's App Store.</p>
+      <p class="sf-actions-note">{{ front.studio_line | escape }} Already have Studio? Open its App Store and find {{ listing.name | escape }}.</p>
     </div>
   </header>
 
@@ -106,7 +118,7 @@ layout: default
       {%- if listing.great_for.size > 0 %}
       <section>
         <h2>Great for</h2>
-        <ul class="sf-tags large">{% for item in listing.great_for %}<li>{{ item | escape }}</li>{% endfor %}</ul>
+        <ul class="sf-checks">{% for item in listing.great_for %}<li>{{ item | escape }}</li>{% endfor %}</ul>
       </section>
       {%- endif %}
 
@@ -120,11 +132,28 @@ layout: default
       <details class="sf-panel sf-technical">
         <summary>Technical details</summary>
         <div class="sf-technical-body">
+          <p class="sf-muted">For people who manage Rustic Studio or Forge, the engine inside Studio that runs apps. You don't need any of this to use the app.</p>
+          {%- assign app_agents = site.data.app_agents[page.app_id][page.newest] -%}
+          {%- if app_agents.size > 0 %}
+          <h3>Agents</h3>
+          <p class="sf-muted">The parts of the app that do the work, each with its own job.</p>
+          <ul class="sf-agents">
+            {%- for agent in app_agents %}
+            <li>
+              <span class="sf-agent-mark" aria-hidden="true">{{ agent.name | slice: 0 | upcase | escape }}</span>
+              <span>
+                <span class="sf-agent-name">{{ agent.name | escape }}</span>
+                {%- if agent.description %}<span class="sf-agent-text">{{ agent.description | escape }}</span>{% endif %}
+              </span>
+            </li>
+            {%- endfor %}
+          </ul>
+          {%- endif %}
           {%- include trust.html trust=page.trust -%}
-          <dl class="facts">
-            <dt>App id</dt><dd><code>{{ page.app_id | escape }}</code></dd>
-            {%- if listing.tags.size > 0 %}<dt>Tags</dt><dd>{{ listing.tags | join: ", " | escape }}</dd>{% endif %}
-            {%- if newest.engines.forge %}<dt>Needs Forge</dt><dd><code>{{ newest.engines.forge | escape }}</code></dd>{% endif %}
+          <dl class="sf-facts">
+            <div><dt>App id</dt><dd><code>{{ page.app_id | escape }}</code></dd></div>
+            {%- if listing.tags.size > 0 %}<div><dt>Tags</dt><dd>{{ listing.tags | join: ", " | escape }}</dd></div>{% endif %}
+            {%- if newest.engines.forge %}<div><dt>Needs Forge</dt><dd><code>{{ newest.engines.forge | escape }}</code></dd></div>{% endif %}
           </dl>
           {%- include access.html agents=page.agents -%}
           {%- include software.html software=page.software -%}
@@ -133,12 +162,13 @@ layout: default
       </details>
     </div>
 
-    <aside class="sf-app-side">
-      <section class="sf-panel">
+    <div class="sf-app-side">
+      <section class="sf-panel sf-side-need">
         <h2>What you need</h2>
         <ul class="sf-list">
           <li>Rustic Studio</li>
-          {%- if needs_model %}<li>An AI model, chosen when you start the app</li>{% endif %}
+          {%- if extra.model_need %}<li>{{ extra.model_need | escape }}</li>
+          {%- elsif needs_model %}<li>An AI model: a local one on your computer, or a cloud one with its key</li>{% endif %}
           {%- for label in secrets %}
           {%- assign secret = site.data.secrets[label] -%}
           {%- if secret.optional %}
@@ -150,34 +180,17 @@ layout: default
           {%- for sign_in in oauth %}<li>A sign-in to {{ sign_in | escape }}</li>{% endfor %}
         </ul>
         {%- if required_keys == 0 and oauth_count == 0 %}
-        <p class="sf-muted">No API keys or sign-ins needed with the default settings.</p>
+        <p class="sf-muted">No other keys or sign-ins.</p>
         {%- endif %}
       </section>
       {%- if abilities.size > 0 %}
-      <section class="sf-panel">
+      <section class="sf-panel sf-side-more">
         <h2>What it can do</h2>
         <ul class="sf-list">{% for line in abilities %}<li>{{ line | escape }}</li>{% endfor %}</ul>
-        <p class="sf-muted">Studio shows what an app can reach again before you install it.</p>
+        <p class="sf-muted">Studio shows what the app can reach before you install it.</p>
       </section>
       {%- endif %}
-      {%- assign app_agents = site.data.app_agents[page.app_id][page.newest] -%}
-      {%- if app_agents.size > 0 %}
-      <section class="sf-panel">
-        <h2>Agents</h2>
-        <ul class="sf-agents">
-          {%- for agent in app_agents %}
-          <li>
-            <span class="sf-agent-mark" aria-hidden="true">{{ agent.name | slice: 0 | upcase | escape }}</span>
-            <span>
-              <span class="sf-agent-name">{{ agent.name | escape }}</span>
-              {%- if agent.description %}<span class="sf-agent-text">{{ agent.description | escape }}</span>{% endif %}
-            </span>
-          </li>
-          {%- endfor %}
-        </ul>
-      </section>
-      {%- endif %}
-      <section class="sf-panel">
+      <section class="sf-panel sf-side-more">
         <h2 class="visually-hidden">Details</h2>
         <dl class="sf-facts">
           {%- if page.publisher %}<div><dt>Made by</dt><dd>{{ page.publisher | escape }}</dd></div>{% endif %}
@@ -186,13 +199,16 @@ layout: default
           {%- if newest.size %}<div><dt>Size</dt><dd>{{ newest.size | divided_by: 1024 }} KB</dd></div>{% endif %}
         </dl>
       </section>
-    </aside>
+    </div>
   </div>
 
   {%- assign related = site.data.store.apps | where: "category", listing.category -%}
   {%- if related.size > 1 %}
-  <section class="sf-related">
-    <h2>More {{ listing.category | escape }} apps</h2>
+  <section class="sf-section-top">
+    <div class="sf-section-head">
+      <h2 class="sf-section-title">More {{ listing.category | escape }} apps</h2>
+      <a class="sf-section-link" href="{{ '/categories/' | append: category_slug | append: '/' | relative_url }}">See all <span aria-hidden="true">→</span></a>
+    </div>
     <ul class="sf-cards">
       {%- for app in related %}
       {%- if app.app_id != page.app_id %}

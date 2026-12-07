@@ -27,12 +27,12 @@ rustic_ai.showcase.paper_banana.PaperBananaCoordinatorAgent:
   does: Plans each figure and checks it against your description
   model: true
 rustic_ai.showcase.semantic_memory.SemanticMemoryAssistantCoordinatorAgent:
-  does: Decides what to remember and what to recall
+  does: Remembers what you share, across conversations
   model: true
 rustic_ai.uniko_agent.agent.MemoryAgent:
-  does: Keeps a long-term memory of what it learns
+  does: Remembers what you share, across conversations
 rustic_ai.uniko_agent.conversation.ConversationMemoryAgent:
-  does: Remembers useful details from your conversations
+  does: Remembers what you share, across conversations
 rustic_ai.uniko_agent.document_coordinator.DocumentCoordinatorAgent:
   does: Reads the documents you share
 rustic_ai.vertexai.agents.content_moderation.ContentModerationAgent:
@@ -41,6 +41,6 @@ rustic_ai.vertexai.agents.image_generation.VertexAiImagenAgent:
   does: Draws images with Google Cloud Vertex AI
 # Platform agents worth naming; the rest are plumbing.
 rustic_ai.core.agents.indexing.vector_agent.VectorAgent:
-  does: Indexes what it reads so it can find it again
+  does: Finds what it has read before
 rustic_ai.core.agents.planners.todolist_agent.TodoListAgent:
   does: Keeps your task list
