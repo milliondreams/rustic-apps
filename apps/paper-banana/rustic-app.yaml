@@ -7,12 +7,19 @@ publisher: Rustic AI
 created: 2026-02-15
 listing:
   name: PaperBanana
-  short_description: 'Agentic framework for automated generation of publication-ready academic illustrations.
-    Original research paper: https://arxiv.org/abs/2601.23265'
+  tagline: Publication-ready figures from your paper.
+  short_description: Turns your paper or a description into polished, publication-ready academic illustrations.
+  description: !code listing/description.md
+  great_for:
+    - Method diagrams
+    - Paper figures
+    - Posters and slides
+    - Quickly visualizing an idea
+  category: Research
   tags:
-    - Research
-    - Illustration
-    - Academic
+    - academic
+    - illustration
+    - figures
 engines:
   forge: ">=0.10.0"
 

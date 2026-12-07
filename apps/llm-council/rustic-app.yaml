@@ -6,14 +6,23 @@ version: 8.0.0
 publisher: Rustic AI
 created: 2026-01-31
 listing:
-  name: LLM Council
-  short_description: Don't settle for a single perspective. Get independent answers from multiple AI council
-    members, have them review each other's answers, then let the Chair bring their strongest insights
-    together.
+  name: Council
+  tagline: Some questions deserve more than one perspective.
+  short_description: Three AI council members independently answer and review responses. The Chair brings their strongest insights together.
+  description: !code listing/description.md
+  great_for:
+    - Thinking through important decisions
+    - Exploring complex or contested questions
+    - Challenging assumptions and uncovering blind spots
+    - Evaluating ideas and arguments
+    - Getting a second (and third) opinion
+  category: Thinking & Reasoning
   tags:
-    - multi-llm
     - council
-    - collaborative-ai
+    - multiple perspectives
+    - critical thinking
+    - decision support
+    - multi-model
 engines:
   forge: ">=0.10.0"
 
@@ -22,9 +31,9 @@ blueprint:
   exposure: private
   intro: !code blueprint/intro.md
   starter_prompts:
-    - What are the ethical implications of AI in healthcare?
-    - Is it better to be a generalist or a specialist?
-    - If everyone has access to the same powerful AI, what becomes a competitive advantage?
+    - Is it better to pursue something you're passionate about or something you're good at?
+    - What are some widely accepted measures of success that might actually be misleading?
+    - When making an important decision, is it better to trust experience, data, or intuition?
 
 # Implementations the app suggests for its needs; Studio offers them first
 # when a need isn't bound yet. A launch field may pick another model.

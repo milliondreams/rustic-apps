@@ -1,0 +1,1 @@
+Share a link and Clipper captures the page's content and saves it to your Notion workspace as a clean, organized page. It can also work with your Notion tasks, notes and databases, and pull everything together into a daily summary. Build a reading list, research library or swipe file without copying and pasting.

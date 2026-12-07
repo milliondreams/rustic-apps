@@ -1,6 +1,6 @@
 # The guild spec. Values in {{double braces}} come from the launch form.
-name: Personal Workspace
-description: Personal workspace assistant with Notion and Playwright integration via MCP for web scraping
+name: Clipper
+description: Captures web pages into organized Notion pages and works with your Notion notes and tasks.
 properties: {}
 configuration_schema: !include launch-form.yaml
 configuration:

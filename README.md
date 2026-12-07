@@ -88,21 +88,24 @@ marks withdrawn (`yanked`), and the apps it leaves out (`unlisted`). See
 
 ## Apps
 
-| App | Id | What it is |
-| --- | --- | --- |
-| Starter Chat | `ai.rustic.starter-chat` | One assistant on the model you pick. A starting point for new apps. |
-| Data Analyst Assistant | `ai.rustic.data-analyst` | Analyses uploaded CSV files with a ReAct agent. |
-| Debate Simulator | `ai.rustic.debate-simulator` | Two AI actors debate a topic while a third checks facts. |
-| LLM Council | `ai.rustic.llm-council` | Several models answer, review each other, and a chair combines them. |
-| Multi-LLM Guild | `ai.rustic.multi-llm` | Compares answers from the model profiles you configure. |
-| PaperBanana | `ai.rustic.paper-banana` | Generates academic illustrations for papers. |
-| Personal Workspace | `ai.rustic.personal-workspace` | Captures web pages into Notion through MCP agents. |
-| Researcher | `ai.rustic.researcher` | Researches a question on the web and answers from what it found. |
-| Rustic Assistant | `ai.rustic.rustic-assistant` | An assistant that remembers useful details and reads pages and files you share. |
-| Simple Echo | `ai.rustic.simple-echo` | Repeats your messages. A test app. |
-| Todo Guild | `ai.rustic.todo` | Manages tasks, and takes tasks other chats delegate. |
-| UI Component Demo App | `ai.rustic.ui-component-demo` | Sends messages in each UI format. A test app. |
-| Uniko Research Guild | `ai.rustic.uniko-research` | Research with persistent memory in Uniko. |
+| App | Id | Listed | What it is |
+| --- | --- | --- | --- |
+| Rustic Assistant | `ai.rustic.rustic-assistant` | Yes | An assistant that remembers useful details and reads pages and files you share. |
+| Scout | `ai.rustic.researcher` | Yes | Researches a question on the web and answers from what it found. |
+| Scholar | `ai.rustic.uniko-research` | Yes | Research with long-term memory in Uniko that builds on earlier findings. |
+| Council | `ai.rustic.llm-council` | Yes | Three council members answer and review each other, and a chair combines them. |
+| Model Explorer | `ai.rustic.multi-llm` | Yes | Compares answers from the models you pick, and adds more with `/add-agent`. |
+| Debate Club | `ai.rustic.debate-simulator` | Yes | Two debaters argue a topic, with optional fact-checking. |
+| Agenda | `ai.rustic.todo` | No | Manages tasks, and takes tasks other chats delegate. |
+| Data Desk | `ai.rustic.data-analyst` | No | Analyses uploaded CSV files with a ReAct agent. |
+| PaperBanana | `ai.rustic.paper-banana` | No | Generates academic illustrations for papers. |
+| Clipper | `ai.rustic.personal-workspace` | No | Captures web pages into Notion through MCP agents. |
+| Echo | `ai.rustic.simple-echo` | No | Repeats your messages. A test app. |
+| Component Gallery | `ai.rustic.ui-component-demo` | No | Sends messages in each UI format. A test app. |
+| Starter Chat | `ai.rustic.starter-chat` | No | One assistant on the model you pick. A starting point for new apps. |
+
+"Listed" says whether the store lists the app; unlisted apps are under
+`unlisted` in [store/store.yaml](store/store.yaml), and releases don't pack them.
 
 ## Contributing and security
 

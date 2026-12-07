@@ -6,14 +6,20 @@ version: 4.0.0
 publisher: Rustic AI
 created: 2026-01-21
 listing:
-  name: Personal Workspace
-  short_description: Your personal workspace assistant that integrates with Notion and Playwright to help
-    capture web content and create Notion pages. Powered by MCP agents for seamless web scraping and content
-    organization.
+  name: Clipper
+  tagline: Save the web to Notion.
+  short_description: Captures web pages into organized Notion pages and works with your Notion notes and tasks.
+  description: !code listing/description.md
+  great_for:
+    - Saving articles
+    - Building research libraries
+    - Collecting inspiration
+    - Keeping Notion as your second brain
+  category: Productivity
   tags:
-    - MCP
-    - Productivity
-    - Workspace
+    - Notion
+    - web clipping
+    - notes
 engines:
   forge: ">=0.10.0"
 

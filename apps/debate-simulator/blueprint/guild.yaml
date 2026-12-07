@@ -1,6 +1,6 @@
 # The guild spec. Values in {{double braces}} come from the launch form.
-name: Debate Simulator
-description: Two actors debate a topic.
+name: Debate Club
+description: Choose two debaters, give them a topic, and watch them debate opposing viewpoints, with optional fact-checking.
 properties: {}
 configuration_schema: !include launch-form.yaml
 configuration:

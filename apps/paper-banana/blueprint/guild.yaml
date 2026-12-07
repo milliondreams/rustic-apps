@@ -1,6 +1,6 @@
 # The guild spec. Values in {{double braces}} come from the launch form.
 name: PaperBanana
-description: Automated generation of publication-ready academic illustrations
+description: Turns your paper or a description into polished, publication-ready academic illustrations.
 agents:
   - !include agents/paperbanana-coordinator.yaml
   - !include agents/document-coordinator.yaml

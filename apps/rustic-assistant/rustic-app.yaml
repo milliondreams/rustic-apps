@@ -7,10 +7,21 @@ publisher: Rustic AI
 created: 2026-01-06
 listing:
   name: Rustic Assistant
-  short_description: |-
-    A simple assistant you can talk to.
-
-    Get help with questions, ideas, and everyday tasks. It remembers useful details over time and can read web pages and files you share.
+  tagline: An assistant that remembers what matters.
+  short_description: Get help with everyday questions, ideas and tasks without having to explain yourself from scratch each time.
+  description: !code listing/description.md
+  great_for:
+    - Everyday questions
+    - Brainstorming and developing ideas
+    - Writing and planning
+    - Understanding articles and documents
+    - Ongoing projects where context matters
+  category: Everyday AI
+  tags:
+    - assistant
+    - memory
+    - documents
+    - web
 engines:
   forge: ">=0.10.0"
 
@@ -18,6 +29,10 @@ blueprint:
   entry: blueprint/guild.yaml
   exposure: private
   intro: !code blueprint/intro.md
+  starter_prompts:
+    - Ask me a few questions to get to know me and understand how you can be most helpful.
+    - Help me create a learning plan for something I've always wanted to learn.
+    - Let's brainstorm a side project based on my interests and skills.
 
 # Implementations the app suggests for its needs; Studio offers them first
 # when a need isn't bound yet.

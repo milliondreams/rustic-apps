@@ -1,6 +1,6 @@
 # The guild spec. Values in {{double braces}} come from the launch form.
-name: Todo Guild
-description: Central task management guild with G2G support
+name: Agenda
+description: Manage your tasks by just saying what you need, with everyday dates and a live board.
 agents:
   - !include agents/task-orchestrator.yaml
   - !include agents/todo-agent.yaml

@@ -1,6 +1,6 @@
 # The guild spec. Values in {{double braces}} come from the launch form.
-name: Multi-LLM Guild
-description: Compare configured LLM profiles and add approved models dynamically.
+name: Model Explorer
+description: Compare responses from different AI models in one conversation and discover which works best for you.
 properties:
   conversation_history_size: 10
 configuration_schema: !include launch-form.yaml

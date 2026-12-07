@@ -6,14 +6,32 @@ version: 6.0.0
 publisher: Rustic AI
 created: 2025-04-25
 listing:
-  name: Researcher
-  short_description: This app researches on your behalf and leverages that knowledge to answer your questions.
-  category: Research
+  name: Scout
+  tagline: Less searching. More understanding.
+  short_description: Ask a question and let Scout search the web, explore relevant sources and bring the findings together into a clear answer.
+  description: !code listing/description.md
+  great_for:
+    - Getting up to speed on unfamiliar topics
+    - Investigating facts and claims
+    - Comparing products, services, and options
+    - Understanding recent developments
+    - Exploring questions that require information from multiple sources
+  category: Research & Discovery
+  tags:
+    - research
+    - web search
+    - discovery
+    - knowledge base
 engines:
   forge: ">=0.10.0"
 
 blueprint:
   entry: blueprint/guild.yaml
+  intro: !code blueprint/intro.md
+  starter_prompts:
+    - What are some of the most interesting scientific discoveries of the past year?
+    - Is the common belief that we need 10,000 steps a day supported by scientific research?
+    - Which cities are experimenting with car-free neighborhoods, and what have they learned?
 
 # What the app states about its agents' needs, by class or agent name: the
 # type of a need the class or plugin leaves untyped (`forge app pack` refuses

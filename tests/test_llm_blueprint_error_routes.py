@@ -22,16 +22,16 @@ CHAT_RESPONSE = (
 )
 # Versions come from each app's rustic-app.yaml; this lists which apps run LLM agents.
 EXPECTED_LLM_APPS = {
-    "Data Analyst Assistant",
-    "Debate Simulator",
-    "LLM Council",
-    "Multi-LLM Guild",
+    "Agenda",
+    "Clipper",
+    "Council",
+    "Data Desk",
+    "Debate Club",
+    "Model Explorer",
     "PaperBanana",
-    "Personal Workspace",
     "Rustic Assistant",
+    "Scholar",
     "Starter Chat",
-    "Todo Guild",
-    "Uniko Research Guild",
 }
 
 

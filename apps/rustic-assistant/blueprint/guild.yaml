@@ -1,9 +1,6 @@
 # The guild spec. Values in {{double braces}} come from the launch form.
-name: Semantic Memory Guild
-description: |-
-  A simple assistant you can talk to.
-
-  Get help with questions, ideas, and everyday tasks. It remembers useful details over time and can read web pages and files you share.
+name: Rustic Assistant
+description: Get help with everyday questions, ideas and tasks without having to explain yourself from scratch each time.
 properties: {}
 agents:
   - !include agents/semantic-memory-coordinator.yaml

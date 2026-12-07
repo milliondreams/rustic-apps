@@ -6,9 +6,18 @@ version: 2.0.0
 publisher: Rustic AI
 created: 2025-05-17
 listing:
-  name: Simple Echo
-  short_description: Simple Echo is a lightweight app that mirrors your input. Whatever you say, it says
-    back—perfect for testing, demos, or lightweight message flows.
+  name: Echo
+  tagline: A simple app for testing connections.
+  short_description: Repeats back whatever you send; the quickest way to check Studio is working.
+  description: !code listing/description.md
+  great_for:
+    - Testing your setup
+    - Demos
+    - Learning how apps work
+  category: Productivity
+  tags:
+    - testing
+    - demo
 engines:
   forge: ">=0.10.0"
 

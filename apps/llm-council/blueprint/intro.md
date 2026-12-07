@@ -1,7 +1,7 @@
 ## Meet your council
 
-Some questions deserve more than one perspective.
+Have a difficult question, an important decision, or an idea you'd like to put to the test?
 
-Each council member independently considers your question, then the members review and rank each other's answers. **The Chair** then weighs their responses and reviews, brings together the strongest insights, and highlights important differences in perspective.
+Each council member considers your question independently, then reviews and ranks the answers. The Chair brings together their strongest insights and highlights important disagreements.
 
-Try one of the questions below, or ask your own.
+Try one of the questions below, or bring your own question to the council.

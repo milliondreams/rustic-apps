@@ -71,7 +71,7 @@ class DebateBlueprintRoutesTest(unittest.TestCase):
 
     def test_welcome_asks_for_a_topic_and_offers_some(self):
         self.assertNotIn("configure", BLUEPRINT["intro_msg"].lower())
-        self.assertIn("Give a topic", BLUEPRINT["intro_msg"])
+        self.assertIn("Choose a topic", BLUEPRINT["intro_msg"])
         self.assertEqual(len(BLUEPRINT["starter_prompts"]), 3)
 
 
@@ -123,8 +123,9 @@ class DebaterProfileTest(unittest.TestCase):
         )
         self.assertNotIn("Your profile", prompts["actor_2_agent"])
 
-    def test_welcome_says_when_claims_are_checked(self):
-        self.assertIn("only when a Google Fact Check API key is added", BLUEPRINT["intro_msg"])
+    def test_description_says_fact_checking_is_optional(self):
+        # Claims are checked only when a Google Fact Check API key is added; launch asks for the key.
+        self.assertIn("optional fact-checking", BLUEPRINT["description"])
 
 
 if __name__ == "__main__":

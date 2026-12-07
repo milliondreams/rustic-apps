@@ -1,0 +1,1 @@
+Just say what you need: "add call the dentist by Friday", "push the report back two days", "mark groceries done". Agenda understands everyday dates and times and keeps your tasks on a live board you can see at a glance. It also tracks which tasks depend on others. Other apps can send tasks to Agenda too, so it becomes the one place where all your work comes together.

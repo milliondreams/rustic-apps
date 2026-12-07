@@ -336,9 +336,9 @@ class MultiLlmBlueprintRouteTest(unittest.TestCase):
 
     def test_copy_explains_command_and_targeting(self):
         self.assertEqual(BLUEPRINT["commands"], ["/add-agent"])
-        self.assertIn("/add-agent", BLUEPRINT["starter_prompts"])
-        self.assertIn("Both agents answer each question", BLUEPRINT["intro_msg"])
-        self.assertIn("to ask only that agent", BLUEPRINT["intro_msg"])
+        self.assertIn("`/add-agent`", BLUEPRINT["intro_msg"])
+        self.assertIn("both models will respond independently", BLUEPRINT["intro_msg"])
+        self.assertIn("Tag it with @", BLUEPRINT["intro_msg"])
         # The agents may be renamed at launch, and Forge doesn't template intro_msg.
         self.assertNotIn("Model 1", BLUEPRINT["intro_msg"])
         self.assertNotIn("when launching", BLUEPRINT["intro_msg"])

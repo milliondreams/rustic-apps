@@ -1,6 +1,6 @@
 # The guild spec. Values in {{double braces}} come from the launch form.
-name: Research Guild
-description: A guild to research stuff
+name: Scout
+description: Ask a question and let Scout search the web, explore relevant sources and bring the findings together into a clear answer.
 properties: {}
 agents:
   - !include agents/research-manager.yaml

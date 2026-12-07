@@ -1,6 +1,6 @@
 # The guild spec. Values in {{double braces}} come from the launch form.
-name: UI Component Demo App
-description: A guild that demonstrates the models corresponding to UI components
+name: Component Gallery
+description: A showcase of the rich message formats Studio can show in the chat.
 properties: {}
 agents:
   - !include agents/ui-component-agent-1.yaml

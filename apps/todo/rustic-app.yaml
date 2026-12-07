@@ -6,13 +6,20 @@ version: 12.0.0
 publisher: Rustic AI
 created: 2026-03-23
 listing:
-  name: Todo Guild
-  short_description: Central task management guild with G2G support for cross-guild task delegation. Acts
-    as a control center where users can manage tasks and other guilds can delegate work.
+  name: Agenda
+  tagline: Your tasks, managed in plain language.
+  short_description: Manage your tasks by just saying what you need, with everyday dates and a live board.
+  description: !code listing/description.md
+  great_for:
+    - Personal to-do lists
+    - Deadlines
+    - Managing tasks hands-free
+    - Collecting follow-ups from other apps
+  category: Productivity
   tags:
-    - Productivity
-    - Task Management
-    - G2G
+    - tasks
+    - to-do
+    - planning
 engines:
   forge: ">=0.10.0"
 

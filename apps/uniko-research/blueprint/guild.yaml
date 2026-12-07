@@ -1,7 +1,6 @@
 # The guild spec. Values in {{double braces}} come from the launch form.
-name: Uniko Research Guild
-description: Advanced research guild with persistent memory using Uniko cognitive memory system, combining
-  KB search, web scraping, and intelligent memory management.
+name: Scholar
+description: Explore complex topics with an AI researcher that gathers evidence, remembers findings, and builds on previous research.
 properties:
   state_manager: rustic_ai.core.state.manager.diskcache_state_manager.DiskCacheStateManager
 configuration:
