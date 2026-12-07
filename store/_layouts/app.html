@@ -2,106 +2,205 @@
 layout: default
 ---
 {%- comment -%}
-  Every field here comes from an app package. Plain fields are printed with
-  | escape; only description_html and release_notes_html are printed as HTML,
-  because Forge rendered them from Markdown without raw HTML.
+  An app's page, for someone deciding whether to try it: what it does, how
+  it works, what to ask, what it needs and what it can do, in plain words.
+  Signatures, versions, hashes and packages sit under Technical details.
 
-  Copied from rustic-store-kit's _layouts/app.html at 82ad4d4 (the commit
-  .github/workflows/store.yml pins). The only change: an app without an
-  icon shows the one Rustic Studio draws for it (tools/store_icons.mjs).
-  When the kit's pin moves, bring this file up to date with its copy.
+  Replaces rustic-store-kit's _layouts/app.html (82ad4d4). From the app's
+  package: the listing, description, starter prompts, requirements,
+  agents, versions and software. From the released packages, the agents
+  each version's blueprint names (_data/app_agents.json, which the store
+  workflow writes). From this store: how it works (_data/apps.yml), what
+  each agent class does (_data/agents.yml) and whether a key is optional
+  (_data/secrets.yml).
+
+  Plain fields are printed with | escape; only description_html and
+  release_notes_html are printed as HTML, because Forge rendered them from
+  Markdown without raw HTML.
 {%- endcomment -%}
 {%- assign listing = page.listing -%}
-{%- assign studio_icon_path = '/assets/app-icons/' | append: page.app_id | append: '.svg' -%}
-{%- assign studio_icon = site.static_files | where: "path", studio_icon_path | first -%}
+{%- assign front = site.data.storefront -%}
+{%- assign extra = site.data.apps.apps[page.app_id] -%}
 {%- assign newest = page.versions | where: "version", page.newest | first -%}
-<nav class="crumbs" aria-label="Breadcrumb"><a href="{{ '/' | relative_url }}">All apps</a></nav>
+{%- assign secrets = page.requirements.secrets -%}
+{%- assign oauth = page.requirements.oauth -%}
+{%- assign oauth_count = oauth | size -%}
+{%- assign needs_model = false -%}
+{%- capture abilities -%}
+{%- for agent in page.agents -%}
+{%- assign about = site.data.agents[agent.class_name] -%}
+{%- if about.model %}{% assign needs_model = true %}{% endif -%}
+{%- if about.does -%}{{ about.does }}|{%- endif -%}
+{%- endfor -%}
+{%- endcapture -%}
+{%- assign abilities = abilities | split: "|" | uniq -%}
+{%- assign required_keys = 0 -%}
+{%- for label in secrets -%}{%- unless site.data.secrets[label].optional -%}{%- assign required_keys = required_keys | plus: 1 -%}{%- endunless -%}{%- endfor -%}
+<div class="sf-wrap">
+<nav class="sf-crumbs" aria-label="Breadcrumb"><a href="{{ '/#apps' | relative_url }}"><span aria-hidden="true">←</span> All apps</a></nav>
 
-<article class="app">
-  <header class="app-header">
-    {%- if listing.icon %}
-    <img class="app-icon large" src="{{ listing.icon | relative_url }}" alt="" width="88" height="88">
-    {%- elsif studio_icon %}
-    <img class="app-icon large" src="{{ studio_icon_path | relative_url }}" alt="" width="88" height="88">
-    {%- else %}
-    <span class="app-icon large placeholder" aria-hidden="true">{{ listing.name | slice: 0 | upcase | escape }}</span>
+<article class="sf-app">
+  <header class="sf-app-hero">
+    <div class="sf-app-title">
+      {%- include app-icon.html app=page size=88 -%}
+      <div>
+        <h1>{{ listing.name | escape }}</h1>
+        {%- if listing.tagline %}<p class="sf-lead">{{ listing.tagline | escape }}</p>{% endif %}
+      </div>
+    </div>
+    <ul class="sf-tags">
+      {%- if page.trust.status == "verified" %}
+      <li class="sf-verified"><span aria-hidden="true">✓</span> Verified: made by {{ page.trust.publisher | escape }}</li>
+      {%- endif %}
+      {%- if listing.category %}<li>{{ listing.category | escape }}</li>{% endif %}
+    </ul>
+    {%- if newest.yanked %}
+    <p class="sf-notice">This version was withdrawn: {{ newest.yanked | escape }}</p>
     {%- endif %}
-    <div>
-      <h1>{{ listing.name | escape }}</h1>
-      {%- if listing.tagline %}<p class="lead">{{ listing.tagline | escape }}</p>{% endif %}
-      <p class="app-meta">
-        {%- if page.publisher %}{{ page.publisher | escape }} · {% endif -%}
-        Version {{ page.newest | escape }}
-        {%- if listing.category %} · {{ listing.category | escape }}{% endif -%}
-      </p>
-      {%- include trust.html trust=page.trust -%}
+    <div class="sf-actions">
+      <a class="sf-button primary" href="{{ front.studio_url | escape }}" rel="noopener">Get Rustic Studio</a>
+      <p class="sf-muted">Then find {{ listing.name | escape }} in Studio's App Store.</p>
     </div>
   </header>
 
-  {%- if newest.yanked %}
-  <p class="notice warning">The store withdrew version {{ newest.version | escape }}: {{ newest.yanked | escape }}</p>
-  {%- endif %}
-
-  <section class="install">
-    <h2 class="visually-hidden">Install</h2>
-    <p>Install it from Rustic Studio's App Store once this store is added, or download the package and choose <em>Install from file</em>.</p>
-    <p>
-      {%- if newest %}
-      {%- assign download = newest.download -%}
-      {%- unless download contains "://" %}{% assign download = download | relative_url %}{% endunless %}
-      <a class="button" href="{{ download | escape }}" download>Download {{ page.newest | escape }}</a>
-      {%- endif %}
-    </p>
-    {%- include add-store.html -%}
-  </section>
-
   {%- if listing.screenshots.size > 0 %}
-  <section class="screenshots" aria-label="Screenshots">
+  <section class="sf-screenshots" aria-label="Screenshots">
     {%- for shot in listing.screenshots %}
     <img src="{{ shot | relative_url }}" alt="Screenshot {{ forloop.index }} of {{ listing.name | escape }}" loading="lazy">
     {%- endfor %}
   </section>
   {%- endif %}
 
-  <div class="app-columns">
-    <div class="app-main">
+  <div class="sf-app-columns">
+    <div class="sf-app-main">
       {%- if page.description_html %}
-      <section class="description">
-        <h2>About</h2>
+      <section class="sf-prose">
+        <h2>What it does</h2>
         {{ page.description_html }}
       </section>
       {%- elsif listing.short_description %}
-      <section class="description"><h2>About</h2><p>{{ listing.short_description | escape }}</p></section>
+      <section class="sf-prose"><h2>What it does</h2><p>{{ listing.short_description | escape }}</p></section>
       {%- endif %}
 
-      {%- if listing.great_for.size > 0 %}
+      {%- if extra.how_it_works.size > 0 %}
       <section>
-        <h2>Great for</h2>
-        <ul>{% for item in listing.great_for %}<li>{{ item | escape }}</li>{% endfor %}</ul>
+        <h2>How it works</h2>
+        <ol class="sf-how">
+          {%- for step in extra.how_it_works %}
+          <li class="sf-panel">
+            <span class="sf-how-title">{{ forloop.index }} · {{ step.title | escape }}</span>
+            <span>{{ step.text | escape }}</span>
+          </li>
+          {%- endfor %}
+        </ol>
       </section>
       {%- endif %}
 
       {%- if page.starter_prompts.size > 0 %}
       <section>
         <h2>Try asking</h2>
-        <ul class="prompts">{% for prompt in page.starter_prompts %}<li>{{ prompt | escape }}</li>{% endfor %}</ul>
+        <ul class="sf-prompts">{% for prompt in page.starter_prompts %}<li class="sf-panel">{{ prompt | escape }}</li>{% endfor %}</ul>
       </section>
       {%- endif %}
 
-      {%- include versions.html versions=page.versions -%}
-    </div>
-    <aside class="app-side">
-      {%- include requirements.html requirements=page.requirements -%}
-      {%- include access.html agents=page.agents -%}
-      {%- include software.html software=page.software -%}
+      {%- if listing.great_for.size > 0 %}
       <section>
-        <h2>Details</h2>
-        <dl class="facts">
-          <dt>App id</dt><dd><code>{{ page.app_id | escape }}</code></dd>
-          {%- if listing.tags.size > 0 %}<dt>Tags</dt><dd>{{ listing.tags | join: ", " | escape }}</dd>{% endif %}
-          {%- if newest.engines.forge %}<dt>Needs Forge</dt><dd><code>{{ newest.engines.forge | escape }}</code></dd>{% endif %}
+        <h2>Great for</h2>
+        <ul class="sf-tags large">{% for item in listing.great_for %}<li>{{ item | escape }}</li>{% endfor %}</ul>
+      </section>
+      {%- endif %}
+
+      {%- if newest.release_notes_html %}
+      <section class="sf-prose">
+        <h2>What's new in {{ newest.version | escape }}</h2>
+        {{ newest.release_notes_html }}
+      </section>
+      {%- endif %}
+
+      <details class="sf-panel sf-technical">
+        <summary>Technical details</summary>
+        <div class="sf-technical-body">
+          {%- include trust.html trust=page.trust -%}
+          <dl class="facts">
+            <dt>App id</dt><dd><code>{{ page.app_id | escape }}</code></dd>
+            {%- if listing.tags.size > 0 %}<dt>Tags</dt><dd>{{ listing.tags | join: ", " | escape }}</dd>{% endif %}
+            {%- if newest.engines.forge %}<dt>Needs Forge</dt><dd><code>{{ newest.engines.forge | escape }}</code></dd>{% endif %}
+          </dl>
+          {%- include access.html agents=page.agents -%}
+          {%- include software.html software=page.software -%}
+          {%- include versions.html versions=page.versions -%}
+        </div>
+      </details>
+    </div>
+
+    <aside class="sf-app-side">
+      <section class="sf-panel">
+        <h2>What you need</h2>
+        <ul class="sf-list">
+          <li>Rustic Studio</li>
+          {%- if needs_model %}<li>An AI model, chosen when you start the app</li>{% endif %}
+          {%- for label in secrets %}
+          {%- assign secret = site.data.secrets[label] -%}
+          {%- if secret.optional %}
+          <li>Optional: {{ label | escape }}{% if secret.adds %}, for {{ secret.adds | escape }}{% endif %}</li>
+          {%- else %}
+          <li>{{ label | escape }}</li>
+          {%- endif %}
+          {%- endfor %}
+          {%- for sign_in in oauth %}<li>A sign-in to {{ sign_in | escape }}</li>{% endfor %}
+        </ul>
+        {%- if required_keys == 0 and oauth_count == 0 %}
+        <p class="sf-muted">No API keys or sign-ins needed with the default settings.</p>
+        {%- endif %}
+      </section>
+      {%- if abilities.size > 0 %}
+      <section class="sf-panel">
+        <h2>What it can do</h2>
+        <ul class="sf-list">{% for line in abilities %}<li>{{ line | escape }}</li>{% endfor %}</ul>
+        <p class="sf-muted">Studio shows what an app can reach again before you install it.</p>
+      </section>
+      {%- endif %}
+      {%- assign app_agents = site.data.app_agents[page.app_id][page.newest] -%}
+      {%- if app_agents.size > 0 %}
+      <section class="sf-panel">
+        <h2>Agents</h2>
+        <ul class="sf-agents">
+          {%- for agent in app_agents %}
+          <li>
+            <span class="sf-agent-mark" aria-hidden="true">{{ agent.name | slice: 0 | upcase | escape }}</span>
+            <span>
+              <span class="sf-agent-name">{{ agent.name | escape }}</span>
+              {%- if agent.description %}<span class="sf-agent-text">{{ agent.description | escape }}</span>{% endif %}
+            </span>
+          </li>
+          {%- endfor %}
+        </ul>
+      </section>
+      {%- endif %}
+      <section class="sf-panel">
+        <h2 class="visually-hidden">Details</h2>
+        <dl class="sf-facts">
+          {%- if page.publisher %}<div><dt>Made by</dt><dd>{{ page.publisher | escape }}</dd></div>{% endif %}
+          <div><dt>Version</dt><dd>{{ page.newest | escape }}</dd></div>
+          {%- if newest.released_at %}<div><dt>Updated</dt><dd>{{ newest.released_at | date: "%-d %b %Y" }}</dd></div>{% endif %}
+          {%- if newest.size %}<div><dt>Size</dt><dd>{{ newest.size | divided_by: 1024 }} KB</dd></div>{% endif %}
         </dl>
       </section>
     </aside>
   </div>
+
+  {%- assign related = site.data.store.apps | where: "category", listing.category -%}
+  {%- if related.size > 1 %}
+  <section class="sf-related">
+    <h2>More {{ listing.category | escape }} apps</h2>
+    <ul class="sf-cards">
+      {%- for app in related %}
+      {%- if app.app_id != page.app_id %}
+      {%- include app-card.html app=app %}
+      {%- endif %}
+      {%- endfor %}
+    </ul>
+  </section>
+  {%- endif %}
 </article>
+</div>

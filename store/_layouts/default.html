@@ -1,0 +1,73 @@
+<!doctype html>
+{%- comment -%}
+  The page frame: header, footer and head. Replaces rustic-store-kit's
+  _layouts/default.html (82ad4d4, the commit .github/workflows/store.yml
+  pins) for a store aimed at people who don't have Rustic Studio yet: a "Get
+  Rustic Studio" button in the header, and the developer links (the JSON
+  catalog) in the footer. The head is the kit's.
+{%- endcomment -%}
+{%- assign store = site.data.store -%}
+{%- assign front = site.data.storefront -%}
+{%- assign store_name = store.name | default: site.title | default: "App store" -%}
+<html lang="{{ site.lang | default: 'en' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>{% if page.title and page.layout != "home" %}{{ page.title | escape }} · {% endif %}{{ store_name | escape }}</title>
+  {%- assign description = page.listing.short_description | default: page.listing.tagline | default: store.description -%}
+  {%- if description %}
+  <meta name="description" content="{{ description | escape }}">
+  <meta property="og:description" content="{{ description | escape }}">
+  {%- endif %}
+  <meta property="og:title" content="{% if page.title and page.layout != "home" %}{{ page.title | escape }} · {% endif %}{{ store_name | escape }}">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="{{ '/assets/css/store.css' | relative_url }}">
+  <link rel="alternate" type="application/json" href="{{ '/rustic-store.json' | relative_url }}" title="Rustic app store catalog">
+  {%- if store.icon %}
+  <link rel="icon" href="{{ store.icon | relative_url }}">
+  {%- endif %}
+  {%- include head-custom.html -%}
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="sf-header">
+    <div class="sf-wrap sf-header-row">
+      <a class="sf-brand" href="{{ '/' | relative_url }}">
+        {%- if store.icon %}<img src="{{ store.icon | relative_url }}" alt="" width="28" height="28">{% endif -%}
+        <span>{{ store_name | escape }}</span>
+      </a>
+      <nav class="sf-nav" aria-label="Site">
+        <a href="{{ '/#apps' | relative_url }}">Apps</a>
+        <a href="{{ '/#start' | relative_url }}">Getting started</a>
+        {%- for item in site.store_nav %}
+        <a href="{{ item.url | relative_url }}">{{ item.title | escape }}</a>
+        {%- endfor %}
+      </nav>
+      <a class="sf-button primary small" href="{{ front.studio_url | escape }}" rel="noopener">Get Rustic Studio</a>
+    </div>
+  </header>
+  <main id="main" class="sf-main">
+    {{ content }}
+  </main>
+  <footer class="sf-footer">
+    <div class="sf-wrap sf-footer-row">
+      <div>
+        <p>Every app here is made and signed by Rustic AI. Rustic Studio checks the signature again when you install one.</p>
+        {%- if store.generated_at %}
+        <p class="sf-muted">Updated {{ store.generated_at | date: "%-d %B %Y" }}.</p>
+        {%- endif %}
+      </div>
+      <nav class="sf-footer-nav" aria-label="More">
+        {%- for item in site.store_nav %}
+        <a href="{{ item.url | relative_url }}">{{ item.title | escape }}</a>
+        {%- endfor %}
+        <a href="https://github.com/rustic-ai/rustic-apps/issues" rel="noopener">Report a problem</a>
+        <a href="{{ '/rustic-store.json' | relative_url }}">Catalog (JSON, for developers)</a>
+        {%- if store.homepage %}<a href="{{ store.homepage | escape }}" rel="noopener">Rustic AI</a>{% endif %}
+      </nav>
+    </div>
+  </footer>
+  <script src="{{ '/assets/js/search.js' | relative_url }}" defer></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+# Store-only content for each app, by app id. Everything else on an app's
+# page comes from its package's listing (rustic-app.yaml), so it changes with
+# a release; what's here changes when the store is next built.
+#
+#   featured       position in the home page's Featured row (1 first); leave
+#                  out to keep an app out of it
+#   how_it_works   three short steps, each a title and a sentence
+apps:
+  ai.rustic.uniko-research:
+    featured: 1
+    how_it_works:
+      - title: Searches and reads
+        text: Finds sources on the web and reads them, along with anything you share.
+      - title: Remembers
+        text: Keeps what it learns in a long-term memory, so later questions build on it.
+      - title: Answers with sources
+        text: Cites what it found, says what is still unknown, and suggests what to ask next.
+  ai.rustic.llm-council:
+    featured: 2
+    how_it_works:
+      - title: Three members answer
+        text: An Analyst, a Skeptic and an Explorer each answer your question on their own.
+      - title: They review each other
+        text: Each member reads the others' answers and ranks them.
+      - title: The Chair decides
+        text: The Chair brings the strongest points together and names the disagreements that matter.
+  ai.rustic.researcher:
+    how_it_works:
+      - title: Plans the search
+        text: Works out what to look for to answer your question.
+      - title: Reads the sources
+        text: Searches the web and reads the pages that matter.
+      - title: Answers clearly
+        text: Brings the findings together and keeps them for your follow-up questions.
+  ai.rustic.rustic-assistant:
+    how_it_works:
+      - title: Talk as usual
+        text: Ask questions, write, plan or brainstorm.
+      - title: It remembers
+        text: Useful details from your conversations are kept for next time.
+      - title: Share more
+        text: Give it a web page or a document to summarize or ask about.
+  ai.rustic.multi-llm:
+    how_it_works:
+      - title: Ask once
+        text: Your question goes to every model in the conversation.
+      - title: Compare
+        text: Each model answers separately, so you can see how they differ.
+      - title: Narrow or grow
+        text: Tag a model with @ to ask only it, or add another with /add-agent.
+  ai.rustic.debate-simulator:
+    how_it_works:
+      - title: Pick the debaters
+        text: Choose two people, characters or personalities and give them a topic.
+      - title: Watch them argue
+        text: Each makes their case and answers the other, over five turns each.
+      - title: Check the claims
+        text: Optional fact-checking compares selected claims with published fact-checks.

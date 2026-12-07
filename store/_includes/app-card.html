@@ -1,52 +1,32 @@
 {%- comment -%}
-  An app card laid out like Rustic Studio's App Store card (rustic-ui
-  StoreAppCard): icon, name, store and category chips, publisher, version
-  and signer, description, then a details link and an Install button.
+  An app's card, the same as Studio's App Store shows it: icon, name, who
+  made it and whether that is verified, then what the app does. The
+  tagline, category and version are on the app's page. The whole card
+  links there.
 
-  Replaces the store-kit theme's card. Keep the data-app, data-category and
-  data-text attributes: the theme's search script filters on them. Every
-  field comes from an app package, so each is printed with | escape.
+  Keep the data-app, data-category and data-text attributes: the store
+  kit's search script filters on them. Every field comes from an app
+  package, so each is printed with | escape.
 {%- endcomment -%}
 {%- assign app = include.app -%}
 {%- capture search_text -%}{{ app.name }} {{ app.tagline }} {{ app.short_description }} {{ app.category }} {{ app.publisher }} {{ app.tags | join: " " }}{%- endcapture -%}
-{%- assign description = app.tagline | default: app.short_description -%}
-<li class="studio-card" data-app data-category="{{ app.category | escape }}" data-text="{{ search_text | downcase | escape }}">
-  <div class="studio-card-info">
-    {%- comment -%} The package's icon, else the one Studio draws (tools/store_icons.mjs). {%- endcomment -%}
-    {%- assign studio_icon_path = '/assets/app-icons/' | append: app.app_id | append: '.svg' -%}
-    {%- assign studio_icon = site.static_files | where: "path", studio_icon_path | first -%}
-    {%- if app.icon %}
-    <img class="studio-app-icon" src="{{ app.icon | relative_url }}" alt="" width="36" height="36" loading="lazy">
-    {%- elsif studio_icon %}
-    <img class="studio-app-icon" src="{{ studio_icon_path | relative_url }}" alt="" width="36" height="36" loading="lazy">
-    {%- else %}
-    <span class="studio-app-icon placeholder" aria-hidden="true">{{ app.name | slice: 0 | upcase | escape }}</span>
-    {%- endif %}
-    <div>
-      <h3 class="studio-card-title">{{ app.name | escape }}</h3>
-      <div class="studio-card-chips">
-        <span class="studio-chip small">{{ site.data.store.name | default: site.title | escape }}</span>
-        {%- if app.category %}
-        <span class="studio-chip small">{{ app.category | escape }}</span>
-        {%- endif %}
-      </div>
-      <p class="studio-card-meta">
-        {%- if app.publisher %}By {{ app.publisher | escape }} · {% endif -%}
-        Version {{ app.newest | escape }} ·
-        {% case app.trust -%}
-        {%- when "verified" -%}{% if app.publisher %}Signed by {{ app.publisher | escape }}{% else %}Signed{% endif %}
-        {%- when "unverified" -%}Signed, not verified
-        {%- when "invalid" -%}Invalid signature
-        {%- else -%}Unsigned
-        {%- endcase -%}
-      </p>
-      {%- if description %}
-      <p class="studio-card-description">{{ description | escape }}</p>
-      {%- endif %}
-    </div>
-  </div>
-  <div class="studio-card-actions">
-    <a class="studio-text-button" href="{{ app.page | relative_url }}">More Details<span class="material-symbols-rounded" aria-hidden="true">arrow_forward_ios</span></a>
-    <a class="studio-button contained" href="{{ app.page | relative_url }}" aria-label="Install {{ app.name | escape }}">Install</a>
-  </div>
+<li class="sf-card-item" data-app data-category="{{ app.category | escape }}" data-text="{{ search_text | downcase | escape }}">
+  <a class="sf-panel sf-card" href="{{ app.page | relative_url }}">
+    <span class="sf-card-head">
+      {%- include app-icon.html app=app size=40 -%}
+      <span class="sf-card-title">
+        <span class="sf-card-name">{{ app.name | escape }}</span>
+        <span class="sf-card-publisher">
+          <span class="sf-card-publisher-name">{{ app.publisher | default: "Unknown publisher" | escape }}</span>
+          {%- if app.trust == "verified" %}
+          <svg class="sf-trust sf-trust-verified" viewBox="0 0 24 24" role="img" aria-label="Verified: signed by {{ app.publisher | escape }}"><title>Signed by {{ app.publisher | escape }}</title><path fill="currentColor" d="M23 12l-2.44-2.79.34-3.69-3.61-.82-1.89-3.2L12 2.96 8.6 1.5 6.71 4.69 3.1 5.5l.34 3.7L1 12l2.44 2.79-.34 3.7 3.61.82L8.6 22.5l3.4-1.47 3.4 1.46 1.89-3.19 3.61-.82-.34-3.69L23 12zm-12.91 4.72l-3.8-3.81 1.48-1.48 2.32 2.33 5.85-5.87 1.48 1.48-7.33 7.35z"/></svg>
+          {%- else %}
+          <svg class="sf-trust sf-trust-unverified" viewBox="0 0 24 24" role="img" aria-label="Not verified"><title>Not verified. Studio checks the package again when you install it.</title><path fill="currentColor" d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+          {%- endif %}
+        </span>
+      </span>
+    </span>
+    <span class="sf-card-description">{{ app.short_description | default: app.tagline | escape }}</span>
+    <span class="sf-card-more" aria-hidden="true">More details ›</span>
+  </a>
 </li>

@@ -1,0 +1,29 @@
+# The home page's words and the address of Rustic Studio, for the store's
+# templates (_layouts/home.html, _layouts/default.html).
+
+# Where people get Rustic Studio. Every "Get Rustic Studio" button links here.
+# TODO: point it at Studio's download page once there is one.
+studio_url: https://rustic.ai
+
+hero:
+  eyebrow: Apps for Rustic Studio
+  title: AI apps that run on your computer.
+  text: >-
+    Research, decide, debate and remember. Apps run in Rustic Studio, and most
+    need no API keys or sign-ins with their default settings.
+
+points:
+  - title: Runs in Rustic Studio
+    text: Apps run on your computer, with the AI model you choose when you start one.
+  - title: Remembers what you share
+    text: Scholar, Scout and Rustic Assistant keep what they learn, so the next question builds on the last.
+  - title: Signed and checked
+    text: Every app is signed by Rustic AI, and Studio checks the signature again when you install it.
+
+steps:
+  - title: Get Rustic Studio
+    text: Download it and open it.
+  - title: Pick an app
+    text: Open the App Store in Studio, choose one and review what it can do before you install it.
+  - title: Ask your first question
+    text: Each app suggests a few to start with.
