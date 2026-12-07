@@ -2,12 +2,12 @@
 # folder into a .rustic package.
 schema: 2
 id: ai.rustic.uniko-research
-version: 13.0.0
+version: 13.0.1
 publisher: Rustic AI
 created: 2026-07-21
 listing:
   name: Scholar
-  tagline: Build on what you learn
+  tagline: Build on what you learn.
   short_description: Explore complex topics with an AI researcher that gathers evidence, remembers findings, and builds on previous research.
   description: !code listing/description.md
   great_for:

@@ -2,12 +2,12 @@
 # folder into a .rustic package.
 schema: 2
 id: ai.rustic.llm-council
-version: 8.0.0
+version: 8.0.1
 publisher: Rustic AI
 created: 2026-01-31
 listing:
   name: Council
-  tagline: Some questions deserve more than one perspective.
+  tagline: Three minds, one considered verdict.
   short_description: Three AI council members independently answer and review responses. The Chair brings their strongest insights together.
   description: !code listing/description.md
   great_for:

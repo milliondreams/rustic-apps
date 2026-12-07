@@ -2,12 +2,12 @@
 # folder into a .rustic package.
 schema: 2
 id: ai.rustic.researcher
-version: 6.0.0
+version: 6.0.1
 publisher: Rustic AI
 created: 2025-04-25
 listing:
   name: Scout
-  tagline: Less searching. More understanding.
+  tagline: Quick, sourced answers from the web.
   short_description: Ask a question and let Scout search the web, explore relevant sources and bring the findings together into a clear answer.
   description: !code listing/description.md
   great_for:
