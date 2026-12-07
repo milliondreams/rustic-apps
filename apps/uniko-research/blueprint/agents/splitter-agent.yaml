@@ -1,6 +1,6 @@
 id: splitter_agent
-name: Splitter Agent
-description: Splits generated queries into individual search requests
+name: Search Dispatcher
+description: Distributes search requests for processing.
 class_name: rustic_ai.core.agents.eip.splitter_agent.SplitterAgent
 additional_topics:
   - splitter_agent

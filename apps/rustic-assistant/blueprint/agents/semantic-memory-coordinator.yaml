@@ -1,6 +1,6 @@
 id: semantic_memory_coordinator
-name: Semantic Memory Coordinator
-description: Semantic Memory Coordinator
+name: Assistant Coordinator
+description: Coordinates the assistant, memory, and information retrieval.
 class_name: rustic_ai.showcase.semantic_memory.SemanticMemoryAssistantCoordinatorAgent
 listen_to_default_topic: false
 additional_topics:

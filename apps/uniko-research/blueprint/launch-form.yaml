@@ -21,7 +21,7 @@ properties:
         dependency_key: uniko
   synthesis_agent_llm:
     type: string
-    title: Synthesis Agent model
+    title: Research Analyst model
     x-rustic-profile:
       selection: single
       required_type: rustic_ai.core.guild.agent_ext.depends.llm.llm.LLM
@@ -34,7 +34,7 @@ properties:
         dependency_key: llm
   query_agent_llm:
     type: string
-    title: Query Agent model
+    title: Search Planner model
     x-rustic-profile:
       selection: single
       required_type: rustic_ai.core.guild.agent_ext.depends.llm.llm.LLM

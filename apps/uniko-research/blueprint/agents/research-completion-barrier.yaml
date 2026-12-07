@@ -1,6 +1,6 @@
 id: research_completion_barrier
-name: Research Completion Barrier
-description: Correlates scrape completion and memory ingestion outcomes before starting final recall
+name: Research Coordinator
+description: Coordinates the collection and storage of research findings.
 class_name: rustic_ai.core.agents.eip.aggregating_agent.AggregatingAgent
 additional_topics:
   - research_completion

@@ -93,7 +93,7 @@ def relayed(routed):
 
 def context_result(result, context, state=None, finish="stop"):
     raw = result if isinstance(result, str) else json.dumps(result)
-    return relayed(evaluate(route_for("Question Context Agent", ".ChatCompletionResponse"),
+    return relayed(evaluate(route_for("Question Interpreter", ".ChatCompletionResponse"),
                             {"choices": [{"message": {"content": raw}, "finish_reason": finish}]}, context, state))
 
 
@@ -211,7 +211,7 @@ class ResearchBlueprintContractTest(unittest.TestCase):
 
         retry = context_result("not json", request["context"])
         state = {}
-        update_state(route_for("Question Context Agent", ".ChatCompletionResponse"), retry, state)
+        update_state(route_for("Question Interpreter", ".ChatCompletionResponse"), retry, state)
         self.assertNotIn("terminal_request_ids", state)
         exhausted = context_result("still not json", retry["context"], state)
         self.assertEqual((exhausted["topics"], exhausted["process_status"]),
@@ -235,14 +235,14 @@ class ResearchBlueprintContractTest(unittest.TestCase):
         late = context_result(resolved(), retry["context"], terminal_state)
         self.assertIsNone(late)
 
-        provider_error = evaluate(route_for("Question Context Agent", ".ChatCompletionError"),
+        provider_error = evaluate(route_for("Question Interpreter", ".ChatCompletionError"),
                                   {"message": "PRIVATE"}, retry["context"])
         self.assertEqual((provider_error["topics"], provider_error["process_status"]),
                          ("user_message_broadcast", "error"))
         self.assertNotIn("question_context_attempt", provider_error["context"])
         self.assertNotIn("question_context_request", provider_error["context"])
         self.assertNotIn("PRIVATE", json.dumps(provider_error["payload"]))
-        late_error = evaluate(route_for("Question Context Agent", ".ChatCompletionError"),
+        late_error = evaluate(route_for("Question Interpreter", ".ChatCompletionError"),
                               {"message": "PRIVATE"}, retry["context"], terminal_state)
         self.assertIsNone(late_error)
 
@@ -263,11 +263,11 @@ class ResearchBlueprintContractTest(unittest.TestCase):
 
 class EvidenceRecoveryStateMachineTest(unittest.TestCase):
     def recall_outputs(self, items, context=None, state=None):
-        return outputs("Memory Agent", ".RecallResponse", {"items": items}, context or research_context(), state or {})
+        return outputs("Knowledge Base", ".RecallResponse", {"items": items}, context or research_context(), state or {})
 
     def synthesis_outputs(self, result, context=None, state=None, finish="stop", origin=None):
         return [relayed(out) for out in outputs(
-            "Synthesis Agent", ".ChatCompletionResponse", chat_payload(result, finish),
+            "Research Analyst", ".ChatCompletionResponse", chat_payload(result, finish),
             context or research_context(research_phase="evidence_review"), state or {}, origin)]
 
     def test_initial_candidates_go_to_evidence_review_without_terminal_state(self):
@@ -292,7 +292,7 @@ class EvidenceRecoveryStateMachineTest(unittest.TestCase):
             self.assertIn("attempt 1 of 3", progress["payload"]["choices"][0]["message"]["content"])
 
     def test_query_result_is_fresh_and_attempt_qualified(self):
-        route = route_for("Query Agent", ".ChatCompletionResponse")
+        route = route_for("Search Planner", ".ChatCompletionResponse")
         context = research_context(search_attempt=2, previous_queries=["old query one", "old query two"])
         result = evaluate(route, chat_payload({"strategy": "Use clinical literature.",
                                                "queries": ["new query one", "new query two"]}), context)
@@ -300,7 +300,7 @@ class EvidenceRecoveryStateMachineTest(unittest.TestCase):
         self.assertEqual(result["context"]["research_run_id"], "request-7:research:2")
         self.assertEqual([q["search_query"]["id"] for q in result["payload"]["queries"]],
                          ["request-7:research:2:batch:0", "request-7:research:2:batch:1"])
-        splitter = route_for("Splitter Agent", "generic_json")
+        splitter = route_for("Search Dispatcher", "generic_json")
         search = evaluate(splitter, result["payload"]["queries"][0], result["context"])
         self.assertEqual((search["topics"], search["format"]),
                          ("serp_agent", "rustic_ai.serpapi.agent.SERPQuery"))
@@ -356,7 +356,7 @@ class EvidenceRecoveryStateMachineTest(unittest.TestCase):
         self.assertEqual((answer["topics"], answer["process_status"]),
                          ("user_message_broadcast", "completed"))
         self.assertEqual(answer["payload"]["choices"][0]["message"]["content"], "Grounded answer.")
-        primary = route_for("Synthesis Agent", ".ChatCompletionResponse", "$Exhausted")
+        primary = route_for("Research Analyst", ".ChatCompletionResponse", "$Exhausted")
         state = {}
         update_state(primary, answer, state)
         self.assertEqual(state["terminal_request_ids"], ["request-7"])
@@ -392,7 +392,7 @@ class EvidenceRecoveryStateMachineTest(unittest.TestCase):
         self.assertEqual([r["topics"] for r in first], ["synthesis_agent"])
         retried = returned(self.synthesis_outputs("still not json", {**context, "synthesis_attempt": 1}))
         self.assertEqual((retried["correlation_id"], retried["success"]), ("external-1", False))
-        failed = [out for out in outputs("Synthesis Agent", ".ChatCompletionError", {"message": "PRIVATE"}, context)
+        failed = [out for out in outputs("Research Analyst", ".ChatCompletionError", {"message": "PRIVATE"}, context)
                   if out["topics"] == "outbound"]
         self.assertEqual(len(failed), 1)
         self.assertEqual(failed[0]["payload"]["success"], False)
@@ -400,7 +400,7 @@ class EvidenceRecoveryStateMachineTest(unittest.TestCase):
         # An interactive request is answered in the chat only.
         interactive = research_context(research_phase="evidence_review")
         self.assertIsNone(returned(self.synthesis_outputs(synthesis_result(), interactive)))
-        self.assertEqual([out for out in outputs("Synthesis Agent", ".ChatCompletionError", {"message": "x"},
+        self.assertEqual([out for out in outputs("Research Analyst", ".ChatCompletionError", {"message": "x"},
                                                  interactive) if out["topics"] == "outbound"], [])
 
     def test_synthesis_insufficiency_retries_with_findings_and_gaps(self):
@@ -511,7 +511,7 @@ class EvidenceRecoveryStateMachineTest(unittest.TestCase):
         self.assertNotIn("synthesis_attempt", terminal["context"])
         self.assertNotIn("synthesis_request", terminal["context"])
 
-        primary = route_for("Synthesis Agent", ".ChatCompletionResponse", "$Exhausted")
+        primary = route_for("Research Analyst", ".ChatCompletionResponse", "$Exhausted")
         state = {}
         update_state(primary, terminal, state)
         late = self.synthesis_outputs(synthesis_result(answer="Late answer."), retry["context"], state,
@@ -522,43 +522,43 @@ class EvidenceRecoveryStateMachineTest(unittest.TestCase):
         self.assertEqual(late_invalid, [])
 
     def test_model_memory_and_splitter_failures_are_sanitized(self):
-        cases = [("Question Context Agent", ".ChatCompletionError", {"message": "PRIVATE"}),
-                 ("Query Agent", ".ChatCompletionError", {"message": "PRIVATE"}),
-                 ("Synthesis Agent", ".ChatCompletionError", {"message": "PRIVATE"}),
-                 ("Memory Agent", ".MemoryAgentError", {"message": "PRIVATE"}),
-                 ("Splitter Agent", ".ErrorMessage", {"error_message": "PRIVATE"})]
+        cases = [("Question Interpreter", ".ChatCompletionError", {"message": "PRIVATE"}),
+                 ("Search Planner", ".ChatCompletionError", {"message": "PRIVATE"}),
+                 ("Research Analyst", ".ChatCompletionError", {"message": "PRIVATE"}),
+                 ("Knowledge Base", ".MemoryAgentError", {"message": "PRIVATE"}),
+                 ("Search Dispatcher", ".ErrorMessage", {"error_message": "PRIVATE"})]
         for agent, suffix, payload in cases:
-            contains = {"Memory Agent": "Research memory could not be accessed",
-                        "Synthesis Agent": "interactive_research"}.get(agent)
+            contains = {"Knowledge Base": "Research memory could not be accessed",
+                        "Research Analyst": "interactive_research"}.get(agent)
             result = evaluate(route_for(agent, suffix, contains), payload, research_context())
             self.assertEqual((result["topics"], result["process_status"]),
                              ("user_message_broadcast", "error"))
             self.assertNotIn("PRIVATE", json.dumps(result["payload"]))
 
         retry_context = research_context(synthesis_attempt=1, synthesis_request={"messages": []})
-        provider = evaluate(route_for("Synthesis Agent", ".ChatCompletionError", "interactive_research"),
+        provider = evaluate(route_for("Research Analyst", ".ChatCompletionError", "interactive_research"),
                             {"message": "PRIVATE"}, retry_context)
         self.assertNotIn("synthesis_attempt", provider["context"])
         self.assertNotIn("synthesis_request", provider["context"])
         terminal_state = {"terminal_request_ids": [retry_context["request_id"]]}
-        late = evaluate(route_for("Synthesis Agent", ".ChatCompletionError", "interactive_research"),
+        late = evaluate(route_for("Research Analyst", ".ChatCompletionError", "interactive_research"),
                         {"message": "PRIVATE"}, retry_context, terminal_state)
         self.assertIsNone(late)
 
     def test_attempt_events_are_namespaced_and_barrier_carries_stats(self):
         context = research_context(research_phase="search", search_attempt=2,
                                    research_run_id="request-7:research:2", expected_batches=2)
-        scrape = evaluate(route_for("Web Scraper Agent", ".WebScrapingCompleted"),
+        scrape = evaluate(route_for("Web Reader", ".WebScrapingCompleted"),
                           {"id": "request-7:research:2:batch:0", "links": [{"url": "x"}]}, context)
         self.assertTrue(scrape["payload"]["event_id"].startswith("request-7:research:2:"))
-        ingest = evaluate(route_for("Memory Agent", ".IngestOutcome", '"event_type":"ingest_completed"'),
+        ingest = evaluate(route_for("Knowledge Base", ".IngestOutcome", '"event_type":"ingest_completed"'),
                           {"success": True, "error_message": None},
                           {**context, "scrape_batch_id": "batch-a", "document_id": "same-document"})
         self.assertIn(":batch-a:same-document", ingest["payload"]["event_id"])
         events = [scrape["payload"], {**scrape["payload"],
                   "event_id": "request-7:research:2:search-error:batch-1", "batch_id": "batch-1",
                   "document_count": 0, "search_failed": True}, ingest["payload"]]
-        barrier = evaluate(route_for("Research Completion Barrier", ".AggregatedMessages"),
+        barrier = evaluate(route_for("Research Coordinator", ".AggregatedMessages"),
                            {"messages": {"data": events}, "correlation_id": "request-7:research:2"}, {})
         self.assertEqual(barrier["context"]["research_phase"], "post_research")
         self.assertEqual(barrier["context"]["attempt_stats"],
@@ -566,7 +566,7 @@ class EvidenceRecoveryStateMachineTest(unittest.TestCase):
                           "documents_ingested": 1, "ingest_failures": 0})
 
     def test_unhandled_search_exception_is_a_unique_barrier_outcome(self):
-        route = route_for("Search Agent", ".ErrorMessage")
+        route = route_for("Web Search", ".ErrorMessage")
         context = research_context(research_phase="search", search_attempt=1,
                                    research_run_id="request-7:research:1", expected_batches=2,
                                    search_batch_id="request-7:research:1:batch:1")
@@ -580,7 +580,7 @@ class EvidenceRecoveryStateMachineTest(unittest.TestCase):
         self.assertNotIn("private provider failure", json.dumps(result))
 
     def test_fatal_scraper_exception_completes_its_batch_without_leaking_details(self):
-        route = route_for("Web Scraper Agent", ".ErrorMessage")
+        route = route_for("Web Reader", ".ErrorMessage")
         context = research_context(research_phase="search", search_attempt=2,
                                    research_run_id="request-7:research:2", expected_batches=2,
                                    search_batch_id="request-7:research:2:batch:0")
@@ -601,11 +601,11 @@ class EvidenceRecoveryStateMachineTest(unittest.TestCase):
                                     "error_message": "private page failure"}, context)
         self.assertIsNone(ordinary)
 
-        completed = evaluate(route_for("Web Scraper Agent", ".WebScrapingCompleted"),
+        completed = evaluate(route_for("Web Reader", ".WebScrapingCompleted"),
                              {"id": "request-7:research:2:batch:1", "links": []}, context)
         events_by_id = {event["event_id"]: event for event in
                         [completed["payload"], duplicate["payload"], fatal["payload"]]}
-        barrier = evaluate(route_for("Research Completion Barrier", ".AggregatedMessages"),
+        barrier = evaluate(route_for("Research Coordinator", ".AggregatedMessages"),
                            {"messages": {"data": list(events_by_id.values())},
                             "correlation_id": "request-7:research:2"}, {})
         self.assertEqual(barrier["context"]["attempt_stats"],
@@ -613,7 +613,7 @@ class EvidenceRecoveryStateMachineTest(unittest.TestCase):
                           "documents_ingested": 0, "ingest_failures": 0})
 
     def test_fatal_direct_source_scrape_is_a_visible_terminal_error(self):
-        route = route_for("Web Scraper Agent", ".ErrorMessage")
+        route = route_for("Web Reader", ".ErrorMessage")
         context = research_context(workflow_kind="direct_source", research_run_id="request-7",
                                    expected_batches=1)
         result = evaluate(route, {"agent_type": "scraper", "error_type": "UNHANDLED_EXCEPTION",
@@ -650,7 +650,7 @@ class EvidenceRecoveryStateMachineTest(unittest.TestCase):
         )
         first_start = self.recall_outputs([], recall_request["context"])
         first_query_request = next(r for r in first_start if r["topics"] == "query_agent")
-        query_route = route_for("Query Agent", ".ChatCompletionResponse")
+        query_route = route_for("Search Planner", ".ChatCompletionResponse")
         first_queries = evaluate(
             query_route,
             chat_payload({
@@ -661,14 +661,14 @@ class EvidenceRecoveryStateMachineTest(unittest.TestCase):
         )
         self.assertEqual(first_queries["context"]["research_run_id"], "123456:research:1")
 
-        scrape_route = route_for("Web Scraper Agent", ".WebScrapingCompleted")
+        scrape_route = route_for("Web Reader", ".WebScrapingCompleted")
         first_events = [
             evaluate(scrape_route, {"id": query["search_query"]["id"], "links": []},
                      {**first_queries["context"], "search_batch_id": query["batch_id"]})["payload"]
             for query in first_queries["payload"]["queries"]
         ]
         first_barrier = evaluate(
-            route_for("Research Completion Barrier", ".AggregatedMessages"),
+            route_for("Research Coordinator", ".AggregatedMessages"),
             {"messages": {"data": first_events}, "correlation_id": "123456:research:1"},
             {},
         )
@@ -707,7 +707,7 @@ class ConversationHistoryTest(unittest.TestCase):
         request = intake(question, state, message_id=message_id)
         update_state(ROUTES[0], request, state)
         context = {**request["context"], "research_phase": "evidence_review"}
-        route = route_for("Synthesis Agent", ".ChatCompletionResponse", "$Exhausted")
+        route = route_for("Research Analyst", ".ChatCompletionResponse", "$Exhausted")
         routed = evaluate(route, chat_payload(synthesis_result(answer=answer)), context, state)
         update_state(route, routed, state)
 
@@ -741,7 +741,7 @@ class ConversationHistoryTest(unittest.TestCase):
         state = {"terminal_request_ids": [f"old-{i}" for i in range(100)]}
         request = intake("question", state, message_id=999)
         context = {**request["context"], "research_phase": "evidence_review"}
-        route = route_for("Synthesis Agent", ".ChatCompletionResponse", "$Exhausted")
+        route = route_for("Research Analyst", ".ChatCompletionResponse", "$Exhausted")
         routed = evaluate(route, chat_payload(synthesis_result()), context, state)
         update_state(route, routed, state)
         self.assertEqual(len(state["terminal_request_ids"]), 100)
@@ -759,7 +759,7 @@ EVIDENCE_SESSION = "corpus:uniko-research:evidence"
 
 @unittest.skipIf(IngestDocumentRequest is None, "rusticai-uniko-agent is not installed")
 class UnikoMemoryProtocolTest(unittest.TestCase):
-    """Every Memory Agent request the routes build is valid for rusticai-uniko-agent 0.1.0."""
+    """Every Knowledge Base request the routes build is valid for rusticai-uniko-agent 0.1.0."""
 
     def assert_recall(self, routed):
         self.assertEqual(routed["topics"], "memory_recall")
@@ -771,11 +771,11 @@ class UnikoMemoryProtocolTest(unittest.TestCase):
     def direct_upload_recall(self, success=True):
         """An upload's ingest outcome completes a one-document barrier run, whose route builds the recall.
 
-        rustic-ai core never delivers a message back to its sender, so the Memory Agent cannot send
+        rustic-ai core never delivers a message back to its sender, so the Knowledge Base cannot send
         itself this recall."""
         context = research_context(workflow_kind="direct_source", original_query="Who owns procurement?")
         context.pop("memory_lookup")
-        events = outputs("Memory Agent", ".IngestOutcome", {"success": success}, context)
+        events = outputs("Knowledge Base", ".IngestOutcome", {"success": success}, context)
         self.assertEqual({event["topics"] for event in events}, {"research_completion"})
         self.assertEqual(sorted(event["payload"]["event_type"] for event in events),
                          ["ingest_completed", "scrape_completed"])
@@ -784,7 +784,7 @@ class UnikoMemoryProtocolTest(unittest.TestCase):
         data = {"messages": {"data": [event["payload"] for event in events]}}
         self.assertTrue(Jsonata(check).evaluate(data))
         run = events[0]["context"]["research_run_id"]
-        recall = evaluate(route_for("Research Completion Barrier", ".AggregatedMessages"),
+        recall = evaluate(route_for("Research Coordinator", ".AggregatedMessages"),
                           {"messages": {"data": [event["payload"] for event in events]}, "correlation_id": run}, {})
         self.assertEqual(recall["payload"]["query"], "Who owns procurement?")
         self.assertEqual(recall["context"]["workflow_kind"], "direct_source")
@@ -792,7 +792,7 @@ class UnikoMemoryProtocolTest(unittest.TestCase):
 
     def test_retries_go_through_the_relay_and_back_to_their_agent(self):
         request = intake("What is quantum entanglement?")
-        retry = evaluate(route_for("Question Context Agent", ".ChatCompletionResponse"),
+        retry = evaluate(route_for("Question Interpreter", ".ChatCompletionResponse"),
                          chat_payload("not json"), request["context"])
         self.assertEqual((retry["topics"], retry["context"]["retry_topic"]), ("research_retry", "question_context"))
         back = relayed(retry)
@@ -803,7 +803,7 @@ class UnikoMemoryProtocolTest(unittest.TestCase):
     def test_failed_page_ingest_keeps_research_going(self):
         context = research_context(research_phase="search", research_run_id="request-7:research:1",
                                    scrape_batch_id="batch-a", document_id="page-1")
-        routed = outputs("Memory Agent", ".MemoryAgentError", {"error": "document_ingest_failed", "message": "x"},
+        routed = outputs("Knowledge Base", ".MemoryAgentError", {"error": "document_ingest_failed", "message": "x"},
                          context)
         self.assertEqual([r["topics"] for r in routed], ["research_completion"])
         event = routed[0]["payload"]
@@ -811,7 +811,7 @@ class UnikoMemoryProtocolTest(unittest.TestCase):
                          ("ingest_completed", False, "page-1"))
 
     def test_failed_upload_ingest_is_reported(self):
-        routed = outputs("Memory Agent", ".MemoryAgentError", {"error": "document_ingest_failed", "message": "x"},
+        routed = outputs("Knowledge Base", ".MemoryAgentError", {"error": "document_ingest_failed", "message": "x"},
                          research_context(workflow_kind="direct_source"))
         self.assertEqual([r["topics"] for r in routed], ["user_message_broadcast"])
 
@@ -821,19 +821,19 @@ class UnikoMemoryProtocolTest(unittest.TestCase):
         page_context = research_context(research_phase="search", research_run_id="request-7:research:1",
                                         scrape_batch_id="batch-a", document_id="page-1")
         failure = {"agent_type": "MemoryAgent", "error_type": "UNHANDLED_EXCEPTION", "error_message": "secret"}
-        routed = outputs("Memory Agent", ".ErrorMessage", failure, page_context)
+        routed = outputs("Knowledge Base", ".ErrorMessage", failure, page_context)
         self.assertEqual([r["topics"] for r in routed], ["research_completion"])
         self.assertEqual((routed[0]["payload"]["event_type"], routed[0]["payload"]["success"]),
                          ("ingest_completed", False))
 
-        routed = outputs("Memory Agent", ".ErrorMessage", failure, research_context())
+        routed = outputs("Knowledge Base", ".ErrorMessage", failure, research_context())
         self.assertEqual([r["topics"] for r in routed], ["user_message_broadcast"])
         self.assertEqual(routed[0]["process_status"], "error")
         text = routed[0]["payload"]["choices"][0]["message"]["content"]
         self.assertNotIn("secret", text)
 
         unavailable = {**failure, "error_type": "DEPENDENCY_UNAVAILABLE"}
-        routed = outputs("Memory Agent", ".ErrorMessage", unavailable, research_context())
+        routed = outputs("Knowledge Base", ".ErrorMessage", unavailable, research_context())
         self.assertIn("not set up correctly", routed[0]["payload"]["choices"][0]["message"]["content"])
 
     def test_recall_after_research_does_not_carry_one_pages_context(self):
@@ -841,13 +841,13 @@ class UnikoMemoryProtocolTest(unittest.TestCase):
         # the first event with a request context may be that page's.
         page_context = research_context(research_phase="search", research_run_id="request-7:research:1",
                                         scrape_batch_id="batch-a", document_id="page-1", expected_batches=1)
-        ingest = evaluate(route_for("Memory Agent", ".MemoryAgentError", "research_completion"),
+        ingest = evaluate(route_for("Knowledge Base", ".MemoryAgentError", "research_completion"),
                           {"error": "document_ingest_failed", "message": "x"}, page_context)
-        barrier = evaluate(route_for("Research Completion Barrier", ".AggregatedMessages"),
+        barrier = evaluate(route_for("Research Coordinator", ".AggregatedMessages"),
                            {"messages": {"data": [ingest["payload"]]}, "correlation_id": "request-7:research:1"}, {})
         self.assertNotIn("document_id", barrier["context"])
         self.assertNotIn("scrape_batch_id", barrier["context"])
-        routed = outputs("Memory Agent", ".MemoryAgentError", {"error": "recall_failed", "message": "x"},
+        routed = outputs("Knowledge Base", ".MemoryAgentError", {"error": "recall_failed", "message": "x"},
                          barrier["context"])
         self.assertEqual([r["topics"] for r in routed], ["user_message_broadcast"])
 
@@ -878,7 +878,7 @@ class UnikoMemoryProtocolTest(unittest.TestCase):
         context = research_context(research_phase="search", research_run_id="request-7:research:1")
         page = {"id": "page-1", "url": "scrapes/page-1.md", "name": "page-1.md", "on_filesystem": True,
                 "mimetype": "text/markdown", "metadata": {"request_id": "batch-a"}}
-        routed = evaluate(route_for("Web Scraper Agent", ".MediaLink"), page, context)
+        routed = evaluate(route_for("Web Reader", ".MediaLink"), page, context)
         request = IngestDocumentRequest.model_validate(routed["payload"])
         self.assertEqual((request.record_id, request.session_id), ("web:page-1", EVIDENCE_SESSION))
         self.assertEqual((routed["context"]["scrape_batch_id"], routed["context"]["document_id"]),
@@ -891,9 +891,9 @@ class UnikoMemoryProtocolTest(unittest.TestCase):
         self.assert_recall(self.direct_upload_recall())
         context = research_context(research_phase="search", research_run_id="request-7:research:1",
                                    expected_batches=1)
-        scrape = evaluate(route_for("Web Scraper Agent", ".WebScrapingCompleted"),
+        scrape = evaluate(route_for("Web Reader", ".WebScrapingCompleted"),
                           {"id": "request-7:research:1:batch:0", "links": []}, context)
-        barrier = evaluate(route_for("Research Completion Barrier", ".AggregatedMessages"),
+        barrier = evaluate(route_for("Research Coordinator", ".AggregatedMessages"),
                            {"messages": {"data": [scrape["payload"]]}, "correlation_id": "request-7:research:1"}, {})
         self.assert_recall(barrier)
 

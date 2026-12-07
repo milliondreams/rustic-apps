@@ -37,7 +37,7 @@ blueprint:
 # type of a need the class or plugin leaves untyped (`forge app pack` refuses
 # an untyped need), and the capabilities a profile must have to satisfy it.
 needs:
-  "Vector Agent":
+  "Knowledge Base":
     embeddings: rustic_ai.core.guild.agent_ext.depends.embeddings.embeddings.Embeddings
     # VectorAgent reads files with the synchronous fsspec API. The filesystem
     # is shared by the guild, and PlaywrightScraperAgent works with either.

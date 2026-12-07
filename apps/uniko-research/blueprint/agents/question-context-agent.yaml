@@ -1,6 +1,6 @@
 id: question_context_agent
-name: Question Context Agent
-description: Resolves the latest question in its conversational context and carries a concise retrieval
+name: Question Interpreter
+description: Understands your question in the context of the conversation.
   summary forward.
 class_name: rustic_ai.llm_agent.llm_agent.LLMAgent
 additional_topics:

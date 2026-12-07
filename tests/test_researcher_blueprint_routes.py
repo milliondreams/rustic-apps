@@ -60,7 +60,7 @@ class ResearcherErrorRoutes(unittest.TestCase):
 
     def test_search_failures_are_told_to_the_user(self):
         rule = route(SEARCH_ERROR)
-        self.assertEqual(rule["agent"], {"name": "SERP Agent"})
+        self.assertEqual(rule["agent"], {"name": "Web Search"})
         self.assertEqual(rule["process_status"], "error")
         cases = {
             "captcha": "CAPTCHA",
@@ -70,7 +70,7 @@ class ResearcherErrorRoutes(unittest.TestCase):
             "search_provider_error": "choose another search provider",
         }
         for code, expected in cases.items():
-            out = evaluate(rule, {"id": "q1", "response": {"provider": "x", "code": code}}, "SERP Agent")
+            out = evaluate(rule, {"id": "q1", "response": {"provider": "x", "code": code}}, "Web Search")
             self.assertEqual((out["topics"], out["format"]), ("user_message_broadcast", TEXT), code)
             self.assertIn(expected, out["payload"]["text"], code)
 
@@ -78,7 +78,7 @@ class ResearcherErrorRoutes(unittest.TestCase):
         agents = [agent["name"] for agent in BLUEPRINT["spec"]["agents"]]
         for name in agents:
             self.assertEqual(route(AGENT_ERROR, name)["process_status"], "error", name)
-        rule = route(AGENT_ERROR, "Vector Agent")
+        rule = route(AGENT_ERROR, "Knowledge Base")
         unavailable = evaluate(
             rule,
             {
@@ -86,10 +86,10 @@ class ResearcherErrorRoutes(unittest.TestCase):
                 "error_type": "DEPENDENCY_UNAVAILABLE",
                 "error_message": "Dependency 'vectorstore' could not be resolved: no embeddings",
             },
-            "Vector Agent",
+            "Knowledge Base",
         )
         self.assertEqual((unavailable["topics"], unavailable["format"]), ("user_message_broadcast", TEXT))
-        self.assertIn("Vector Agent is not set up correctly", unavailable["payload"]["text"])
+        self.assertIn("Knowledge Base is not set up correctly", unavailable["payload"]["text"])
         self.assertIn("no embeddings", unavailable["payload"]["text"])
 
         crashed = evaluate(
@@ -97,7 +97,7 @@ class ResearcherErrorRoutes(unittest.TestCase):
             {"agent_type": "X", "error_type": "UNHANDLED_EXCEPTION", "error_message": "secret internals"},
             "ignored",
         )
-        self.assertIn("Vector Agent failed", crashed["payload"]["text"])
+        self.assertIn("Knowledge Base failed", crashed["payload"]["text"])
         self.assertNotIn("secret internals", crashed["payload"]["text"])
 
 

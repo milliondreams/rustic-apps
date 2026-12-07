@@ -1,5 +1,5 @@
-name: Vector Agent
-description: An agent that handles document indexing and similarity search using a vector store.
+name: Knowledge Base
+description: Organizes and retrieves information from previous research.
 class_name: rustic_ai.core.agents.indexing.vector_agent.VectorAgent
 additional_topics: []
 properties: {}

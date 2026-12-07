@@ -4,10 +4,10 @@ description: Choose two debaters, give them a topic, and watch them debate oppos
 properties: {}
 configuration_schema: !include launch-form.yaml
 configuration:
-  actor_1: Elon Musk
-  actor_2: Mark Zuckerberg
-  actor_1_profile: ''
-  actor_2_profile: ''
+  actor_1: Futurist
+  actor_2: Philosopher
+  actor_1_profile: Explore emerging possibilities and challenge conventional thinking. Consider how science, technology, innovation, and societal change could reshape the future. Look beyond current limitations while acknowledging risks, trade-offs, and unintended consequences. Remain open to compelling counterarguments.
+  actor_2_profile: Question fundamental assumptions and examine ideas through logic, ethics, and human experience. Explore deeper implications, competing values, and apparent contradictions. Challenge conventional wisdom without dismissing new possibilities. Remain open to compelling counterarguments.
 guild_state:
   claims: []
 agents:

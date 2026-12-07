@@ -56,6 +56,21 @@ class LlmCouncilBlueprintTest(unittest.TestCase):
                 AGENTS[agent_id]["properties"]["default_system_prompt"], "{{" + field + "}}"
             )
 
+    def test_members_are_named_at_launch(self):
+        from rustic_ai.core.guild.builders import _render_json_template
+
+        schema = SPEC["configuration_schema"]
+        names = {1: "Analyst", 2: "Skeptic", 3: "Explorer"}
+        for n, name in names.items():
+            field = f"council_member_{n}_name"
+            self.assertIn(field, schema["required"])
+            self.assertEqual(schema["properties"][field]["default"], name)
+            self.assertEqual(SPEC["configuration"][field], name)
+        agents = json.loads(_render_json_template(
+            json.dumps(SPEC["agents"]), dict(SPEC["configuration"], council_member_2_name="Devil's Advocate")))
+        by_id = {agent["id"]: agent["name"] for agent in agents}
+        self.assertEqual([by_id[f"council_member_{n}"] for n in names], ["Analyst", "Devil's Advocate", "Explorer"])
+
     def test_an_edited_prompt_reaches_its_agent(self):
         from rustic_ai.core.guild.builders import _render_json_template
 

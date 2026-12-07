@@ -1,6 +1,6 @@
 id: memory_agent
-name: Memory Agent
-description: Comprehensive memory agent using Uniko's 5-tier cognitive memory system for persistent knowledge
+name: Knowledge Base
+description: Stores research findings and retrieves relevant knowledge.
   storage and recall
 class_name: rustic_ai.uniko_agent.agent.MemoryAgent
 additional_topics:

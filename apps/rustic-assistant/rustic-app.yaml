@@ -49,5 +49,5 @@ needs:
     filesystem: fsspec.implementations.dirfs.DirFileSystem
   rustic_ai.uniko_agent.document_coordinator.DocumentCoordinatorAgent:
     filesystem: fsspec.implementations.dirfs.DirFileSystem
-  "Memory Assistant":
+  Assistant:
     uniko: uniko.Agent

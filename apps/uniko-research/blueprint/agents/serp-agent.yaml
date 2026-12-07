@@ -1,6 +1,6 @@
 id: serp_agent
-name: Search Agent
-description: Searches the web with the search provider chosen at launch
+name: Web Search
+description: Finds relevant sources on the web with the search provider chosen at launch.
 class_name: rustic_ai.serpapi.search.WebSearchAgent
 additional_topics:
   - serp_agent

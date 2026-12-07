@@ -12,7 +12,7 @@ steps:
       state_update: !code routes/00-userproxyagent-chatcompletionrequest-guild-state.jsonata
   - agent:
       id: question_context_agent
-      name: Question Context Agent
+      name: Question Interpreter
     message_format: rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionResponse
     route_times: -1
     transformer:
@@ -23,7 +23,7 @@ steps:
       state_update: !code routes/01-question-context-agent-chatcompletionresponse-guild-state.jsonata
   - agent:
       id: question_context_agent
-      name: Question Context Agent
+      name: Question Interpreter
     message_format: rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionError
     route_times: -1
     transformer:
@@ -35,7 +35,7 @@ steps:
     process_status: error
   - agent:
       id: memory_agent
-      name: Memory Agent
+      name: Knowledge Base
     message_format: rustic_ai.uniko_agent.models.RecallResponse
     destination: null
     route_times: -1
@@ -44,7 +44,7 @@ steps:
       handler: !code routes/03-memory-agent-recallresponse.jsonata
   - agent:
       id: memory_agent
-      name: Memory Agent
+      name: Knowledge Base
     message_format: rustic_ai.uniko_agent.models.RecallResponse
     destination:
       topics: user_message_broadcast
@@ -57,7 +57,7 @@ steps:
     process_status: running
   - agent:
       id: memory_agent
-      name: Memory Agent
+      name: Knowledge Base
     message_format: rustic_ai.uniko_agent.models.RecallResponse
     destination: null
     route_times: -1
@@ -66,7 +66,7 @@ steps:
       handler: !code routes/05-memory-agent-recallresponse.jsonata
   - agent:
       id: memory_agent
-      name: Memory Agent
+      name: Knowledge Base
     message_format: rustic_ai.uniko_agent.models.RecallResponse
     destination:
       topics: user_message_broadcast
@@ -98,7 +98,7 @@ steps:
     route_times: -1
     process_status: completed
   - agent:
-      name: Query Agent
+      name: Search Planner
     message_format: rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionResponse
     destination: null
     route_times: -1
@@ -109,7 +109,7 @@ steps:
       update_format: json-merge-patch
       state_update: !code routes/09-query-agent-chatcompletionresponse-guild-state.jsonata
   - agent:
-      name: Query Agent
+      name: Search Planner
     message_format: rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionError
     route_times: -1
     transformer:
@@ -120,7 +120,7 @@ steps:
       state_update: !code routes/09-query-agent-chatcompletionresponse-guild-state.jsonata
     process_status: error
   - agent:
-      name: Splitter Agent
+      name: Search Dispatcher
     message_format: rustic_ai.core.agents.commons.message_formats.ErrorMessage
     route_times: -1
     transformer:
@@ -131,7 +131,7 @@ steps:
       state_update: !code routes/01-question-context-agent-chatcompletionresponse-guild-state.jsonata
     process_status: error
   - agent:
-      name: Splitter Agent
+      name: Search Dispatcher
     message_format: generic_json
     destination: null
     route_times: -1
@@ -139,7 +139,7 @@ steps:
       style: content_based_router
       handler: !code routes/12-splitter-agent-generic-json.jsonata
   - agent:
-      name: Search Agent
+      name: Web Search
     message_format: rustic_ai.serpapi.agent.SERPResults
     destination:
       topics: playwright_agent
@@ -151,7 +151,7 @@ steps:
       output_format: rustic_ai.playwright.agent.WebScrapingRequest
       expression: !code routes/13-search-agent-serpresults.jsonata
   - agent:
-      name: Search Agent
+      name: Web Search
     message_format: rustic_ai.serpapi.agent.SearchError
     destination: null
     route_times: -1
@@ -159,7 +159,7 @@ steps:
       style: content_based_router
       handler: !code routes/14-search-agent-searcherror.jsonata
   - agent:
-      name: Search Agent
+      name: Web Search
     message_format: rustic_ai.core.agents.commons.message_formats.ErrorMessage
     destination: null
     route_times: -1
@@ -167,7 +167,7 @@ steps:
       style: content_based_router
       handler: !code routes/14-search-agent-searcherror.jsonata
   - agent:
-      name: Web Scraper Agent
+      name: Web Reader
     message_format: rustic_ai.core.agents.commons.message_formats.ErrorMessage
     destination: null
     route_times: -1
@@ -175,7 +175,7 @@ steps:
       style: content_based_router
       handler: !code routes/16-web-scraper-agent-errormessage.jsonata
   - agent:
-      name: Web Scraper Agent
+      name: Web Reader
     message_format: rustic_ai.core.agents.commons.media.MediaLink
     destination: null
     route_times: -1
@@ -183,7 +183,7 @@ steps:
       style: content_based_router
       handler: !code routes/17-web-scraper-agent-medialink.jsonata
   - agent:
-      name: Web Scraper Agent
+      name: Web Reader
     message_format: rustic_ai.playwright.agent.WebScrapingCompleted
     destination: null
     route_times: -1
@@ -191,7 +191,7 @@ steps:
       style: content_based_router
       handler: !code routes/18-web-scraper-agent-webscrapingcompleted.jsonata
   - agent:
-      name: Memory Agent
+      name: Knowledge Base
     message_format: rustic_ai.uniko_agent.models.MemoryAgentError
     destination:
       topics: user_message_broadcast
@@ -206,14 +206,14 @@ steps:
       state_update: !code routes/01-question-context-agent-chatcompletionresponse-guild-state.jsonata
     process_status: error
   - agent:
-      name: Memory Agent
+      name: Knowledge Base
     message_format: rustic_ai.uniko_agent.models.MemoryAgentError
     route_times: -1
     transformer:
       style: content_based_router
       handler: !code routes/20-memory-agent-memoryagenterror.jsonata
   - agent:
-      name: Memory Agent
+      name: Knowledge Base
     message_format: rustic_ai.core.agents.commons.message_formats.ErrorMessage
     destination:
       topics: user_message_broadcast
@@ -228,14 +228,14 @@ steps:
       state_update: !code routes/01-question-context-agent-chatcompletionresponse-guild-state.jsonata
     process_status: error
   - agent:
-      name: Memory Agent
+      name: Knowledge Base
     message_format: rustic_ai.core.agents.commons.message_formats.ErrorMessage
     route_times: -1
     transformer:
       style: content_based_router
       handler: !code routes/20-memory-agent-memoryagenterror.jsonata
   - agent:
-      name: Memory Agent
+      name: Knowledge Base
     message_format: rustic_ai.uniko_agent.models.IngestOutcome
     destination: null
     route_times: -1
@@ -243,7 +243,7 @@ steps:
       style: content_based_router
       handler: !code routes/23-memory-agent-ingestoutcome.jsonata
   - agent:
-      name: Memory Agent
+      name: Knowledge Base
     message_format: rustic_ai.uniko_agent.models.IngestOutcome
     destination: null
     route_times: -1
@@ -251,7 +251,7 @@ steps:
       style: content_based_router
       handler: !code routes/24-memory-agent-ingestoutcome.jsonata
   - agent:
-      name: Research Completion Barrier
+      name: Research Coordinator
     message_format: rustic_ai.core.agents.eip.aggregating_agent.AggregatedMessages
     destination: null
     route_times: -1
@@ -259,7 +259,7 @@ steps:
       style: content_based_router
       handler: !code routes/25-research-completion-barrier-aggregatedmessages.jsonata
   - agent:
-      name: Memory Agent
+      name: Knowledge Base
     message_format: rustic_ai.uniko_agent.models.RecallResponse
     destination: null
     route_times: -1
@@ -267,7 +267,7 @@ steps:
       style: content_based_router
       handler: !code routes/26-memory-agent-recallresponse.jsonata
   - agent:
-      name: Memory Agent
+      name: Knowledge Base
     message_format: rustic_ai.uniko_agent.models.RecallResponse
     destination:
       topics: user_message_broadcast
@@ -279,7 +279,7 @@ steps:
       handler: !code routes/27-memory-agent-recallresponse.jsonata
     process_status: running
   - agent:
-      name: Memory Agent
+      name: Knowledge Base
     message_format: rustic_ai.uniko_agent.models.RecallResponse
     destination:
       topics: user_message_broadcast
@@ -294,7 +294,7 @@ steps:
       state_update: !code routes/09-query-agent-chatcompletionresponse-guild-state.jsonata
     process_status: completed
   - agent:
-      name: Synthesis Agent
+      name: Research Analyst
     route_times: -1
     message_format: rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionResponse
     destination: null
@@ -305,7 +305,7 @@ steps:
       update_format: json-merge-patch
       state_update: !code routes/29-synthesis-agent-chatcompletionresponse-guild-state.jsonata
   - agent:
-      name: Synthesis Agent
+      name: Research Analyst
     route_times: -1
     message_format: rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionResponse
     destination:
@@ -317,7 +317,7 @@ steps:
       handler: !code routes/30-synthesis-agent-chatcompletionresponse.jsonata
     process_status: running
   - agent:
-      name: Synthesis Agent
+      name: Research Analyst
     route_times: -1
     message_format: rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionError
     destination:
@@ -335,7 +335,7 @@ steps:
   # its answer back as ResearchResults on the gateway's topic, which returns it
   # to the guild that asked. A correction retry in progress sends nothing yet.
   - agent:
-      name: Synthesis Agent
+      name: Research Analyst
     route_times: -1
     message_format: rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionResponse
     destination:
@@ -347,7 +347,7 @@ steps:
       handler: !code routes/33-synthesis-agent-chatcompletionresponse-gateway.jsonata
     process_status: completed
   - agent:
-      name: Synthesis Agent
+      name: Research Analyst
     route_times: -1
     message_format: rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionError
     destination:
