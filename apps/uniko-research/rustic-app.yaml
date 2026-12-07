@@ -8,7 +8,7 @@ created: 2026-07-21
 listing:
   name: Scholar
   tagline: Build on what you learn.
-  short_description: Explore complex topics with an AI researcher that gathers evidence, remembers findings, and builds on previous research.
+  short_description: "For research that runs over days: Scholar gathers evidence, cites its sources and remembers what it finds, so each question builds on the last."
   description: !code listing/description.md
   great_for:
     - Exploring complex topics in depth

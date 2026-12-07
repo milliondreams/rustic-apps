@@ -1,6 +1,6 @@
 # The guild spec. Values in {{double braces}} come from the launch form.
 name: Scout
-description: Ask a question and let Scout search the web, explore relevant sources and bring the findings together into a clear answer.
+description: "Ask a question and get a quick, sourced answer: Scout searches the web, reads the best sources and sums them up."
 properties: {}
 agents:
   - !include agents/research-manager.yaml
