@@ -43,6 +43,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    outputs:
+      artifact_id: ${{ steps.upload.outputs.artifact_id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -101,7 +103,8 @@ jobs:
           # that isn't fails the build rather than being listed.
           require: verified
 
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+      - id: upload
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: _site
 
@@ -119,5 +122,34 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # Not actions/deploy-pages: it names every deployment after the commit,
+      # and Pages keeps one deployment per name. A release tagged on the
+      # commit the last store build ran for (the usual case, right after a
+      # merge) then deployed nothing new: the site kept the earlier build,
+      # without the release's packages. So name each deployment after its run.
       - id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.build.outputs.artifact_id }}
+        run: |
+          set -euo pipefail
+          oidc_token="$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL" | jq -r .value)"
+          echo "::add-mask::$oidc_token"
+          version="${GITHUB_SHA}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          deployment="$(gh api -X POST "repos/$GITHUB_REPOSITORY/pages/deployments" \
+            -F artifact_id="$ARTIFACT_ID" -f pages_build_version="$version" -f oidc_token="$oidc_token")"
+          id="$(jq -r .id <<< "$deployment")"
+          echo "page_url=$(jq -r .page_url <<< "$deployment")" >> "$GITHUB_OUTPUT"
+          echo "Deployment $id for $version"
+          for _ in $(seq 120); do
+            status="$(gh api "repos/$GITHUB_REPOSITORY/pages/deployments/$id" --jq .status)"
+            case "$status" in
+              succeed) echo "Deployed"; exit 0 ;;
+              deployment_failed|deployment_content_failed|deployment_cancelled|deployment_lost|deployment_perms_error|deployment_attempt_error)
+                echo "::error::Pages deployment $id ended with $status"; exit 1 ;;
+            esac
+            sleep 5
+          done
+          echo "::error::Pages deployment $id did not finish in 10 minutes (last status: $status)"
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/deployments/$id/cancel" > /dev/null || true
+          exit 1
