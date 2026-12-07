@@ -14,6 +14,7 @@ agents:
   - !include agents/serp-agent.yaml
   - !include agents/playwright-agent.yaml
   - !include agents/synthesis-agent.yaml
+  - !include agents/follow-up-agent.yaml
   - !include agents/query-agent.yaml
   - !include agents/splitter-agent.yaml
   - !include agents/research-completion-barrier.yaml

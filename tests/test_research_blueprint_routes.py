@@ -898,5 +898,97 @@ class UnikoMemoryProtocolTest(unittest.TestCase):
         self.assert_recall(barrier)
 
 
+class FollowUpSuggestionsTest(unittest.TestCase):
+    """The Follow-up Suggester proposes questions to ask next after an answer the user sees."""
+
+    STATE = {"current_id": 7}
+
+    def follow_up_requests(self, result, context=None, state=None, finish="stop"):
+        routed = outputs("Research Analyst", ".ChatCompletionResponse", chat_payload(result, finish),
+                         context or research_context(research_phase="evidence_review"),
+                         self.STATE if state is None else state)
+        return [out for out in routed if out["topics"] == "follow_up_agent"]
+
+    def suggestions(self, value, context=None, state=None, finish="stop"):
+        return evaluate(route_for("Follow-up Suggester", ".ChatCompletionResponse"), chat_payload(value, finish),
+                        context or research_context(), self.STATE if state is None else state)
+
+    def test_an_answer_asks_for_follow_ups_with_the_question_and_answer(self):
+        context = research_context(research_phase="evidence_review", synthesis_attempt=1,
+                                   synthesis_request={"messages": []})
+        requests = self.follow_up_requests(synthesis_result(answer="Entanglement links particles."), context)
+        self.assertEqual(len(requests), 1)
+        request = requests[0]
+        self.assertTrue(request["format"].endswith(".ChatCompletionRequest"))
+        prompt = request["payload"]["messages"][0]["content"]
+        self.assertIn("What is entanglement?", prompt)
+        self.assertIn("Entanglement links particles.", prompt)
+        schema = request["payload"]["response_format"]
+        self.assertEqual(schema["required"], ["questions"])
+        self.assertEqual(schema["properties"]["questions"]["maxItems"], 3)
+        # Thinking models such as Gemma 4 reason before they answer: 512 tokens ran out
+        # before any questions, live.
+        self.assertGreaterEqual(request["payload"]["max_tokens"], 2048)
+        self.assertEqual(request["context"]["current_id"], 7)
+        self.assertNotIn("synthesis_request", request["context"])
+        self.assertNotIn("synthesis_attempt", request["context"])
+
+    def test_no_follow_ups_without_an_answer_the_user_sees(self):
+        cases = {
+            "insufficient evidence": (synthesis_result("insufficient_evidence", "", gaps=["Need a source."]), {}),
+            "invalid reply": ("not json", {}),
+            "cut off": (synthesis_result(), {"finish": "length"}),
+            "newer question": (synthesis_result(), {"state": {"current_id": 8}}),
+            "already answered": (synthesis_result(),
+                                 {"state": {"current_id": 7, "terminal_request_ids": ["request-7"]}}),
+            "another app asked": (synthesis_result(),
+                                  {"context": research_context(workflow_kind="gateway_research")}),
+        }
+        for name, (result, options) in cases.items():
+            with self.subTest(name):
+                self.assertEqual(self.follow_up_requests(result, **options), [])
+
+    def test_suggestions_become_prompts_for_the_user(self):
+        routed = self.suggestions({"questions": [" How is it measured? ", "Who discovered it?",
+                                                 "Is it used in computing?", "A fourth one?"]})
+        self.assertEqual(routed["topics"], "user_message_broadcast")
+        self.assertEqual(routed["format"], "rustic_ai.core.ui_protocol.types.PromptsFormat")
+        self.assertEqual(routed["payload"], {"prompts": ["How is it measured?", "Who discovered it?",
+                                                         "Is it used in computing?"]})
+
+    def test_suggestions_close_the_request(self):
+        # They are the latest message, and Studio shows work in progress until one is
+        # completed or failed.
+        route = route_for("Follow-up Suggester", "ChatCompletionResponse")
+        self.assertEqual(route["process_status"], "completed")
+
+    def test_bad_empty_or_late_suggestions_show_nothing(self):
+        cases = {
+            "empty list": ({"questions": []}, {}),
+            "blank questions": ({"questions": ["  "]}, {}),
+            "not json": ("Here are some questions: ...", {}),
+            "wrong field": ({"suggestions": ["Why?"]}, {}),
+            "not strings": ('{"questions": [1, 2]}', {}),
+            "cut off": ({"questions": ["Why?"]}, {"finish": "length"}),
+            "newer question": ({"questions": ["Why?"]}, {"state": {"current_id": 8}}),
+        }
+        for name, (value, options) in cases.items():
+            with self.subTest(name):
+                self.assertIsNone(self.suggestions(value, **options))
+
+    def test_follow_up_errors_reach_no_one(self):
+        route = route_for("Follow-up Suggester", ".ChatCompletionError")
+        self.assertIsNone(route.get("destination"))
+        self.assertIsNone(evaluate(route, {"message": "PRIVATE"}, research_context(), self.STATE))
+
+    def test_its_model_follows_the_research_analysts_until_changed(self):
+        field = RAW_BLUEPRINT["spec"]["configuration_schema"]["properties"]["follow_up_agent_llm"]
+        self.assertEqual(field["x-rustic-field"], {"advanced": True, "default_from": "synthesis_agent_llm"})
+        self.assertEqual(field["x-rustic-profile"]["target"],
+                         {"kind": "agent_dependency", "agent_id": "follow_up_agent", "dependency_key": "llm"})
+        agents = {agent["id"]: agent for agent in BLUEPRINT["spec"]["agents"]}
+        self.assertIn("follow_up_agent", agents["follow_up_agent"]["additional_topics"])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -358,6 +358,41 @@ steps:
       style: content_based_router
       handler: !code routes/34-synthesis-agent-chatcompletionerror-gateway.jsonata
     process_status: error
+  # After an answer the user sees, the Follow-up Suggester proposes questions
+  # to ask next. Studio shows them as buttons above the input while the answer
+  # is the latest message; a click sends the question as the user's own. Its
+  # suggestions are dropped when a newer question has started, and its errors
+  # are dropped: the answer has already been shown.
+  - agent:
+      name: Research Analyst
+    route_times: -1
+    message_format: rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionResponse
+    destination: null
+    transformer:
+      style: content_based_router
+      handler: !code routes/35-synthesis-agent-chatcompletionresponse-follow-ups.jsonata
+  - agent:
+      name: Follow-up Suggester
+    route_times: -1
+    message_format: rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionResponse
+    destination:
+      topics: user_message_broadcast
+      recipient_list: []
+      priority: null
+    transformer:
+      style: content_based_router
+      handler: !code routes/36-follow-up-agent-chatcompletionresponse.jsonata
+    # The suggestions arrive after the answer and are the latest message, so
+    # they close the request: Studio shows work in progress until one does.
+    process_status: completed
+  - agent:
+      name: Follow-up Suggester
+    route_times: -1
+    message_format: rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionError
+    destination: null
+    transformer:
+      style: content_based_router
+      handler: 'null'
   - agent:
       name: Retry Relay
     message_format: rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionRequest

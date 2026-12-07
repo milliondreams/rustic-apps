@@ -32,6 +32,23 @@ properties:
         kind: agent_dependency
         agent_id: synthesis_agent
         dependency_key: llm
+  follow_up_agent_llm:
+    type: string
+    title: Follow-up model
+    description: Suggests questions to ask next after each answer. Uses the Research Analyst's model unless you pick another.
+    x-rustic-field:
+      advanced: true
+      default_from: synthesis_agent_llm
+    x-rustic-profile:
+      selection: single
+      required_type: rustic_ai.core.guild.agent_ext.depends.llm.llm.LLM
+      filters:
+        capabilities:
+          - chat
+      target:
+        kind: agent_dependency
+        agent_id: follow_up_agent
+        dependency_key: llm
   query_agent_llm:
     type: string
     title: Search Planner model
