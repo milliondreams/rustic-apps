@@ -2,7 +2,7 @@
 # folder into a .rustic package.
 schema: 2
 id: ai.rustic.researcher
-version: 6.0.1
+version: 6.0.2
 publisher: Rustic AI
 created: 2025-04-25
 listing:

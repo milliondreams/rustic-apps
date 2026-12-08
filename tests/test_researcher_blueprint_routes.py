@@ -58,6 +58,14 @@ class ResearcherErrorRoutes(unittest.TestCase):
             self.assertNotIn(field, schema)
             self.assertNotIn(field, BLUEPRINT["spec"]["configuration"])
 
+    def test_the_researchers_reply_completes_the_request(self):
+        # The Researcher answers only with its final text (an answer or "No
+        # results found"). Studio shows agents working until a reply is
+        # completed or an error.
+        rule = route(TEXT, "Researcher")
+        self.assertEqual(rule["destination"]["topics"], "user_message_broadcast")
+        self.assertEqual(rule["process_status"], "completed")
+
     def test_search_failures_are_told_to_the_user(self):
         rule = route(SEARCH_ERROR)
         self.assertEqual(rule["agent"], {"name": "Web Search"})

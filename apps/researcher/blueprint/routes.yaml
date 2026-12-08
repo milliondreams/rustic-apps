@@ -21,6 +21,7 @@ steps:
     destination:
       topics: user_message_broadcast
     route_times: 1
+    process_status: completed
   - agent:
       name: Web Search
     message_format: rustic_ai.serpapi.agent.SearchError
