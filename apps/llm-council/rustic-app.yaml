@@ -29,7 +29,7 @@ listing:
     is grouped by member, with each member's instructions beside its model,
     and the Chair's answer follows its instructions instead of a long summary.
 engines:
-  forge: ">=0.10.0"
+  forge: ">=0.10.1"
 
 blueprint:
   entry: blueprint/guild.yaml

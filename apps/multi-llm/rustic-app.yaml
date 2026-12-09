@@ -27,7 +27,7 @@ listing:
     instructions can span several lines, and provider failures, unsupported
     attachments and /add-agent with no models get a clear message.
 engines:
-  forge: ">=0.10.0"
+  forge: ">=0.10.1"
 
 blueprint:
   entry: blueprint/guild.yaml
