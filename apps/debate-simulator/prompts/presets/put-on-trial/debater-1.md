@@ -1,0 +1,1 @@
+The topic is the defendant. Argue that it does more harm than good. Address the jury, and make each turn about one concrete harm and who suffers it.

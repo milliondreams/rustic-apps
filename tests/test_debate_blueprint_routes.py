@@ -6,7 +6,7 @@ import unittest
 
 from jsonata import Jsonata
 
-from blueprints import blueprint_path
+from blueprints import blueprint_path, load_package_file
 
 BLUEPRINT = json.loads(
     blueprint_path("ai.rustic.debate-simulator").read_text()
@@ -75,6 +75,51 @@ class DebateBlueprintRoutesTest(unittest.TestCase):
         self.assertIn("Google Fact Check API key", BLUEPRINT["intro_msg"])
         self.assertEqual(len(BLUEPRINT["starter_prompts"]), 3)
 
+    def test_welcome_says_the_first_message_starts_the_debate(self):
+        # A message sent during a debate starts a second one sharing its state, so the
+        # intro asks to wait for the debate to finish.
+        intro = BLUEPRINT["intro_msg"]
+        self.assertIn("your first message starts the debate", intro)
+        self.assertIn("Wait for the debate to finish before sending a new topic", intro)
+
+
+def debater_routes(actor):
+    return [r for r in STEPS if (r.get("agent") or {}).get("name") == "{{ %s }}" % actor]
+
+
+def opponent_route(actor):
+    return [r for r in debater_routes(actor) if (r.get("destination") or {}).get("topics", "").startswith("debate_actor_")][0]
+
+
+class DebateTurnsTest(unittest.TestCase):
+    def test_a_turn_goes_to_the_opponent_labelled_as_the_opponents(self):
+        for actor in ("actor_1", "actor_2"):
+            route = opponent_route(actor)
+            shown = Jsonata(route["transformer"]["handler"]).evaluate(
+                {
+                    "payload": {"choices": [{"message": {"content": "Machines only remix."}}]},
+                    "guild_state": {"user_query": "Can AI be creative?"},
+                }
+            )
+            self.assertEqual(shown["format"], "rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionRequest")
+            self.assertEqual(
+                shown["payload"]["messages"],
+                [{"role": "user",
+                  "content": "Your opponent's last turn: Machines only remix. Debate topic: Can AI be creative?"}],
+            )
+
+    def test_each_debater_takes_five_turns_and_the_second_has_the_last_word(self):
+        # Debater 2's replies go to debater 1 only four times: a fifth would make debater 1
+        # reply a sixth time, with no route left to show it.
+        self.assertEqual(opponent_route("actor_1")["destination"]["topics"], "debate_actor_2")
+        self.assertEqual(opponent_route("actor_1")["route_times"], 5)
+        self.assertEqual(opponent_route("actor_2")["destination"]["topics"], "debate_actor_1")
+        self.assertEqual(opponent_route("actor_2")["route_times"], 4)
+        for actor in ("actor_1", "actor_2"):
+            others = [r for r in debater_routes(actor) if r is not opponent_route(actor)]
+            self.assertEqual(len(others), 2)
+            self.assertEqual({r["route_times"] for r in others}, {5})
+
 
 
 SPEC = BLUEPRINT["spec"]
@@ -92,13 +137,15 @@ def rendered_prompts(configuration):
 
 
 class DebaterProfileTest(unittest.TestCase):
-    def test_profiles_are_optional_advanced_multiline_fields(self):
+    def test_profiles_are_optional_multiline_fields_shown_with_their_debater(self):
+        # The persona defines the debater, so it isn't behind "More settings".
         schema = SPEC["configuration_schema"]
         for field in ("actor_1_profile", "actor_2_profile"):
             prop = schema["properties"][field]
             self.assertNotIn(field, schema["required"])
             self.assertEqual(SPEC["configuration"][field], prop["default"])
-            self.assertEqual(prop["x-rustic-field"], {"advanced": True, "multiline": True})
+            self.assertEqual(prop["title"], "Persona")
+            self.assertEqual(prop["x-rustic-field"], {"multiline": True})
 
     def test_defaults_are_a_futurist_and_a_philosopher(self):
         # Two perspectives rather than real people, each with a persona the user can edit.
@@ -137,9 +184,85 @@ class DebaterProfileTest(unittest.TestCase):
         )
         self.assertNotIn("Your profile", prompts["actor_2_agent"])
 
+    def test_debaters_take_opposite_sides_and_invent_no_facts(self):
+        prompts = rendered_prompts(SPEC["configuration"])
+        for prompt in prompts.values():
+            self.assertIn("Argue against your opponent's side and never switch sides.", prompt)
+            self.assertIn("Don't invent statistics, quotations or sources. When you aren't sure of a fact, "
+                          "argue from reasoning instead.", prompt)
+            self.assertIn("Don't hedge or overly qualify. Granting a point plainly is not hedging.", prompt)
+            self.assertIn("If your turn makes no factual claim, give its main premise instead; "
+                          "never a figure you didn't state in the turn.", prompt)
+        side = "On your opening turn, say in your first sentence which side of the topic you take."
+        self.assertIn(side, prompts["actor_1_agent"])
+        self.assertNotIn(side, prompts["actor_2_agent"])
+
     def test_description_says_fact_checking_is_optional(self):
         # Claims are checked only when a Google Fact Check API key is added; launch asks for the key.
         self.assertIn("optional fact-checking", BLUEPRINT["description"])
+
+
+class LaunchFormTest(unittest.TestCase):
+    def test_each_debater_has_a_section_titled_by_role(self):
+        schema = SPEC["configuration_schema"]
+        self.assertEqual(
+            schema["x-rustic-layout"]["sections"],
+            [{"id": "actor_1_agent", "title": "First debater"}, {"id": "actor_2_agent", "title": "Second debater"}],
+        )
+        props = schema["properties"]
+        for n, other in ((1, 2), (2, 1)):
+            self.assertEqual(props[f"actor_{n}"]["title"], "Name")
+            self.assertEqual(props[f"actor_{n}_agent_llm"]["title"], "Model")
+            self.assertEqual(props[f"actor_{n}_agent_llm"]["x-rustic-profile"]["target"]["agent_id"], f"actor_{n}_agent")
+            # The name also appears in the other debater's prompt and in routes, so its
+            # section is set rather than inferred.
+            self.assertEqual(
+                props[f"actor_{n}"]["x-rustic-field"], {"agent": f"actor_{n}_agent", "different_from": f"actor_{other}"}
+            )
+
+    def test_names_are_short_and_not_empty(self):
+        props = SPEC["configuration_schema"]["properties"]
+        for field in ("actor_1", "actor_2"):
+            self.assertEqual((props[field]["minLength"], props[field]["maxLength"]), (1, 64))
+
+
+MANIFEST = load_package_file("ai.rustic.debate-simulator", "manifest.json")
+
+
+class LaunchPresetsTest(unittest.TestCase):
+    def presets(self):
+        return MANIFEST["blueprint"]["launch_presets"]
+
+    def test_the_dialog_asks_what_to_do_and_recommends_a_trial(self):
+        self.assertEqual(MANIFEST["blueprint"]["launch_question"], "What would you like to do?")
+        self.assertEqual(
+            [p["id"] for p in self.presets()], ["put-on-trial", "ethical-dilemma", "head-and-heart", "test-belief"]
+        )
+        self.assertEqual([p["id"] for p in self.presets() if p.get("recommended")], ["put-on-trial"])
+
+    def test_presets_set_two_different_names_and_two_personas(self):
+        props = SPEC["configuration_schema"]["properties"]
+        for preset in self.presets():
+            values = preset["values"]
+            self.assertEqual(set(values), {"actor_1", "actor_2", "actor_1_profile", "actor_2_profile"}, preset["id"])
+            self.assertNotEqual(values["actor_1"].strip(), values["actor_2"].strip())
+            self.assertNotIn("ask", preset)
+            self.assertLessEqual(len(preset["title"]), 40)
+            self.assertLessEqual(len(preset["summary"]), 80)
+            for field in ("actor_1_profile", "actor_2_profile"):
+                self.assertTrue(values[field].strip())
+                self.assertLessEqual(len(values[field]), props[field]["maxLength"])
+            prompts = rendered_prompts(dict(SPEC["configuration"], **values))
+            self.assertIn("Your profile: " + values["actor_1_profile"], prompts["actor_1_agent"])
+            self.assertIn("Your profile: " + values["actor_2_profile"], prompts["actor_2_agent"])
+
+    def test_no_persona_needs_memory_or_sources(self):
+        # A debater sees only its opponent's last turn and the topic, and has no documents.
+        for preset in self.presets():
+            for field in ("actor_1_profile", "actor_2_profile"):
+                text = preset["values"][field].lower()
+                for phrase in ("evidence", "documented", "new argument", "not yet answered", "hasn't answered"):
+                    self.assertNotIn(phrase, text, preset["id"])
 
 
 if __name__ == "__main__":

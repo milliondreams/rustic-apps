@@ -1,1 +1,29 @@
-($events := $.payload.messages.data; $event := $events[$exists(request_context)][0]; $base := $sift($event.request_context, function($v, $k){ $not($k in ["document_id", "scrape_batch_id"]) }); $scrapes := $events[event_type="scrape_completed"]; $ingests := $events[event_type="ingest_completed"]; {"topics":"memory_recall","format":"rustic_ai.uniko_agent.models.RecallRequest","payload":{"query":$base.memory_lookup,"scope":{"sessions":["corpus:uniko-research:evidence"]},"allowed_record_kinds":["external_evidence"]},"context":$merge([$base,{"research_run_id":$.payload.correlation_id,"research_phase":"post_research","attempt_stats":{"failed_searches":$count($scrapes[search_failed=true]),"scrape_failures":$count($scrapes[scrape_failed=true]),"documents_found":$sum($scrapes.document_count),"documents_ingested":$count($ingests[success=true]),"ingest_failures":$count($ingests[success=false])}}])})
+/* Every search, page and file of a run is done. A source turn whose sources
+   could not be read ends here. A question with a link in it goes on to the
+   Question Interpreter, now that the link is saved. Anything else recalls
+   saved research: a source turn only from its own sources, a research
+   attempt with its two search queries added to the question. */
+(
+  $events := $.payload.messages.data;
+  $event := $events[$exists(request_context)][0];
+  $base := $sift($event.request_context, function($v, $k){ $not($k in ["document_id", "scrape_batch_id", "upload_index", "source_id"]) });
+  $scrapes := $events[event_type="scrape_completed"];
+  $ingests := $events[event_type="ingest_completed"];
+  $stats := {"failed_searches":$count($scrapes[search_failed=true]),"scrape_failures":$count($scrapes[scrape_failed=true]),"documents_found":$sum($scrapes.document_count),"documents_ingested":$count($ingests[success=true]),"ingest_failures":$count($ingests[success=false]) + $count($scrapes[ingest_failed=true])};
+  $searched := $base.workflow_kind in ["interactive_research","gateway_research"];
+  $prior := $base.research_totals;
+  $totals := $searched ? {"searches":($exists($prior.searches) ? $prior.searches : 0) + $count($scrapes),"failed_searches":($exists($prior.failed_searches) ? $prior.failed_searches : 0) + $stats.failed_searches,"documents_ingested":($exists($prior.documents_ingested) ? $prior.documents_ingested : 0) + $stats.documents_ingested} : $prior;
+  $context := $merge([$base,{"research_run_id":$.payload.correlation_id,"research_phase":"post_research","attempt_stats":$stats}, $exists($totals) ? {"research_totals":$totals} : {}]);
+  $direct := $base.workflow_kind = "direct_source";
+  $sources := [$distinct($ingests[success=true and $exists(source_id)].source_id)];
+  $base.research_after_source = true
+    ? {"topics":"question_context","format":"rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionRequest","payload":$base.question_context_request,"process_status":"running",
+       "context":$merge([$sift($base, function($v, $k){ $not($k in ["research_after_source","research_run_id","expected_batches","resolved_query","context_summary","memory_lookup"]) }),{"workflow_kind":"interactive_research"}])}
+    : ($direct and $stats.documents_ingested = 0)
+      ? {"topics":"user_message_broadcast","format":"rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionResponse","payload":{"choices":[{"message":{"role":"assistant","content":"I couldn't read that source. It may be missing, behind a login, or in a format I can't read. Check the link or file and try again."},"finish_reason":"stop"}]},"process_status":"error","context":$context}
+      : {"topics":"memory_recall","format":"rustic_ai.uniko_agent.models.RecallRequest",
+         "payload":{"query":$substring($direct or $count($base.attempt_queries) = 0 ? $base.memory_lookup : $base.memory_lookup & "\nSearch queries: " & $join($base.attempt_queries, " | "), 0, 4000),
+                    "scope":$merge([{"sessions":["corpus:uniko-research:evidence"]}, ($direct and $count($sources) > 0) ? {"sources":[$filter($sources, function($v, $i){ $i < 32 })]} : {}]),
+                    "allowed_record_kinds":["external_evidence"],"item_limit":20,"max_characters":24000},
+         "context":$context}
+)

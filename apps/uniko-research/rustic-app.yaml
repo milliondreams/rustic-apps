@@ -2,18 +2,26 @@
 # folder into a .rustic package.
 schema: 2
 id: ai.rustic.uniko-research
-version: 13.0.1
+version: 14.0.0
 publisher: Rustic AI
 created: 2026-07-21
 listing:
   name: Scholar
   tagline: Build on what you learn.
-  short_description: "For research that runs over days: Scholar gathers evidence, cites its sources and remembers what it finds, so each question builds on the last."
+  short_description: "Scholar gathers evidence, cites its sources and saves what it reads in the chat, so each question builds on the last."
+  release_notes: |
+    Choose what kind of research a chat does when you start it: research a topic, review the literature, find sources for your writing, or map a debate.
+    Answers cite the page or file each claim comes from.
+    Each search reads up to three pages, PDFs included, and answers draw on four times as much saved evidence.
+    When evidence runs short, you get what it does establish and what it doesn't, instead of only a list of findings.
+    Shared links are answered, a question with a link in it is researched after the link is read, and several files can be shared at once.
+    A pasted passage is turned into a question about its statements.
+    A failing search, model or memory now ends the question with a message that names the setting to check.
   description: !code listing/description.md
   great_for:
     - Exploring complex topics in depth
     - Ongoing research projects
-    - Building a personal knowledge base
+    - Building up sources for a project
     - Investigating claims and gathering evidence
     - Developing expertise in a subject
     - Synthesizing information from multiple sources
@@ -35,6 +43,8 @@ blueprint:
     - What does research tell us about how people learn most effectively?
     - What does the evidence say about how we make decisions under uncertainty?
     - What makes some organizations more innovative than others?
+  launch_question: What would you like to do?
+  launch_presets: !include blueprint/launch-presets.yaml
 
 # Implementations the app suggests for its needs; Studio offers them first
 # when a need isn't bound yet.

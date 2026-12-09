@@ -1,1 +1,1 @@
-({"format": "rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionRequest", "payload": {"messages": [{"role": "user", "content": 'Previous user reply: ' & $.payload.choices[0].message.content & ' Topic: ' & $.guild_state.user_query}]}})
+({"format": "rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionRequest", "payload": {"messages": [{"role": "user", "content": "Your opponent's last turn: " & $.payload.choices[0].message.content & ' Debate topic: ' & $.guild_state.user_query}]}})

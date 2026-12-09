@@ -7,4 +7,13 @@
 #   - class_name: rustic_ai.llm_agent.llm_agent.LLMAgent
 #     apps: [data-analyst]
 #     reason: Needs the pandas analyst plugins, which the other apps don't.
-differences: []
+differences:
+  - class_name: rustic_ai.playwright.agent.PlaywrightScraperAgent
+    apps: [uniko-research]
+    reason: Scholar pins rusticai-playwright 1.6.0, unpublished, which saves PDFs by their content type. Once it is released, pin it in every app with tools/registry_entries.py pin and remove this entry.
+  - class_name: rustic_ai.serpapi.search.WebSearchAgent
+    apps: [uniko-research]
+    reason: Scholar pins rusticai-serpapi 1.5.3, unpublished, which keeps SerpAPI results without a snippet. Once it is released, pin it in every app with tools/registry_entries.py pin and remove this entry.
+  - class_name: rustic_ai.llm_agent.llm_agent.LLMAgent
+    apps: [multi-llm]
+    reason: Model Explorer pins rusticai-llm-agent 1.5.3, unpublished, which keeps repeated messages and maps provider errors. Once it is released, pin it in every app with tools/registry_entries.py pin and remove this entry.

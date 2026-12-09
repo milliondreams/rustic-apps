@@ -181,12 +181,13 @@ class BundledLlmErrorRouteTest(unittest.TestCase):
             if route.get("agent_type") in LLM_AGENT_TYPES
             and route.get("message_format") == CHAT_ERROR
         }
-        self.assertEqual(
-            len(class_routes),
-            1,
-            "All class-wide routes must use the same sanitization policy",
-        )
-        route = next(iter(class_routes.values()))
+        # An app may add messages of its own (Model Explorer's 402 and
+        # attachment messages), but every class-wide route gives these.
+        self.assertGreater(len(class_routes), 0)
+        for route in class_routes.values():
+            self.assert_route_sanitizes(route, cases)
+
+    def assert_route_sanitizes(self, route, cases):
         self.assertEqual(route.get("process_status"), "error")
 
         for status_code, provider_message, body, expected_message in cases:

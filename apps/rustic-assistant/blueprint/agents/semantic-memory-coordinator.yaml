@@ -6,4 +6,11 @@ listen_to_default_topic: false
 additional_topics:
   - sma.requests
   - sma.results
-properties: {}
+properties:
+  # Longer text goes in a file.
+  max_message_characters: 12000
+  # Each user's recent turns, sent with every request; the newest is kept whole.
+  recent_turns_max_characters: 32000
+  # As much evidence as the Document Reader recalls, split between a round's pages.
+  evidence_max_characters: 16000
+  evidence_token_budget: 5000

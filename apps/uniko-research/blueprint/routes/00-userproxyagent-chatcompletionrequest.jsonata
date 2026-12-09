@@ -1,1 +1,86 @@
-($content := $type($.payload.messages[0].content) = "string" ? [{"type": "text", "text": $.payload.messages[0].content}] : $.payload.messages[0].content; $hasFiles := $count($content[type in ["image_url", "file_url"]]) > 0; $textContent := $content[type = "text"][0].text; $urls := $match($textContent, /(https?:\/\/[^\s]+|www\.[^\s]+)/).match; $hasUrls := $count($urls) > 0; $currentId := 'current_id' in $keys($.guild_state) ? $.guild_state.current_id + 1 : 0; $requestId := $string($.origin.id); $hasFiles ? {"format": "rustic_ai.uniko_agent.models.IngestDocumentRequest", "topics": "memory_ingest", "payload": ($part := $content[type in ["image_url", "file_url"]][0]; $file := $part.type = "image_url" ? $part.image_url : $part.file_url; {"record_id": "upload:" & $requestId & ":" & $replace($substring($file.name ? $file.name : $file.url, 0, 200), /[^A-Za-z0-9._:-]/, "-"), "session_id": "corpus:uniko-research:evidence", "media_link": $merge([{"url": $file.url, "name": $file.name ? $file.name : $file.url, "on_filesystem": true}, $file.mime_type ? {"mimetype": $file.mime_type} : {}])}), "context": {"original_query": $textContent, "resolved_query":$textContent, "context_summary":"", "current_id": $currentId, "request_id":$requestId, "workflow_kind":"direct_source"}} : $hasUrls ? {"format": "rustic_ai.playwright.agent.WebScrapingRequest", "topics": "playwright_agent", "payload": {"id": $requestId, "links": [$map($urls, function($url){ {"url": $url} })], "depth": "0", "output_format": "text/markdown"}, "context": {"original_query": $textContent, "resolved_query":$textContent, "context_summary":"", "current_id": $currentId, "request_id":$requestId, "workflow_kind":"direct_source", "research_run_id": $requestId, "expected_batches": 1}} : ( $user := $.origin.sender.id; $history := $lookup($.guild_state.conversation_history, $user); $messages := $reduce($exists($history) ? $history : [], function($acc, $turn) { $append($acc, $append([{"role":"user","content":$substring($turn.user,0,2000)}], $length($turn.assistant) > 0 ? [{"role":"assistant","content":$substring($turn.assistant,0,2000)}] : [])) }, []); $request := {"messages":$append($messages,[{"role":"user","content":$textContent}]),"max_tokens":2048,"response_format":{"type":"object","additionalProperties":false,"properties":{"status":{"type":"string","enum":["resolved","clarification"]},"resolved_query":{"type":"string","maxLength":1500},"context_summary":{"type":"string","maxLength":600},"clarification_question":{"type":"string","maxLength":1000}},"required":["status","resolved_query","context_summary","clarification_question"]}}; {"topics":"question_context", "format":"rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionRequest", "payload":$request, "context":{"original_query":$textContent,"current_id":$currentId,"conversation_user":$user,"request_id":$requestId,"workflow_kind":"interactive_research","search_attempt":0,"max_search_attempts":$number("{{max_research_attempts}}"),"previous_queries":[],"supported_findings":[],"evidence_gaps":[],"question_context_attempt":0,"question_context_request":$request}} ))
+/* Sorts the user's message. Files are read as sources, one ingest each,
+   through the splitter. A link alone, or with at most 200 characters around
+   it ("summarize this"), is read as a source. A question with a link in it
+   has the link read first and then runs as research (research_after_source,
+   picked up by the barrier's route). Anything else is a research question
+   for the Question Interpreter. */
+(
+  $content := $type($.payload.messages[0].content) = "string"
+    ? [{"type": "text", "text": $.payload.messages[0].content}]
+    : $.payload.messages[0].content;
+  $text := $join($content[type = "text"].text, "\n");
+  $text := $exists($text) ? $text : "";
+  $files := $content[type in ["image_url", "file_url"]];
+  $Clean := function($url){(
+    $trimmed := $replace($url, /[.,;:!?\x27\x22\x5d\x7d>]+$/, "");
+    ($substring($trimmed, -1) = ")" and $length($replace($trimmed, /[^\x29]/, "")) > $length($replace($trimmed, /[^\x28]/, "")))
+      ? $Clean($substring($trimmed, 0, $length($trimmed) - 1)) : $trimmed
+  )};
+  $urlPattern := /(https?:\/\/[^\s<>"]+|www\.[^\s<>"]+)/i;
+  $urls := [$distinct($map($match($text, $urlPattern).match, function($url){(
+    $clean := $Clean($url);
+    $contains($clean, /^https?:\/\//i) ? $clean : "https://" & $clean
+  )}))];
+  $rest := $trim($replace($text, $urlPattern, ""));
+  $user := $.origin.sender.id;
+  $currentIds := $.guild_state.current_ids;
+  $currentId := $exists($lookup($currentIds, $user)) ? $lookup($currentIds, $user) + 1
+    : ('current_id' in $keys($.guild_state) ? $.guild_state.current_id + 1 : 0);
+  $requestId := $string($.origin.id);
+  $history := $lookup($.guild_state.conversation_history, $user);
+  $turns := $type($history) = "array" ? $history
+    : ($type($history) = "object" ? $sort([$each($history, function($turn){ $turn })], function($a, $b){ $a.order > $b.order }) : []);
+  $recent := $filter($turns, function($turn, $i, $all){ $i >= $count($all) - 3 });
+  $messages := $reduce([$recent], function($acc, $turn){
+    $append($acc, $append([{"role": "user", "content": $substring($turn.user, 0, 2000)}],
+      $length($turn.assistant) > 0 ? [{"role": "assistant", "content": $substring($turn.assistant, 0, 2000)}] : []))
+  }, []);
+  $interpretRequest := {"messages": $append($messages, [{"role": "user", "content": $text}]), "max_tokens": 2048,
+    "response_format": {"type": "object", "additionalProperties": false,
+      "properties": {"status": {"type": "string", "enum": ["resolved", "clarification"]},
+        "resolved_query": {"type": "string", "maxLength": 1500},
+        "context_summary": {"type": "string", "maxLength": 600},
+        "clarification_question": {"type": "string", "maxLength": 1000}},
+      "required": ["status", "resolved_query", "context_summary", "clarification_question"]}};
+  $research := {"original_query": $text, "current_id": $currentId, "conversation_user": $user,
+    "request_id": $requestId, "workflow_kind": "interactive_research", "search_attempt": 0,
+    "max_search_attempts": $number("{{max_research_attempts}}"), "previous_queries": [],
+    "supported_findings": [], "evidence_gaps": [], "question_context_attempt": 0,
+    "question_context_request": $interpretRequest};
+  $ask := $substring($length($rest) > 0 ? $rest : "What does this source say?", 0, 4000);
+  $Source := function($shared, $extra){ $merge([{"original_query": $length($trim($text)) > 0 ? $text : $ask,
+    "resolved_query": $ask, "context_summary": "", "memory_lookup": $ask, "current_id": $currentId,
+    "conversation_user": $user, "request_id": $requestId, "workflow_kind": "direct_source",
+    "history_user": $substring(($length($trim($text)) > 0 ? $text & "\n" : "") & "[Shared: " & $join($shared, ", ") & "]", 0, 2000)},
+    $extra]) };
+  $count($files) > 0 ? (
+    $names := $map($files, function($part){(
+      $file := $part.type = "image_url" ? $part.image_url : $part.file_url;
+      $file.name ? $file.name : $file.url
+    )});
+    $fileAsk := $substring($length($trim($text)) > 0 ? $trim($text) : "What does this source say?", 0, 4000);
+    {"topics": "splitter_agent", "format": "generic_json",
+     "payload": {"queries": [$map($files, function($part, $i){(
+        $file := $part.type = "image_url" ? $part.image_url : $part.file_url;
+        $name := $file.name ? $file.name : $file.url;
+        {"index": $i, "ingest": {
+          "record_id": "upload:" & $requestId & ":" & $string($i) & ":" & $replace($substring($name, 0, 200), /[^A-Za-z0-9._:-]/, "-"),
+          "session_id": "corpus:uniko-research:evidence",
+          "source_id": $substring("file:" & $name, 0, 256),
+          "media_link": $merge([{"url": $file.url, "name": $name, "on_filesystem": true},
+            $file.mime_type ? {"mimetype": $file.mime_type} : {}])}}
+      )})]},
+     "context": $merge([$Source([$names], {}), {"resolved_query": $fileAsk, "memory_lookup": $fileAsk,
+        "original_query": $length($trim($text)) > 0 ? $text : $fileAsk,
+        "research_run_id": $requestId & ":upload", "expected_batches": $count($files)}])}
+  ) : $count($urls) > 0 ? (
+    $scrape := {"topics": "playwright_agent", "format": "rustic_ai.playwright.agent.WebScrapingRequest",
+      "payload": {"id": $requestId, "links": [$map($urls, function($url){ {"url": $url} })],
+                  "depth": "0", "output_format": "text/markdown"}};
+    $length($rest) <= 200
+      ? $merge([$scrape, {"context": $Source($urls, {"research_run_id": $requestId, "expected_batches": 1})}])
+      : $merge([$scrape, {"context": $Source($urls, $merge([$research, {"research_run_id": $requestId,
+          "expected_batches": 1, "workflow_kind": "direct_source", "research_after_source": true}]))}])
+  ) : {"topics": "question_context", "format": "rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionRequest",
+       "payload": $interpretRequest, "context": $research}
+)

@@ -12,7 +12,9 @@ entries:
   class_name: rustic_ai.research_manager.agent.ResearchManager
   description: Runs the research workflow, searching the web and the vector index and answering from what it finds
   runtime: uvx
-  package: rusticai-research-manager==1.5.1
+  # 1.6.0 is not published yet: it searches the web for every question and needs rusticai-core 1.5.6
+  # (VectorSearchQuery.metadata_filter, links read as text with their metadata).
+  package: rusticai-research-manager==1.6.0
 - id: WebSearchAgent
   class_name: rustic_ai.serpapi.search.WebSearchAgent
   description: Web search through the selected search provider

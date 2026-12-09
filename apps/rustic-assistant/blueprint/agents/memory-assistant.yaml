@@ -8,12 +8,25 @@ additional_topics:
   - sma.commit.requests
 properties:
   max_retries: 0
-  timeout: 60
+  # Up to 4,000 tokens; slower and reasoning models need more than a minute.
+  timeout: 180
   default_system_prompt: !code ../../prompts/memory-assistant.md
+  # The coordinator sends the user's recent turns: a second "continue" or
+  # "yes" must reach the model, not be dropped as a repeat.
+  keep_repeated_messages: true
   llm_request_wrappers:
     - kind: rustic_ai.uniko_agent.memories.UnikoMemoriesStore
       defer_recording: true
+      # Recall with the current message; the recent turns are already sent.
+      query_message_count: 1
+      # Written out, not left to the class default: Forge binds a plugin's
+      # need from a launch field (memory_uniko) only when the spec lists it.
+      depends_on:
+        - uniko
     - kind: rustic_ai.uniko_agent.conversation.ConversationDeadlineGuard
+      # Recent turns (32,000 characters), memories (6,000) and evidence
+      # (16,000 per round, three rounds) in one request.
+      max_prompt_characters: 128000
 predicates:
   invoke_llm:
     predicate_type: jsonata_fn

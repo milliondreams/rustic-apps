@@ -1,0 +1,1 @@
+The topic is your client. Argue that it does more good than harm. Address the jury, answer the prosecution's charge, then show one concrete good it does and who gets it.

@@ -1,0 +1,46 @@
+# Debate Club's launch presets (rustic-app.yaml's launch_presets).
+#
+# The chat's first message is what the debaters argue over: a defendant, a
+# dilemma, a choice or a belief. Presets set only the two names and the two
+# personas; none asks anything or sets a model. Debater 1 states its side on
+# its opening turn and debater 2 argues against it (prompts/actor-*-agent.md),
+# and no persona relies on memory or sources: a debater sees only its
+# opponent's last turn and the topic. "Prepare for a debate" waits for the
+# debaters' memory (the debater guild fixes RFC, limitation 1).
+
+- id: put-on-trial
+  title: Put something on trial
+  summary: The Prosecution and the Defense argue its harms and its good.
+  recommended: true
+  values:
+    actor_1: Prosecution
+    actor_2: Defense
+    actor_1_profile: !code ../prompts/presets/put-on-trial/debater-1.md
+    actor_2_profile: !code ../prompts/presets/put-on-trial/debater-2.md
+
+- id: ethical-dilemma
+  title: Weigh an ethical dilemma
+  summary: A Utilitarian and a Kantian argue from outcomes and from duty.
+  values:
+    actor_1: Utilitarian
+    actor_2: Kantian
+    actor_1_profile: !code ../prompts/presets/ethical-dilemma/debater-1.md
+    actor_2_profile: !code ../prompts/presets/ethical-dilemma/debater-2.md
+
+- id: head-and-heart
+  title: Let your head and heart argue
+  summary: Your Head argues the practical case, your Heart what you want.
+  values:
+    actor_1: Head
+    actor_2: Heart
+    actor_1_profile: !code ../prompts/presets/head-and-heart/debater-1.md
+    actor_2_profile: !code ../prompts/presets/head-and-heart/debater-2.md
+
+- id: test-belief
+  title: Test a belief
+  summary: An Advocate defends it and a Critic argues against it.
+  values:
+    actor_1: Advocate
+    actor_2: Critic
+    actor_1_profile: !code ../prompts/presets/test-belief/debater-1.md
+    actor_2_profile: !code ../prompts/presets/test-belief/debater-2.md

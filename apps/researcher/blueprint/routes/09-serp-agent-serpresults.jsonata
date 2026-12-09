@@ -1,0 +1,1 @@
+($pages := $count($.payload.results); $pages > 0 ? {"topics":"user_message_broadcast","format":"rustic_ai.core.ui_protocol.types.TextFormat","payload":{"text":"Reading " & $string($pages) & ($pages = 1 ? " page…" : " pages…")}} : null)

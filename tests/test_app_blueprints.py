@@ -27,6 +27,8 @@ import unittest
 from blueprints import ROOT, app_ids, load_blueprint, load_package_file, load_yaml
 
 LLM_TYPE = "rustic_ai.core.guild.agent_ext.depends.llm.llm.LLM"
+# Model launch fields an app requires on purpose, with the reason at the check.
+REQUIRED_MODEL_FIELDS = {("ai.rustic.multi-llm", "model_1"), ("ai.rustic.multi-llm", "model_2")}
 LLM_AGENT = "rustic_ai.llm_agent.llm_agent.LLMAgent"
 REACT_AGENT = "rustic_ai.llm_agent.react.react_agent.ReActAgent"
 WEB_SEARCH_AGENT = "rustic_ai.serpapi.search.WebSearchAgent"
@@ -153,24 +155,26 @@ class LaunchFields(unittest.TestCase):
                 target = annotation.get("target") or {}
                 if target.get("kind") != "agent_dependency":
                     continue
-                with self.subTest(app=app_id, field=field):
-                    agent = agents.get(target.get("agent_id"))
-                    self.assertIsNotNone(agent, f"{field} targets missing agent {target.get('agent_id')}")
-                    key = target["dependency_key"]
-                    needs = class_needs(app_id, agent["class_name"], host)
-                    if needs is None:
-                        unknown.append(f"{app_id}: {field} ({agent['class_name']})")
-                        continue
-                    if key not in needs:
-                        # A plugin need (additional_dependencies) is the agent's own.
-                        self.assertIn(key, agent.get("additional_dependencies") or [],
-                                      f"{field} binds {key}, which {agent['class_name']} doesn't need")
-                        continue
-                    need_type, scopes = needs[key]
-                    self.assertFalse(scopes & SHARED_SCOPES,
-                                     f"{field} binds {key}, which {agent['class_name']} uses at "
-                                     f"{sorted(scopes)} scope; bind it in Studio, not at launch")
-                    self.assertEqual(annotation.get("required_type"), need_type, field)
+                # A field may bind the same need of several agents (agent_ids).
+                for agent_id in target.get("agent_ids") or [target.get("agent_id")]:
+                    with self.subTest(app=app_id, field=field, agent=agent_id):
+                        agent = agents.get(agent_id)
+                        self.assertIsNotNone(agent, f"{field} targets missing agent {agent_id}")
+                        key = target["dependency_key"]
+                        needs = class_needs(app_id, agent["class_name"], host)
+                        if needs is None:
+                            unknown.append(f"{app_id}: {field} ({agent['class_name']})")
+                            continue
+                        if key not in needs:
+                            # A plugin need (additional_dependencies) is the agent's own.
+                            self.assertIn(key, agent.get("additional_dependencies") or [],
+                                          f"{field} binds {key}, which {agent['class_name']} doesn't need")
+                            continue
+                        need_type, scopes = needs[key]
+                        self.assertFalse(scopes & SHARED_SCOPES,
+                                         f"{field} binds {key}, which {agent['class_name']} uses at "
+                                         f"{sorted(scopes)} scope; bind it in Studio, not at launch")
+                        self.assertEqual(annotation.get("required_type"), need_type, field)
         if unknown:
             self.skipTest("platform entries in host/forge-agent-registry.yaml have no needs: " + "; ".join(unknown))
 
@@ -354,7 +358,10 @@ class DependencyChoices(unittest.TestCase):
                     continue
                 found += 1
                 with self.subTest(app=app_id, field=field):
-                    self.assertNotIn(field, required)
+                    # Model Explorer's two pickers are the comparison itself:
+                    # left empty, both agents would share one default model.
+                    if (app_id, field) not in REQUIRED_MODEL_FIELDS:
+                        self.assertNotIn(field, required)
                     self.assertNotIn("default", prop)
                     self.assertNotIn(field, configuration)
         self.assertGreater(found, 0)
@@ -402,7 +409,7 @@ class DependencyChoices(unittest.TestCase):
         self.assertEqual(context_agent["class_name"], LLM_AGENT)
         self.assertEqual(context_agent["additional_topics"], ["question_context"])
         selector = spec["configuration_schema"]["properties"]["question_context_agent_llm"]
-        self.assertEqual(selector["title"], "Context Model")
+        self.assertEqual(selector["title"], "Model")
         self.assertNotIn("default", selector)
         self.assertEqual(selector["x-rustic-profile"]["target"],
                          {"kind": "agent_dependency", "agent_id": "question_context_agent", "dependency_key": "llm"})
@@ -410,11 +417,12 @@ class DependencyChoices(unittest.TestCase):
         self.assertEqual(spec["configuration"]["max_research_attempts"], 3)
         self.assertEqual(spec["configuration_schema"]["properties"]["max_research_attempts"], {
             "type": "integer",
-            "title": "Maximum web search attempts",
-            "description": "How many different search strategies may be tried before returning an inconclusive result.",
+            "title": "Search attempts",
+            "description": "How many search strategies to try before answering with what was found. 1 to 5.",
             "default": 3,
             "minimum": 1,
             "maximum": 5,
+            "x-rustic-field": {"section": "research"},
         })
         initial_recall = next(r for r in routes if r["message_format"].endswith(".RecallResponse"))
         self.assertRegex(initial_recall["transformer"]["handler"], r"\$Synthesis\(\)")
@@ -465,7 +473,7 @@ class DependencyChoices(unittest.TestCase):
         self.assertIn("synchronous", stated["filesystem"][1])
         self.assertNotIn("textsplitter", stated)
         properties = load_blueprint("ai.rustic.researcher")["spec"]["configuration_schema"]["properties"]
-        self.assertEqual(set(properties), {"serp_agent_search"})
+        self.assertEqual(set(properties), {"research_manager_llm", "serp_agent_search"})
 
     def test_text_splitter_fits_chunks_to_the_embeddings_bound_beside_it(self):
         impls = implementations()

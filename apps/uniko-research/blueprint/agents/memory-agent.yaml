@@ -8,7 +8,7 @@ additional_topics:
 listen_to_default_topic: false
 properties:
   default_session_id: null
-  recall_max_tokens: 3000
+  recall_max_tokens: 8000
   recall_phase1_only: false
   auto_flush: false
   scope_producers:
@@ -16,4 +16,4 @@ properties:
     - gateway_agent
     - memory_agent
     - research_completion_barrier
-  max_source_bytes: 131072
+  max_source_bytes: 16777216

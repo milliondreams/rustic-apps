@@ -1,3 +1,3 @@
-Scholar is for research that lasts. It searches the web, reads sources, and retains what it learns in long-term memory, allowing you to build on previous research. You can also share your own documents and web pages to expand its knowledge base.
+Scholar is for research that builds up. It searches the web, reads sources, PDFs included, and saves what it reads within the chat, so each question can build on earlier ones. Saved sources are shared with everyone in the chat. You can also share your own documents and web pages, or paste a passage to find sources for it.
 
-Scholar grounds its answers in evidence and cites its sources when available. When evidence is insufficient, it searches for missing information and tells you what remains unanswered instead of guessing.
+Scholar grounds its answers in evidence and cites the page or file each claim comes from. When evidence is insufficient, it searches for what's missing, and if it still runs short, it gives you what the evidence does establish and names what remains unanswered instead of guessing.

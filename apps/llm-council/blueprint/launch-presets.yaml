@@ -1,0 +1,60 @@
+# Council's launch presets, offered when a chat starts (rustic-app.yaml's
+# launch_presets). Each title finishes the dialog's question.
+#
+# Dialog question (launch_question): "What should the council help you do?"
+# No preset asks anything or sets a model. Every preset but the first sets all
+# seven text fields; the first keeps the blueprint's defaults.
+
+- id: balanced-view
+  title: Get a balanced view
+  summary: An Analyst, a Skeptic and an Explorer answer, and you get one answer.
+  recommended: true
+  values: {}
+
+- id: business-decision
+  title: Weigh a business decision
+  summary: A Strategist, a Risk officer and a Customer advocate weigh your choice.
+  values:
+    council_member_1_name: Strategist
+    council_member_1_system_prompt: !code ../prompts/presets/business-decision/member-1.md
+    council_member_2_name: Risk officer
+    council_member_2_system_prompt: !code ../prompts/presets/business-decision/member-2.md
+    council_member_3_name: Customer advocate
+    council_member_3_system_prompt: !code ../prompts/presets/business-decision/member-3.md
+    chairman_system_prompt: !code ../prompts/presets/business-decision/chair.md
+
+- id: personal-decision
+  title: Weigh a personal decision
+  summary: A Pragmatist, Future you and a Candid friend weigh your choice.
+  values:
+    council_member_1_name: Pragmatist
+    council_member_1_system_prompt: !code ../prompts/presets/personal-decision/member-1.md
+    council_member_2_name: Future you
+    council_member_2_system_prompt: !code ../prompts/presets/personal-decision/member-2.md
+    council_member_3_name: Candid friend
+    council_member_3_system_prompt: !code ../prompts/presets/personal-decision/member-3.md
+    chairman_system_prompt: !code ../prompts/presets/personal-decision/chair.md
+
+- id: review-draft
+  title: Review a draft
+  summary: An Editor, a Target reader and a Claim checker review what you paste.
+  values:
+    council_member_1_name: Editor
+    council_member_1_system_prompt: !code ../prompts/presets/review-draft/member-1.md
+    council_member_2_name: Target reader
+    council_member_2_system_prompt: !code ../prompts/presets/review-draft/member-2.md
+    council_member_3_name: Claim checker
+    council_member_3_system_prompt: !code ../prompts/presets/review-draft/member-3.md
+    chairman_system_prompt: !code ../prompts/presets/review-draft/chair.md
+
+- id: stress-test-idea
+  title: Stress-test an idea
+  summary: An Advocate, a Critic and a Realist test your idea.
+  values:
+    council_member_1_name: Advocate
+    council_member_1_system_prompt: !code ../prompts/presets/stress-test-idea/member-1.md
+    council_member_2_name: Critic
+    council_member_2_system_prompt: !code ../prompts/presets/stress-test-idea/member-2.md
+    council_member_3_name: Realist
+    council_member_3_system_prompt: !code ../prompts/presets/stress-test-idea/member-3.md
+    chairman_system_prompt: !code ../prompts/presets/stress-test-idea/chair.md

@@ -1,0 +1,32 @@
+# Scholar's launch presets (rustic-app.yaml: launch_presets). A preset sets
+# two prompt sections: what the Search Planner's two queries look for, and
+# the shape of the Research Analyst's answer. They change text only, never
+# the JSON the routes parse. None asks anything or sets a model. Find sources
+# and Map a debate report what's missing as a draft answer with its gaps.
+
+- id: research-topic
+  title: Research a topic
+  summary: Answers come from sources Scholar finds and saves, with citations.
+  recommended: true
+  values: {}
+
+- id: review-literature
+  title: Review the literature
+  summary: Where sources agree, where they differ, and what's still open.
+  values:
+    search_focus: !code ../prompts/presets/review-literature/search.md
+    answer_focus: !code ../prompts/presets/review-literature/answer.md
+
+- id: find-sources
+  title: Find sources for your writing
+  summary: Paste a paragraph and get it back with citations.
+  values:
+    search_focus: !code ../prompts/presets/find-sources/search.md
+    answer_focus: !code ../prompts/presets/find-sources/answer.md
+
+- id: map-debate
+  title: Map a debate
+  summary: Each position the sources take on a question, with its evidence.
+  values:
+    search_focus: !code ../prompts/presets/map-debate/search.md
+    answer_focus: !code ../prompts/presets/map-debate/answer.md

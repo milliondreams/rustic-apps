@@ -188,7 +188,7 @@ steps:
     process_status: error
     transformer:
       style: content_based_router
-      handler: ({'format':'rustic_ai.core.ui_protocol.types.TextFormat','payload':{'text':$.payload.message}})
+      handler: !code routes/22-semantic-memory-coordinator-semanticmemoryassistanterror.jsonata
   - agent:
       id: semantic_memory_coordinator
     message_format: rustic_ai.showcase.semantic_memory_models.SemanticMemoryAssistantError

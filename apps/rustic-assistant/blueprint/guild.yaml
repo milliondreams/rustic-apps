@@ -1,6 +1,6 @@
 # The guild spec. Values in {{double braces}} come from the launch form.
 name: Rustic Assistant
-description: Get help with everyday questions, ideas and tasks without having to explain yourself from scratch each time.
+description: Get help with everyday questions, ideas and tasks from an assistant that remembers what you share in the chat.
 properties: {}
 agents:
   - !include agents/semantic-memory-coordinator.yaml
@@ -10,4 +10,5 @@ agents:
   - !include agents/document-memory.yaml
 routes: !include routes.yaml
 configuration_schema: !include launch-form.yaml
-configuration: {}
+configuration:
+  assistant_focus: ""

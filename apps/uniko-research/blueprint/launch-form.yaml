@@ -1,10 +1,25 @@
-# The form shown when the app is launched.
+# The form shown when the app is launched. search_focus and answer_focus are
+# prompt sections, empty by default, that the launch presets fill in. The
+# agents with a single setting are gathered into one Research section.
 type: object
+x-rustic-layout:
+  order: [research, synthesis_agent, query_agent, question_context_agent, follow_up_agent]
+  collapsed: [research]
+  sections:
+    - id: research
+      title: Research
+      fields: [max_research_attempts, serp_agent_search, memory_agent_uniko]
+    - id: question_context_agent
+      title: Question Interpreter
+    - id: follow_up_agent
+      title: Follow-up Suggester
 properties:
   memory_agent_uniko:
     type: string
-    title: Uniko memory profile
-    description: Where Uniko stores memory and which embedding model it uses.
+    title: Memory
+    description: Where Scholar saves what it reads, and which embedding model it uses.
+    x-rustic-field:
+      section: research
     # A preset of ai.rustic.uniko-memory, the implementation rustic-app.yaml
     # prefers: memory with no language model or key. Studio leaves the field
     # empty when no profile has this key.
@@ -21,7 +36,7 @@ properties:
         dependency_key: uniko
   synthesis_agent_llm:
     type: string
-    title: Research Analyst model
+    title: Model
     x-rustic-profile:
       selection: single
       required_type: rustic_ai.core.guild.agent_ext.depends.llm.llm.LLM
@@ -34,10 +49,9 @@ properties:
         dependency_key: llm
   follow_up_agent_llm:
     type: string
-    title: Follow-up model
+    title: Model
     description: Suggests questions to ask next after each answer. Uses the Research Analyst's model unless you pick another.
     x-rustic-field:
-      advanced: true
       default_from: synthesis_agent_llm
     x-rustic-profile:
       selection: single
@@ -51,7 +65,7 @@ properties:
         dependency_key: llm
   query_agent_llm:
     type: string
-    title: Search Planner model
+    title: Model
     x-rustic-profile:
       selection: single
       required_type: rustic_ai.core.guild.agent_ext.depends.llm.llm.LLM
@@ -64,7 +78,7 @@ properties:
         dependency_key: llm
   question_context_agent_llm:
     type: string
-    title: Context Model
+    title: Model
     x-rustic-profile:
       selection: single
       required_type: rustic_ai.core.guild.agent_ext.depends.llm.llm.LLM
@@ -75,17 +89,39 @@ properties:
         kind: agent_dependency
         agent_id: question_context_agent
         dependency_key: llm
+  search_focus:
+    type: string
+    title: What to search for
+    description: Optional. What the Search Planner's two queries should look for. It applies to every search.
+    default: ""
+    maxLength: 2000
+    x-rustic-field:
+      agent: query_agent
+      multiline: true
+  answer_focus:
+    type: string
+    title: How to answer
+    description: Optional. The shape of the Research Analyst's answers. It applies to every answer, including uploads, links and requests from other apps.
+    default: ""
+    maxLength: 2000
+    x-rustic-field:
+      agent: synthesis_agent
+      multiline: true
   max_research_attempts:
     type: integer
-    title: Maximum web search attempts
-    description: How many different search strategies may be tried before returning an inconclusive result.
+    title: Search attempts
+    description: How many search strategies to try before answering with what was found. 1 to 5.
+    x-rustic-field:
+      section: research
     default: 3
     minimum: 1
     maximum: 5
   serp_agent_search:
     type: string
     title: Search provider
-    description: How the guild searches the web. The local browser needs no API key.
+    description: How Scholar searches the web. Shown when more than one is installed. The local browser needs no API key; it opens Chrome on this computer and may ask you to solve a CAPTCHA in that window.
+    x-rustic-field:
+      section: research
     default: search
     x-rustic-profile:
       selection: single

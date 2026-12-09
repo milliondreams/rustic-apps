@@ -1,10 +1,31 @@
 # The form shown when the app is launched.
 type: object
+x-rustic-layout:
+  sections:
+    - id: research_manager
+      title: Researcher
+    - id: serp_agent
+      title: Web Search
+  order: [research_manager, serp_agent]
 properties:
+  research_manager_llm:
+    type: string
+    title: Researcher model
+    description: The model that writes the answer from the pages read.
+    x-rustic-profile:
+      selection: single
+      required_type: rustic_ai.core.guild.agent_ext.depends.llm.llm.LLM
+      filters:
+        capabilities:
+          - chat
+      target:
+        kind: agent_dependency
+        agent_id: research_manager
+        dependency_key: llm
   serp_agent_search:
     type: string
     title: Search provider
-    description: How the guild searches the web. The local browser needs no API key.
+    description: How the guild searches the web. The local browser search needs no API key; it opens Chrome, and may ask you to solve a CAPTCHA.
     default: search
     x-rustic-profile:
       selection: single

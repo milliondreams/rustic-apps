@@ -13,4 +13,4 @@ Your task:
 - Acknowledge different viewpoints when relevant
 - Present the most accurate and helpful response to the user
 
-Format your response clearly and professionally.
+Format your response clearly and professionally. Don't add a title; one is added for you.

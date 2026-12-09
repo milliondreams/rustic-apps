@@ -1,0 +1,46 @@
+(
+  $error := $string($.payload.error);
+  $status := $exists($.payload.status_code) ? $number($.payload.status_code) : 0;
+  $provider := $exists($.payload.provider_code) ? $lowercase($string($.payload.provider_code)) : "";
+  $category := $exists($.payload.category) ? $string($.payload.category) : "";
+  $names := $.payload.sources[$exists(name) and $type(name) = "string"].name;
+  $list := function($items) {
+    $count($items) = 1 ? $items[0] : $join($items[[0..$count($items) - 2]], ", ") & " and " & $items[-1]
+  };
+  $tooLong := "That took too long. Try a narrower question, or fewer pages.";
+  $model := (
+    $category = "conversation_input_limit_exceeded" ? "This request grew too large for the model. Try a shorter message, or ask about fewer pages." :
+    $category = "workflow_timed_out" ? $tooLong :
+    $substring($category, 0, 13) = "uniko_memory_" ? "I couldn't reach this chat's memory. Try again in a moment." :
+    ($provider in ["insufficient_quota", "billing_hard_limit_reached"] or $status = 402) ? "The model's provider account has no credits left. Add credits or choose another model, then try again." :
+    $status = 429 ? "The model's provider is limiting requests right now. Wait a moment and try again." :
+    $status = 401 ? "The model's provider rejected its API key. Update the key or choose another model." :
+    $status = 403 ? "The model's provider account doesn't have access to this model. Choose another model." :
+    $status = 404 ? "The model wasn't found. Choose another model for this chat." :
+    $status = 1001 ? "This conversation is too long for the model. Start a new chat, or choose a model that takes longer conversations." :
+    $status = 1002 ? "The model's provider refused this request under its content policy." :
+    $status = 1003 ? "The model's provider couldn't be reached. Check the connection and try again." :
+    $status = 1004 ? "The model took too long to answer. Try again, or choose a faster model." :
+    "The model couldn't complete the request. Try again or choose another model."
+  );
+  $text := (
+    $error = "model_call_failed" ? $model :
+    $error = "message_too_long" ? "That message is too long. Attach long text as a file instead." :
+    $error = "request_invalid" ? "I couldn't read that message. Try sending it again." :
+    $error = "workflow_timed_out" ? $tooLong :
+    $error = "uploaded_evidence_unavailable" ? (
+      $count($names) > 0
+        ? "I couldn't read " & $list($names) & ". Try another format, or paste the text you want to ask about."
+        : "I couldn't read the attached file. Try another format, or paste the text you want to ask about."
+    ) :
+    $error = "model_output_truncated" ? "The model used up its answer length before writing anything. Try a narrower question, or choose another model." :
+    $error = "model_output_invalid" ? "The model's answer couldn't be used. Try again, or choose another model." :
+    $error = "scrape_round_limit_exceeded" ? "I kept needing more pages and ran out of tries. Ask about fewer pages, or share the exact link." :
+    $error = "source_attempt_limit_exceeded" ? "That needs more pages than I can read for one answer. Ask about fewer pages." :
+    $error = "required_web_evidence_unavailable" ? "I couldn't read the pages needed to answer. Try another link." :
+    $error = "capacity_exceeded" ? "I'm working on too many requests in this chat. Wait for an answer, then try again." :
+    $error = "assistant_answer_unavailable" ? "I couldn't put an answer together. Try again." :
+    "Something went wrong. Try again."
+  );
+  {'format':'rustic_ai.core.ui_protocol.types.TextFormat','payload':{'text':$text}}
+)

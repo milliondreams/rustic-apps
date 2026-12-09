@@ -1,0 +1,1 @@
+When the question asks for sources for statements from the user's own writing, make each query look for evidence for a different statement where there are two or more, the most central first, in the terms a study, a report or official statistics would use. On later attempts, aim at the statements the evidence gaps name.

@@ -1,1 +1,41 @@
-$.topics="user_message_broadcast" ? ($id := $.context.request_id; $ids := $append($.guild_state.terminal_request_ids,$id); $kept_ids := $append([],$filter($ids,function($v,$i){$i >= $count($ids)-100})); $user := $.context.conversation_user; $history := $lookup($.guild_state.conversation_history,$user); $without := [$history[current_id != $$.context.current_id]]; $turn := {"current_id":$.context.current_id,"user":$substring($.context.original_query,0,2000),"assistant":$substring($.payload.choices[0].message.content,0,2000)}; $all := $append($without,[$turn]); $kept := $append([],$filter($all,function($v,$i){$i >= $count($all)-3})); $merge([{"terminal_request_ids":$kept_ids},{"conversation_history":{$user:$kept}}])) : null
+/* A message to the chat that ends a request: mark the request finished and
+   record its turn in the sender's history. Both are objects keyed by request
+   id, so a merge patch adds one entry without replacing the others; the
+   oldest entries, by request id, are pruned by setting them to null. Chats
+   from earlier versions keep lists, which are read and rewritten in the new
+   shape, their entries ordered before any new one. */
+$.topics = "user_message_broadcast" ? (
+  $id := $string($.context.request_id);
+  $Order := function($v){ "1" & $pad($string($v), -24, "0") };
+  $Legacy := function($v){ "0" & $pad($string($v), -24, "0") };
+  $Nulls := function($keys){ $map($keys, function($k){ {$k: null} }) };
+  $ids := $.guild_state.terminal_request_ids;
+  $legacyIds := $type($ids) = "array";
+  $knownIds := $legacyIds
+    ? $merge($append([{}], $map($ids, function($v, $i){ {$string($v): $Legacy($i)} })))
+    : ($type($ids) = "object" ? $ids : {});
+  $allIds := $merge([$knownIds, {$id: $Order($id)}]);
+  $idKeys := $sort($keys($allIds), function($a, $b){ $lookup($allIds, $a) > $lookup($allIds, $b) });
+  $dropIds := $filter($idKeys, function($v, $i){ $i < $count($idKeys) - 100 });
+  $terminal := $legacyIds
+    ? $sift($allIds, function($v, $k){ $not($k in $dropIds) })
+    : $merge($append([{$id: $Order($id)}], $Nulls($dropIds)));
+  $user := $.context.conversation_user;
+  $history := $lookup($.guild_state.conversation_history, $user);
+  $legacyHistory := $type($history) = "array";
+  $knownTurns := $legacyHistory
+    ? $merge($append([{}], $map($history[current_id != $$.context.current_id], function($t){
+        {"legacy-" & $string($t.current_id): $merge([$t, {"order": $Legacy($t.current_id)}])} })))
+    : ($type($history) = "object" ? $history : {});
+  $text := $exists($.context.history_user) ? $.context.history_user : $.context.original_query;
+  $turn := {"current_id": $.context.current_id, "user": $substring($text, 0, 2000),
+            "assistant": $substring($.payload.choices[0].message.content, 0, 2000), "order": $Order($id)};
+  $allTurns := $merge([$knownTurns, {$id: $turn}]);
+  $turnKeys := $sort($keys($allTurns), function($a, $b){ $lookup($allTurns, $a).order > $lookup($allTurns, $b).order });
+  $dropTurns := $filter($turnKeys, function($v, $i){ $i < $count($turnKeys) - 3 });
+  $turns := $legacyHistory
+    ? $sift($allTurns, function($v, $k){ $not($k in $dropTurns) })
+    : $merge($append([{$id: $turn}], $Nulls($dropTurns)));
+  $merge([{"terminal_request_ids": $terminal},
+          $exists($user) ? {"conversation_history": {$user: $turns}} : {}])
+) : null

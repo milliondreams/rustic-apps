@@ -2,7 +2,7 @@
 # folder into a .rustic package.
 schema: 2
 id: ai.rustic.debate-simulator
-version: 6.0.0
+version: 6.1.0
 publisher: Rustic AI
 created: 2025-12-11
 listing:
@@ -10,6 +10,11 @@ listing:
   tagline: See both sides of the argument.
   short_description: Choose two debaters, give them a topic, and watch them debate opposing viewpoints, with optional fact-checking.
   description: !code listing/description.md
+  release_notes: |
+    Pick a kind of debate when you start a chat: put something on trial, weigh an ethical dilemma, let your head and heart argue, or test a belief.
+    The first debater says which side it takes, and both are told to keep their sides, not to invent statistics, quotations or sources, and that granting a point is fine.
+    Each debater takes five turns; the first no longer makes a sixth reply that was never shown.
+    The launch form groups each debater's name, persona and model, and asks for two different names.
   great_for:
     - Exploring opposing viewpoints
     - Challenging your own beliefs and assumptions
@@ -35,6 +40,8 @@ blueprint:
     - Can artificial intelligence ever be truly creative?
     - Would humans be better off if they could erase painful memories?
     - If we could live for 200 years, would life become more or less meaningful?
+  launch_question: What would you like to do?
+  launch_presets: !include blueprint/launch-presets.yaml
 
 # Implementations the app suggests for its needs; Studio offers them first
 # when a need isn't bound yet. A launch field may pick another model.

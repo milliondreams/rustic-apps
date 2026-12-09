@@ -63,7 +63,9 @@ steps:
     transformer:
       style: content_based_router
       handler: !code routes/03-actor-1-chatcompletionresponse.jsonata
-    route_times: 5
+    # Debater 2's fifth reply has the last word: a fifth turn back to debater 1
+    # would make it reply a sixth time, with no route left to show it.
+    route_times: 4
   - agent:
       id: null
       name: '{{ actor_2 }}'

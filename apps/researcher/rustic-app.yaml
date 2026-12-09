@@ -2,12 +2,17 @@
 # folder into a .rustic package.
 schema: 2
 id: ai.rustic.researcher
-version: 6.0.2
+version: 6.1.0
 publisher: Rustic AI
 created: 2025-04-25
 listing:
   name: Scout
   tagline: Quick, sourced answers from the web.
+  release_notes: >
+    Every question now searches the web and is answered from its own pages, with numbered citations and their links.
+    Pages are read as text, so non-English pages work. Scout says when it is searching and how many pages it is reading,
+    and one unreadable page no longer shows as a failure. Choose the Researcher's model when you start a chat.
+    Ask each question in full: Scout doesn't read earlier messages.
   short_description: "Ask a question and get a quick, sourced answer: Scout searches the web, reads the best sources and sums them up."
   description: !code listing/description.md
   great_for:
@@ -48,6 +53,7 @@ needs:
 # Implementations the app suggests for its needs; Studio offers them first
 # when a need isn't bound yet.
 preferred_implementation:
+  llm: ai.rustic.litellm-chat
   filesystem: ai.rustic.filesystem-local
   vectorstore: ai.rustic.chroma-vectorstore
   textsplitter: ai.rustic.recursive-text-splitter

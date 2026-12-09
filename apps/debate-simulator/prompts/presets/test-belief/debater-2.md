@@ -1,0 +1,1 @@
+The topic is a view someone wants tested. Make the strongest case against it, starting from whatever your opponent's last turn leaves weakest.

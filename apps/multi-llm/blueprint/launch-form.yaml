@@ -1,10 +1,26 @@
 # The form shown when the app is launched.
 type: object
+# The dialog groups the fields by agent. Each model comes first in its
+# section: the name follows the picked model until the user edits it.
+x-rustic-layout:
+  sections:
+    - id: model-agent-1
+      title: First model
+      fields: [model_1, model_1_name, model_1_system_prompt]
+    - id: model-agent-2
+      title: Second model
+      fields: [model_2, model_2_name, model_2_system_prompt]
+    - id: models_to_add_later
+      title: Models to add later
+      description: Models you can bring into the chat with /add-agent.
+      fields: [dynamic_models]
+  order: [model-agent-1, model-agent-2, models_to_add_later]
+  collapsed: [models_to_add_later]
 properties:
   model_1:
     type: string
-    title: Model 1
-    description: LLM profile used by Model 1.
+    title: Model
+    description: The model this agent uses.
     x-rustic-profile:
       selection: single
       required_type: rustic_ai.core.guild.agent_ext.depends.llm.llm.LLM
@@ -17,25 +33,28 @@ properties:
         dependency_key: llm
   model_1_name:
     type: string
-    title: Model 1 agent name
+    title: Name
     description: A unique name used to address this agent.
     default: Model 1
     minLength: 1
     maxLength: 64
     pattern: \S
     x-rustic-field:
+      default_from: model_1
       different_from: model_2_name
   model_1_system_prompt:
     type: string
-    title: Model 1 instructions
+    title: Instructions
     description: Instructions that control how this agent responds.
-    default: Answer the user's request clearly. You are one of several models in a multi-model comparison.
+    default: Answer the user's request clearly.
     minLength: 1
     maxLength: 4000
+    x-rustic-field:
+      multiline: true
   model_2:
     type: string
-    title: Model 2
-    description: LLM profile used by Model 2.
+    title: Model
+    description: The model this agent uses.
     x-rustic-profile:
       selection: single
       required_type: rustic_ai.core.guild.agent_ext.depends.llm.llm.LLM
@@ -48,24 +67,27 @@ properties:
         dependency_key: llm
   model_2_name:
     type: string
-    title: Model 2 agent name
+    title: Name
     description: A unique name used to address this agent.
     default: Model 2
     minLength: 1
     maxLength: 64
     pattern: \S
     x-rustic-field:
+      default_from: model_2
       different_from: model_1_name
   model_2_system_prompt:
     type: string
-    title: Model 2 instructions
+    title: Instructions
     description: Instructions that control how this agent responds.
-    default: Answer the user's request clearly. You are one of several models in a multi-model comparison.
+    default: Answer the user's request clearly.
     minLength: 1
     maxLength: 4000
+    x-rustic-field:
+      multiline: true
   dynamic_models:
     type: array
-    title: Models available to add later
+    title: Models
     description: Models you can choose from when you add an agent with /add-agent. They can include the
       models above.
     items:
@@ -115,6 +137,8 @@ properties:
           additionalProperties: false
     uniqueItems: true
     minItems: 1
+    x-rustic-field:
+      section: models_to_add_later
     x-rustic-profile:
       selection: multiple
       required_type: rustic_ai.core.guild.agent_ext.depends.llm.llm.LLM
@@ -126,6 +150,8 @@ properties:
         catalog_key: dynamic_models
         dependency_key: llm
 required:
+  - model_1
+  - model_2
   - model_1_name
   - model_1_system_prompt
   - model_2_name

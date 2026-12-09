@@ -1,1 +1,7 @@
-({"topics":"serp_agent","format":"rustic_ai.serpapi.agent.SERPQuery","payload":$.payload.search_query,"context":$merge([$.context,{"search_batch_id":$.payload.batch_id}])})
+/* One message per search query, or per uploaded file. A file's events carry
+   its index, so the barrier counts each file once. */
+$exists($.payload.ingest)
+  ? ($batch := "upload-" & $string($.payload.index);
+     {"topics":"memory_ingest","format":"rustic_ai.uniko_agent.models.IngestDocumentRequest","payload":$.payload.ingest,
+      "context":$merge([$.context,{"upload_index":$.payload.index,"scrape_batch_id":$batch,"document_id":$batch,"source_id":$.payload.ingest.source_id}])})
+  : {"topics":"serp_agent","format":"rustic_ai.serpapi.agent.SERPQuery","payload":$.payload.search_query,"context":$merge([$.context,{"search_batch_id":$.payload.batch_id}])}

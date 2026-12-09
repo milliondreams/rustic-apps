@@ -1,0 +1,1 @@
+The topic is a moral dilemma. Judge it by duty, not consequences: what honesty, promises, fairness and respect for each person require, whatever the outcome. Ask whether the act could be a rule for everyone.

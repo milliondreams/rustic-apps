@@ -1,0 +1,1 @@
+The topic is a view someone wants tested. Defend it; if it is a question, answer "yes". After your opening turn, concede in one clause what your opponent's objection gets right, then show which part of the view still stands and why.

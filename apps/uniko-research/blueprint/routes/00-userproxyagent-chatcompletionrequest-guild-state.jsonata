@@ -1,1 +1,26 @@
-( $base := {"current_id":$.context.current_id}; $user := $.context.conversation_user; $history := $lookup($.guild_state.conversation_history,$user); $turn := {"current_id":$.context.current_id,"user":$substring($.context.original_query,0,2000),"assistant":""}; $all := $append($exists($history) ? $history : [],[$turn]); $kept := $append([],$filter($all,function($v,$i){$i >= $count($all)-3})); $exists($user) ? $merge([$base,{"conversation_history":{$user:$kept}}]) : $base )
+/* Records the user's turn, with no answer yet, in their history (an object
+   keyed by request id; see route 01's state update), and their current_id,
+   which keeps follow-ups for an older question from showing. */
+(
+  $user := $.context.conversation_user;
+  $id := $string($.context.request_id);
+  $Order := function($v){ "1" & $pad($string($v), -24, "0") };
+  $Legacy := function($v){ "0" & $pad($string($v), -24, "0") };
+  $history := $lookup($.guild_state.conversation_history, $user);
+  $legacy := $type($history) = "array";
+  $known := $legacy
+    ? $merge($append([{}], $map($history[current_id != $$.context.current_id], function($t){
+        {"legacy-" & $string($t.current_id): $merge([$t, {"order": $Legacy($t.current_id)}])} })))
+    : ($type($history) = "object" ? $history : {});
+  $text := $exists($.context.history_user) ? $.context.history_user : $.context.original_query;
+  $turn := {"current_id": $.context.current_id, "user": $substring($text, 0, 2000), "assistant": "", "order": $Order($id)};
+  $all := $merge([$known, {$id: $turn}]);
+  $turnKeys := $sort($keys($all), function($a, $b){ $lookup($all, $a).order > $lookup($all, $b).order });
+  $drop := $filter($turnKeys, function($v, $i){ $i < $count($turnKeys) - 3 });
+  $turns := $legacy
+    ? $sift($all, function($v, $k){ $not($k in $drop) })
+    : $merge($append([{$id: $turn}], $map($drop, function($k){ {$k: null} })));
+  $exists($user)
+    ? {"current_ids": {$user: $.context.current_id}, "conversation_history": {$user: $turns}}
+    : {}
+)

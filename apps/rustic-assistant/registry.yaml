@@ -12,7 +12,9 @@ entries:
   class_name: rustic_ai.showcase.semantic_memory.SemanticMemoryAssistantCoordinatorAgent
   description: Coordinates Rustic Assistant memory, documents and web reads
   runtime: uvx
-  package: rusticai-showcase==1.5.1
+  # 1.5.2 (not yet published): recent turns, cut answers, error details, web
+  # failures, longer messages, source names on later turns, evidence budget.
+  package: rusticai-showcase==1.5.2
 - id: MemoryAgent
   class_name: rustic_ai.uniko_agent.agent.MemoryAgent
   description: Memory and knowledge management agent
@@ -22,7 +24,10 @@ entries:
   class_name: rustic_ai.uniko_agent.conversation.ConversationMemoryAgent
   description: LLM agent with private Uniko conversation memory
   runtime: uvx
-  package: rusticai-uniko-agent==0.1.1
+  # 0.1.2 (not yet published): recall drops turns the request already holds
+  # and goes on without memories when it fails; with rusticai-llm-agent 1.5.3
+  # (not yet published) for keep_repeated_messages.
+  package: rusticai-uniko-agent==0.1.2
 - id: DocumentCoordinatorAgent
   class_name: rustic_ai.uniko_agent.document_coordinator.DocumentCoordinatorAgent
   description: Ingests documents into Uniko memory and recalls evidence

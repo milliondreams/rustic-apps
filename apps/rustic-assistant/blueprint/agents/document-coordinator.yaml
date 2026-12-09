@@ -10,6 +10,10 @@ properties:
   corpus_session_id: corpus:semantic-assistant:references
   memory_agent_id: document_memory
   deadline_seconds: 120
+  # Up to 16,000 characters of a shared file or page per question.
+  recall_item_limit: 20
+  recall_max_characters: 16000
+  recall_token_budget: 5000
 predicates:
   coordinate:
     predicate_type: jsonata_fn

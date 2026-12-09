@@ -1,0 +1,1 @@
+When the question is contested, make each query look for a different position on it, in the words its own proponents use. On later attempts, look for the positions or evidence the gaps name.

@@ -2,7 +2,7 @@
 # folder into a .rustic package.
 schema: 2
 id: ai.rustic.multi-llm
-version: 13.0.1
+version: 14.0.0
 publisher: Rustic AI
 created: 2026-01-23
 listing:
@@ -20,6 +20,12 @@ listing:
     - models
     - comparison
     - evaluation
+  release_notes: |
+    Pick both models first: each agent's name follows its model, so every
+    answer says which model wrote it. Each model now keeps its own
+    conversation and never sees the other's answers. Long answers are kept,
+    instructions can span several lines, and provider failures, unsupported
+    attachments and /add-agent with no models get a clear message.
 engines:
   forge: ">=0.10.0"
 

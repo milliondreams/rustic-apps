@@ -8,6 +8,24 @@ steps:
       output_format: rustic_ai.playwright.agent.WebScrapingRequest
       expression: '({"id": id, "links": $.results, "output_format": "text/markdown"})'
   - agent:
+      name: Web Search
+    message_format: rustic_ai.serpapi.agent.SERPResults
+    route_times: -1
+    process_status: running
+    transformer:
+      style: content_based_router
+      expression_type: jsonata
+      handler: !code routes/09-serp-agent-serpresults.jsonata
+  - agent:
+      name: Researcher
+    message_format: rustic_ai.research_manager.agent.ResearchUpdates
+    route_times: -1
+    process_status: running
+    transformer:
+      style: content_based_router
+      expression_type: jsonata
+      handler: !code routes/08-research-manager-researchupdates.jsonata
+  - agent:
       name: Web Reader
     message_format: rustic_ai.core.agents.commons.media.MediaLink
     route_times: -1

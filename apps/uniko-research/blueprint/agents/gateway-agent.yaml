@@ -1,6 +1,6 @@
 id: gateway_agent
 name: Research Gateway
-description: Takes research requests from other apps.
+description: Takes research requests from other apps. Each request gets one search attempt, whatever the chat allows.
 class_name: rustic_ai.core.guild.g2g.gateway_agent.GatewayAgent
 additional_topics:
   - outbound

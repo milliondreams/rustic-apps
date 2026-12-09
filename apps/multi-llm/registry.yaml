@@ -7,4 +7,6 @@ entries:
   class_name: rustic_ai.llm_agent.llm_agent.LLMAgent
   description: Generic LLM Interaction Agent (supports OpenAI, Anthropic, Gemini, o3, etc.)
   runtime: uvx
-  package: rusticai-llm-agent==1.5.2
+  # 1.5.3 (unpublished): provider errors 402/502/503, timeouts and connection
+  # errors reach route 03; a finished long answer is kept.
+  package: rusticai-llm-agent==1.5.3

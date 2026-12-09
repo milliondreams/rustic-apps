@@ -43,14 +43,15 @@ def evaluate(route, content):
 
 
 class LlmCouncilBlueprintTest(unittest.TestCase):
-    def test_every_agent_prompt_is_an_advanced_multiline_launch_field(self):
+    def test_every_agent_prompt_is_a_visible_multiline_launch_field(self):
         for agent_id, field in PROMPT_FIELDS.items():
             prop = SCHEMA["properties"][field]
             self.assertIn(field, SCHEMA["required"])
             self.assertEqual(prop["type"], "string")
             self.assertEqual(prop["minLength"], 1)
-            self.assertTrue(prop["title"].endswith("instructions"))
-            self.assertEqual(prop["x-rustic-field"], {"advanced": True, "multiline": True})
+            self.assertEqual(prop["title"], "Instructions")
+            # Not advanced: the instructions define each member.
+            self.assertEqual(prop["x-rustic-field"], {"multiline": True})
             self.assertEqual(prop["default"], SPEC["configuration"][field])
             self.assertEqual(
                 AGENTS[agent_id]["properties"]["default_system_prompt"], "{{" + field + "}}"
@@ -192,3 +193,109 @@ class LlmCouncilRequestIsolationTest(unittest.TestCase):
         self.assertIn("Original Query: ALPHA", text)
         self.assertIn("ALPHA answer 3", text)
         self.assertNotIn("BETA", text)
+
+
+ROOT = Path(__file__).resolve().parents[1]
+APP = ROOT / "apps" / "llm-council"
+MANIFEST = json.loads((ROOT / "build" / "packages" / "ai.rustic.llm-council" / "manifest.json").read_text())
+PRESETS = MANIFEST["blueprint"]["launch_presets"]
+TEXT_FIELDS = [f"council_member_{n}_name" for n in (1, 2, 3)] + list(PROMPT_FIELDS.values())
+
+
+class LlmCouncilLaunchLayoutTest(unittest.TestCase):
+    def test_each_member_and_the_chair_has_a_section_titled_by_role(self):
+        sections = SCHEMA["x-rustic-layout"]["sections"]
+        self.assertEqual(
+            [(section["id"], section["title"]) for section in sections],
+            [
+                ("council_member_1", "First member"),
+                ("council_member_2", "Second member"),
+                ("council_member_3", "Third member"),
+                ("chairman", "Chair"),
+            ],
+        )
+        for section in sections:
+            self.assertIn(section["id"], AGENTS)
+
+    def test_fields_read_name_and_model(self):
+        for n in (1, 2, 3):
+            self.assertEqual(SCHEMA["properties"][f"council_member_{n}_name"]["title"], "Name")
+            self.assertEqual(SCHEMA["properties"][f"council_member_{n}"]["title"], "Model")
+        self.assertEqual(SCHEMA["properties"]["chairman_model"]["title"], "Model")
+
+
+class LlmCouncilChairTest(unittest.TestCase):
+    def test_the_chair_is_asked_to_answer_as_its_instructions_describe(self):
+        route = step(
+            lambda r: (r.get("agent") or {}).get("name") == "Review Aggregator"
+            and r.get("message_format") == AGGREGATED
+        )
+        reviews = [{"data": {"choices": [{"message": {"content": "1. [Response_1] - clear"}}]}}]
+        opinions = [answer("An answer", "101", "Q")]
+        reviews[0]["data"].update({"council_query": "Q", "council_opinions": opinions})
+        text = run(route, {"payload": {"correlation_id": "101", "messages": reviews}})["payload"]["messages"][0][
+            "content"
+        ][0]["text"]
+        self.assertTrue(
+            text.endswith(
+                "As the Chair, synthesize all perspectives and give your final answer as your instructions describe."
+            )
+        )
+        self.assertNotIn("most comprehensive", text)
+
+    def test_the_chair_does_not_add_a_second_title(self):
+        # Route 06 adds "## Final Response from the Chair".
+        prompts = [SPEC["configuration"]["chairman_system_prompt"]]
+        prompts += [preset["values"]["chairman_system_prompt"] for preset in PRESETS if preset.get("values")]
+        for prompt in prompts:
+            self.assertIn("Don't add a title; one is added for you.", prompt)
+
+
+class LlmCouncilPresetsTest(unittest.TestCase):
+    def test_the_question_and_the_presets(self):
+        self.assertEqual(MANIFEST["blueprint"]["launch_question"], "What should the council help you do?")
+        self.assertEqual(
+            [preset["id"] for preset in PRESETS],
+            ["balanced-view", "business-decision", "personal-decision", "review-draft", "stress-test-idea"],
+        )
+        self.assertEqual([preset["id"] for preset in PRESETS if preset.get("recommended")], ["balanced-view"])
+        for preset in PRESETS:
+            self.assertLessEqual(len(preset["title"]), 40)
+            self.assertLessEqual(len(preset["summary"]), 80)
+            self.assertNotIn("ask", preset)
+
+    def test_the_recommended_preset_runs_today_s_council(self):
+        self.assertFalse(PRESETS[0].get("values"))
+
+    def test_every_other_preset_sets_all_seven_text_fields_and_no_model(self):
+        for preset in PRESETS[1:]:
+            values = preset["values"]
+            self.assertEqual(sorted(values), sorted(TEXT_FIELDS), preset["id"])
+            for field, value in values.items():
+                prop = SCHEMA["properties"][field]
+                self.assertGreaterEqual(len(value), prop["minLength"])
+                self.assertLessEqual(len(value), prop["maxLength"])
+                self.assertFalse(value.endswith("\n"), f"{preset['id']} {field}")
+
+    def test_preset_prompts_come_from_the_app_s_files(self):
+        for preset in PRESETS[1:]:
+            folder = APP / "prompts" / "presets" / preset["id"]
+            values = preset["values"]
+            for n in (1, 2, 3):
+                self.assertEqual(
+                    values[f"council_member_{n}_system_prompt"], (folder / f"member-{n}.md").read_text()
+                )
+            self.assertEqual(values["chairman_system_prompt"], (folder / "chair.md").read_text())
+
+    def test_a_preset_s_prompts_reach_their_agents(self):
+        from rustic_ai.core.guild.builders import _render_json_template
+
+        for preset in PRESETS[1:]:
+            configuration = dict(SPEC["configuration"], **preset["values"])
+            agents = {
+                agent["id"]: agent
+                for agent in json.loads(_render_json_template(json.dumps(SPEC["agents"]), configuration))
+            }
+            for agent_id, field in PROMPT_FIELDS.items():
+                self.assertEqual(agents[agent_id]["properties"]["default_system_prompt"], preset["values"][field])
+            self.assertEqual(agents["council_member_1"]["name"], preset["values"]["council_member_1_name"])

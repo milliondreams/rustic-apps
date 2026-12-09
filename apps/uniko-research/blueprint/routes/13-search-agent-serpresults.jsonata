@@ -1,1 +1,10 @@
-($filtered := [$.results[url ~> /linkedin|facebook|instagram|twitter/ ? false : true]]; {"id": $.id, "links": $filtered, "depth": "0", "output_format": "text/markdown"})
+/* Social sites rarely have readable evidence: drop results whose host is one
+   of them or a subdomain of one, whatever the case. */
+(
+  $blocked := ["linkedin.com", "facebook.com", "instagram.com", "twitter.com", "x.com", "reddit.com", "tiktok.com"];
+  $Social := function($url){(
+    $host := $lowercase($match($url, /^[a-z][a-z0-9+.-]*:\/\/([^\/?#:@]+)/i).groups[0]);
+    $exists($host) and $count($filter($blocked, function($d){ $host = $d or $substring($host, -$length($d) - 1) = "." & $d })) > 0
+  )};
+  {"id": $.id, "links": [$.results[$not($Social(url))]], "depth": "0", "output_format": "text/markdown"}
+)

@@ -1,0 +1,30 @@
+# Rustic Assistant's launch presets (docs/rfc/launch-presets.md in Rustic
+# Studio). A preset sets only assistant_focus, a section appended to the
+# assistant's prompt, so it applies to every answer: the user doesn't have to
+# write it, or say it again. None asks anything or sets a model. Follow-ups
+# such as "the third one" or "shorter" rely on the recent turns the
+# coordinator sends, and answers name their sources on later turns too.
+
+- id: everyday-help
+  title: Get everyday help
+  summary: Ask, plan or think something through, and the assistant remembers.
+  recommended: true
+  values: {}
+
+- id: brainstorm-ideas
+  title: Brainstorm ideas
+  summary: Get many different ideas, then help choosing one.
+  values:
+    assistant_focus: !code ../prompts/presets/brainstorm-ideas/focus.md
+
+- id: write-or-edit
+  title: Write or edit something
+  summary: Edits keep your voice and come with a list of what changed.
+  values:
+    assistant_focus: !code ../prompts/presets/write-or-edit/focus.md
+
+- id: understand-source
+  title: Understand a document or page
+  summary: Attach a file or share a link, then ask about it.
+  values:
+    assistant_focus: !code ../prompts/presets/understand-source/focus.md

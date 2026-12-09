@@ -1,12 +1,14 @@
 # The guild spec. Values in {{double braces}} come from the launch form.
 name: Scholar
-description: "For research that runs over days: Scholar gathers evidence, cites its sources and remembers what it finds, so each question builds on the last."
+description: "Scholar gathers evidence from the web and from what you share, cites its sources, and saves what it reads within the chat, shared with everyone in it, so each question builds on the last."
 properties:
   state_manager: rustic_ai.core.state.manager.diskcache_state_manager.DiskCacheStateManager
 configuration:
   memory_agent_uniko: uniko_local
   max_research_attempts: 3
   serp_agent_search: search
+  search_focus: ""
+  answer_focus: ""
 configuration_schema: !include launch-form.yaml
 agents:
   - !include agents/question-context-agent.yaml

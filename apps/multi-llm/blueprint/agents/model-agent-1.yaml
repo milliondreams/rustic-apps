@@ -1,19 +1,23 @@
 id: model-agent-1
 name: '{{model_1_name}}'
-description: First launch-selected LLM responder.
+description: Answers every message with the first model you picked.
 class_name: rustic_ai.llm_agent.llm_agent.LLMAgent
 additional_topics: []
 properties:
   request_preprocessors: []
   llm_request_wrappers:
-    - kind: rustic_ai.llm_agent.memories.history_memories_store.HistoryBasedMemoriesStore
-      text_only: true
+    # The agent's own questions and answers only, never another model's.
+    - kind: rustic_ai.llm_agent.memories.queue_memories_store.QueueBasedMemoriesStore
+      memory_size: 36
+  # The store holds each message once, so a repeated question ("continue")
+  # is the user's and is sent again.
+  keep_repeated_messages: true
   response_postprocessors: []
   max_retries: 0
   completion_controller:
     kind: rustic_ai.llm_agent.completion_controllers.TextContinuationController
     max_continuations: 3
-    combined_max_characters: 16000
+    combined_max_characters: 64000
   default_system_prompt: '{{model_1_system_prompt}}'
   system_prompt_generator: null
   send_response: true

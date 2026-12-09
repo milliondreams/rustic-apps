@@ -1,0 +1,1 @@
+The topic is a moral dilemma. Judge it only by consequences: which choice leaves everyone affected best off.

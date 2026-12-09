@@ -1,17 +1,37 @@
 # The form shown when the app is launched.
 type: object
+# Each debater's section is titled by role; the debater's name leads its
+# summary when collapsed.
+x-rustic-layout:
+  sections:
+    - id: actor_1_agent
+      title: First debater
+    - id: actor_2_agent
+      title: Second debater
 properties:
   actor_1:
     type: string
-    title: Debater 1 name
+    title: Name
+    description: Who argues first. A real or invented person, or a role.
+    minLength: 1
+    maxLength: 64
+    x-rustic-field:
+      agent: actor_1_agent
+      different_from: actor_2
     default: Futurist
   actor_2:
     type: string
-    title: Debater 2 name
+    title: Name
+    description: Who answers. A real or invented person, or a role.
+    minLength: 1
+    maxLength: 64
+    x-rustic-field:
+      agent: actor_2_agent
+      different_from: actor_1
     default: Philosopher
   actor_1_agent_llm:
     type: string
-    title: Debater 1 model
+    title: Model
     x-rustic-profile:
       selection: single
       required_type: rustic_ai.core.guild.agent_ext.depends.llm.llm.LLM
@@ -24,7 +44,7 @@ properties:
         dependency_key: llm
   actor_2_agent_llm:
     type: string
-    title: Debater 2 model
+    title: Model
     x-rustic-profile:
       selection: single
       required_type: rustic_ai.core.guild.agent_ext.depends.llm.llm.LLM
@@ -37,23 +57,21 @@ properties:
         dependency_key: llm
   actor_1_profile:
     type: string
-    title: Debater 1 persona
+    title: Persona
     description: Optional persona, stance, era or speaking style.
     maxLength: 4000
     default: >-
       Explore emerging possibilities and challenge conventional thinking. Consider how science, technology, innovation, and societal change could reshape the future. Look beyond current limitations while acknowledging risks, trade-offs, and unintended consequences. Remain open to compelling counterarguments.
     x-rustic-field:
-      advanced: true
       multiline: true
   actor_2_profile:
     type: string
-    title: Debater 2 persona
+    title: Persona
     description: Optional persona, stance, era or speaking style.
     maxLength: 4000
     default: >-
       Question fundamental assumptions and examine ideas through logic, ethics, and human experience. Explore deeper implications, competing values, and apparent contradictions. Challenge conventional wisdom without dismissing new possibilities. Remain open to compelling counterarguments.
     x-rustic-field:
-      advanced: true
       multiline: true
 required:
   - actor_1

@@ -1,9 +1,19 @@
-# The form shown when the app is launched.
+# The form shown when the app is launched. Everything sits in the Assistant's
+# section, the only one shown.
 type: object
 properties:
+  assistant_focus:
+    type: string
+    title: How the assistant helps
+    description: Optional. What this chat is for and how the assistant should work in it. It applies to every answer.
+    default: ""
+    maxLength: 4000
+    x-rustic-field:
+      agent: memory_assistant
+      multiline: true
   memory_assistant_llm:
     type: string
-    title: Assistant model
+    title: Model
     x-rustic-profile:
       selection: single
       required_type: rustic_ai.core.guild.agent_ext.depends.llm.llm.LLM
@@ -14,4 +24,28 @@ properties:
         kind: agent_dependency
         agent_id: memory_assistant
         dependency_key: llm
+  memory_uniko:
+    type: string
+    title: Memory
+    description: Where the assistant keeps what you share, and the documents you attach.
+    # A preset of ai.rustic.uniko-memory, the implementation rustic-app.yaml
+    # prefers: memory with no language model or key. Studio leaves the field
+    # empty when no profile has this key. One field binds both stores, the
+    # Assistant's and Reference Memory's: two stores for one chat is never
+    # what a user wants.
+    default: uniko_local
+    x-rustic-field:
+      agent: memory_assistant
+    x-rustic-profile:
+      selection: single
+      required_type: uniko.Agent
+      filters:
+        capabilities:
+          - memory
+      target:
+        kind: agent_dependency
+        agent_ids:
+          - memory_assistant
+          - document_memory
+        dependency_key: uniko
 additionalProperties: false

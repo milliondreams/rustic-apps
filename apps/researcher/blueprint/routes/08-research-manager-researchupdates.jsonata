@@ -1,0 +1,1 @@
+($update := $string($.payload.update); $update = "Searching the web" ? {"topics":"user_message_broadcast","format":"rustic_ai.core.ui_protocol.types.TextFormat","payload":{"text":"Searching the web…"}} : null)

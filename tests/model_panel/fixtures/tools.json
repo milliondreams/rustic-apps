@@ -1,0 +1,951 @@
+{
+ "web_scrape": {
+  "type": "function",
+  "function": {
+   "description": "Fetch web pages requested by the user. Prefer text/markdown.",
+   "name": "web_scrape",
+   "parameters": {
+    "$defs": {
+     "JsonValue": {},
+     "MediaLink": {
+      "properties": {
+       "id": {
+        "title": "Id",
+        "type": "string"
+       },
+       "name": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "default": null,
+        "title": "Name"
+       },
+       "mimetype": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "default": null,
+        "title": "Mimetype"
+       },
+       "metadata": {
+        "anyOf": [
+         {
+          "additionalProperties": {
+           "$ref": "#/$defs/JsonValue"
+          },
+          "type": "object"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "default": {},
+        "title": "Metadata"
+       },
+       "content_hash": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "default": null,
+        "title": "Content Hash"
+       },
+       "size_in_bytes": {
+        "anyOf": [
+         {
+          "type": "integer"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "default": null,
+        "title": "Size In Bytes"
+       },
+       "url": {
+        "title": "Url",
+        "type": "string"
+       },
+       "encoding": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "default": null,
+        "title": "Encoding"
+       },
+       "on_filesystem": {
+        "anyOf": [
+         {
+          "type": "boolean"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "default": false,
+        "title": "On Filesystem"
+       }
+      },
+      "required": [
+       "url"
+      ],
+      "title": "MediaLink",
+      "type": "object"
+     },
+     "ScrapingOutputFormat": {
+      "enum": [
+       "text/html",
+       "text/markdown"
+      ],
+      "title": "ScrapingOutputFormat",
+      "type": "string"
+     }
+    },
+    "properties": {
+     "id": {
+      "title": "ID of the request",
+      "type": "string"
+     },
+     "links": {
+      "items": {
+       "$ref": "#/$defs/MediaLink"
+      },
+      "title": "URL to scrape",
+      "type": "array"
+     },
+     "output_format": {
+      "$ref": "#/$defs/ScrapingOutputFormat",
+      "default": "text/html",
+      "description": "The format in which the scraped content will be saved. Default is text/html.",
+      "title": "Output format of the scraped content"
+     },
+     "transformer_options": {
+      "additionalProperties": {
+       "$ref": "#/$defs/JsonValue"
+      },
+      "default": {},
+      "description": "Options for the transformer to be applied to the scraped content. Default is an empty dictionary.",
+      "title": "Options for the transformer",
+      "type": "object"
+     },
+     "max_pages": {
+      "anyOf": [
+       {
+        "maximum": 10000,
+        "minimum": 1,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Maximum page attempts for this request, including recursive links.",
+      "title": "Max Pages"
+     },
+     "depth": {
+      "default": 0,
+      "description": "If 0, only scrape the input page. If 1, also scrape all links on the page. If 2, recurse into those links, and so on.",
+      "title": "Depth of recursive link scraping",
+      "type": "integer"
+     },
+     "scrape_external_links": {
+      "default": false,
+      "description": "If True, allows scraping of links pointing to domains outside the initial one.",
+      "title": "Scrape external links",
+      "type": "boolean"
+     },
+     "force": {
+      "default": false,
+      "description": "Scrape a previously visited URL when force is true. Otherwise avoid scraping the same URL multiple times.",
+      "title": "Force scrape the url",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "links"
+    ],
+    "title": "WebScrapingRequest",
+    "type": "object"
+   }
+  }
+ },
+ "data_analyst": [
+  {
+   "type": "function",
+   "function": {
+    "description": "Preview the first N rows of a dataset when the user asks to \u2018peek\u2019, \u2018sample rows\u2019, or similar.",
+    "name": "preview_dataset",
+    "parameters": {
+     "description": "Request to preview rows from a dataset.\n\nAttributes:\n    name: Name of the dataset to preview.\n    num_rows: Number of rows to preview.\n    include_schema: If True, include schema in the response.",
+     "properties": {
+      "name": {
+       "title": "Name",
+       "type": "string"
+      },
+      "num_rows": {
+       "default": 5,
+       "title": "Num Rows",
+       "type": "integer"
+      },
+      "include_schema": {
+       "default": false,
+       "title": "Include Schema",
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "name"
+     ],
+     "title": "PreviewDatasetRequest",
+     "type": "object"
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "description": "Return a quick profile\u2014row/column counts and basic stats\u2014when the user wants a dataset \u2018summary\u2019 or \u2018overview\u2019.",
+    "name": "summarize_dataset",
+    "parameters": {
+     "description": "Request to get summary of a dataset.\n\nAttributes:\n    name: Name of the dataset to summarize.",
+     "properties": {
+      "name": {
+       "title": "Name",
+       "type": "string"
+      }
+     },
+     "required": [
+      "name"
+     ],
+     "title": "GetDatasetSummaryRequest",
+     "type": "object"
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "description": "Run an SQL query to filter, aggregate, or compute metrics such as \u2018total sales\u2019 or \u2018average by month\u2019.",
+    "name": "query_dataset",
+    "parameters": {
+     "$defs": {
+      "QueryLanguage": {
+       "enum": [
+        "sql",
+        "pandas_query"
+       ],
+       "title": "QueryLanguage",
+       "type": "string"
+      }
+     },
+     "description": "Request to execute a query on one or more datasets.\n\nAttributes:\n    query_language: Language used for querying ('sql', 'pandas_query', etc.).\n    query_string: The query to execute.\n    input_datasets: Mapping from query table names to dataset names.\n    output_dataset_name: Optional name to save the result as a new dataset.\n    explain: If True, return an explanation or query plan.",
+     "properties": {
+      "query_language": {
+       "$ref": "#/$defs/QueryLanguage",
+       "default": "sql"
+      },
+      "query_string": {
+       "title": "Query String",
+       "type": "string"
+      },
+      "input_datasets": {
+       "additionalProperties": {
+        "type": "string"
+       },
+       "title": "Input Datasets",
+       "type": "object"
+      },
+      "output_dataset_name": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Output Dataset Name"
+      },
+      "explain": {
+       "default": false,
+       "title": "Explain",
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "query_string",
+      "input_datasets"
+     ],
+     "title": "QueryExecutionRequest",
+     "type": "object"
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "description": "Apply structural or type transformations (filter rows, drop/rename columns, convert data types, forward-fill, etc.).",
+    "name": "transform_dataset",
+    "parameters": {
+     "$defs": {
+      "DropColumnsTransformation": {
+       "description": "Drop specified columns from a dataset.\n\nAttributes:\n    columns: List of column names to drop",
+       "properties": {
+        "op": {
+         "const": "drop_columns",
+         "default": "drop_columns",
+         "title": "Op",
+         "type": "string"
+        },
+        "columns": {
+         "items": {
+          "type": "string"
+         },
+         "title": "Columns",
+         "type": "array"
+        }
+       },
+       "required": [
+        "columns"
+       ],
+       "title": "DropColumnsTransformation",
+       "type": "object"
+      },
+      "FFillTransformation": {
+       "description": "Forward-fill missing values in specified columns.\n\nAttributes:\n    columns: List of column names to forward-fill, or \"all\" for all columns",
+       "properties": {
+        "op": {
+         "const": "ffill",
+         "default": "ffill",
+         "title": "Op",
+         "type": "string"
+        },
+        "columns": {
+         "anyOf": [
+          {
+           "items": {
+            "type": "string"
+           },
+           "type": "array"
+          },
+          {
+           "const": "all",
+           "type": "string"
+          }
+         ],
+         "title": "Columns"
+        }
+       },
+       "required": [
+        "columns"
+       ],
+       "title": "FFillTransformation",
+       "type": "object"
+      },
+      "FilterTransformation": {
+       "description": "Filter rows in a dataset based on a boolean expression.\n\nAttributes:\n    expr: Boolean expression used to filter rows (e.g., \"age > 30\")",
+       "properties": {
+        "op": {
+         "const": "filter",
+         "default": "filter",
+         "title": "Op",
+         "type": "string"
+        },
+        "expr": {
+         "title": "Expr",
+         "type": "string"
+        }
+       },
+       "required": [
+        "expr"
+       ],
+       "title": "FilterTransformation",
+       "type": "object"
+      },
+      "JsonValue": {},
+      "RenameColumnTransformation": {
+       "description": "Rename a single column in a dataset.\n\nAttributes:\n    old_name: Current name of the column\n    new_name: New name for the column",
+       "properties": {
+        "op": {
+         "const": "rename_column",
+         "default": "rename_column",
+         "title": "Op",
+         "type": "string"
+        },
+        "old_name": {
+         "title": "Old Name",
+         "type": "string"
+        },
+        "new_name": {
+         "title": "New Name",
+         "type": "string"
+        }
+       },
+       "required": [
+        "old_name",
+        "new_name"
+       ],
+       "title": "RenameColumnTransformation",
+       "type": "object"
+      },
+      "RenameColumnsTransformation": {
+       "description": "Rename multiple columns in a dataset.\n\nAttributes:\n    columns: Dictionary mapping old column names to new column names",
+       "properties": {
+        "op": {
+         "const": "rename_columns",
+         "default": "rename_columns",
+         "title": "Op",
+         "type": "string"
+        },
+        "columns": {
+         "additionalProperties": {
+          "type": "string"
+         },
+         "title": "Columns",
+         "type": "object"
+        }
+       },
+       "required": [
+        "columns"
+       ],
+       "title": "RenameColumnsTransformation",
+       "type": "object"
+      },
+      "ToDatetimeTransformation": {
+       "description": "Convert columns to datetime type.\n\nAttributes:\n    columns: List of column names to convert to datetime\n    format: Optional datetime format string (e.g., \"%Y-%m-%d\")",
+       "properties": {
+        "op": {
+         "const": "to_datetime",
+         "default": "to_datetime",
+         "title": "Op",
+         "type": "string"
+        },
+        "columns": {
+         "items": {
+          "type": "string"
+         },
+         "title": "Columns",
+         "type": "array"
+        },
+        "format": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "default": null,
+         "title": "Format"
+        }
+       },
+       "required": [
+        "columns"
+       ],
+       "title": "ToDatetimeTransformation",
+       "type": "object"
+      },
+      "ToNumericTransformation": {
+       "description": "Convert columns to numeric type.\n\nAttributes:\n    columns: List of column names to convert to numeric\n    errors: How to handle errors ('raise', 'coerce', or 'ignore')",
+       "properties": {
+        "op": {
+         "const": "to_numeric",
+         "default": "to_numeric",
+         "title": "Op",
+         "type": "string"
+        },
+        "columns": {
+         "items": {
+          "type": "string"
+         },
+         "title": "Columns",
+         "type": "array"
+        },
+        "errors": {
+         "default": "coerce",
+         "enum": [
+          "raise",
+          "coerce",
+          "ignore"
+         ],
+         "title": "Errors",
+         "type": "string"
+        }
+       },
+       "required": [
+        "columns"
+       ],
+       "title": "ToNumericTransformation",
+       "type": "object"
+      },
+      "UniqueValuesTransformation": {
+       "description": "Extract unique values from specified columns.\n\nAttributes:\n    columns: List of column names to extract unique values from\n    limit: Optional maximum number of unique values to return",
+       "properties": {
+        "op": {
+         "const": "unique_values",
+         "default": "unique_values",
+         "title": "Op",
+         "type": "string"
+        },
+        "columns": {
+         "items": {
+          "type": "string"
+         },
+         "title": "Columns",
+         "type": "array"
+        },
+        "limit": {
+         "anyOf": [
+          {
+           "type": "integer"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "default": 1000,
+         "title": "Limit"
+        }
+       },
+       "required": [
+        "columns"
+       ],
+       "title": "UniqueValuesTransformation",
+       "type": "object"
+      },
+      "ValueCountsTransformation": {
+       "description": "Get value counts for specified columns.\n\nAttributes:\n    columns: List of column names to get value counts for\n    normalize: If True, return proportions instead of counts\n    max_unique_values: Maximum number of unique values to return",
+       "properties": {
+        "op": {
+         "const": "value_counts",
+         "default": "value_counts",
+         "title": "Op",
+         "type": "string"
+        },
+        "columns": {
+         "items": {
+          "type": "string"
+         },
+         "title": "Columns",
+         "type": "array"
+        },
+        "normalize": {
+         "default": false,
+         "title": "Normalize",
+         "type": "boolean"
+        },
+        "max_unique_values": {
+         "default": 50,
+         "title": "Max Unique Values",
+         "type": "integer"
+        }
+       },
+       "required": [
+        "columns"
+       ],
+       "title": "ValueCountsTransformation",
+       "type": "object"
+      }
+     },
+     "description": "Request to apply a series of transformations to a dataset.\n\nAttributes:\n    name: The name of the dataset to transform.\n    xformed_name: Optional custom name for the transformed dataset.\n    transformations: List of transformation commands.",
+     "properties": {
+      "name": {
+       "title": "Name",
+       "type": "string"
+      },
+      "xformed_name": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Xformed Name"
+      },
+      "transformations": {
+       "items": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/FilterTransformation"
+         },
+         {
+          "$ref": "#/$defs/DropColumnsTransformation"
+         },
+         {
+          "$ref": "#/$defs/RenameColumnsTransformation"
+         },
+         {
+          "$ref": "#/$defs/RenameColumnTransformation"
+         },
+         {
+          "$ref": "#/$defs/FFillTransformation"
+         },
+         {
+          "$ref": "#/$defs/ToDatetimeTransformation"
+         },
+         {
+          "$ref": "#/$defs/ToNumericTransformation"
+         },
+         {
+          "$ref": "#/$defs/UniqueValuesTransformation"
+         },
+         {
+          "$ref": "#/$defs/ValueCountsTransformation"
+         },
+         {
+          "type": "string"
+         },
+         {
+          "additionalProperties": {
+           "$ref": "#/$defs/JsonValue"
+          },
+          "type": "object"
+         }
+        ]
+       },
+       "title": "Transformations",
+       "type": "array"
+      }
+     },
+     "required": [
+      "name",
+      "transformations"
+     ],
+     "title": "TransformDatasetRequest",
+     "type": "object"
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "description": "Produce descriptive statistics (count, mean, quartiles) for numeric\u2014and optionally categorical\u2014columns.",
+    "name": "describe_dataset",
+    "parameters": {
+     "description": "Request to get descriptive statistics for a dataset.\n\nAttributes:\n    name: Name of the dataset.\n    columns: Optional list of specific columns to summarize.\n    include_categoricals: If True, include categorical variables in the summary.",
+     "properties": {
+      "name": {
+       "title": "Name",
+       "type": "string"
+      },
+      "columns": {
+       "anyOf": [
+        {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Columns"
+      },
+      "include_categoricals": {
+       "default": true,
+       "title": "Include Categoricals",
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "name"
+     ],
+     "title": "GetDescriptiveStatisticsRequest",
+     "type": "object"
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "description": "SQL-style join of two datasets on a key when the user wants to \u2018merge\u2019 or \u2018combine\u2019 data.",
+    "name": "join_datasets",
+    "parameters": {
+     "description": "Request to join two datasets.\n\nAttributes:\n    left_name: Name of the left dataset.\n    right_name: Name of the right dataset.\n    on: The column name to join on.\n    how: Type of join ('inner', 'left', 'right', 'outer').\n    joined_name: Optional custom name for the joined dataset.",
+     "properties": {
+      "left_name": {
+       "title": "Left Name",
+       "type": "string"
+      },
+      "right_name": {
+       "title": "Right Name",
+       "type": "string"
+      },
+      "on": {
+       "title": "On",
+       "type": "string"
+      },
+      "how": {
+       "default": "inner",
+       "title": "How",
+       "type": "string"
+      },
+      "joined_name": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Joined Name"
+      }
+     },
+     "required": [
+      "left_name",
+      "right_name",
+      "on"
+     ],
+     "title": "JoinDatasetsRequest",
+     "type": "object"
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "description": "Return the list of all datasets currently loaded in memory.",
+    "name": "list_datasets",
+    "parameters": {
+     "description": "Request to list all currently loaded datasets.\n\nAttributes:\n    command: Command to execute (e.g., 'list_datasets').",
+     "properties": {
+      "command": {
+       "default": "list_datasets",
+       "title": "Command",
+       "type": "string"
+      }
+     },
+     "title": "ListDatasetsRequest",
+     "type": "object"
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "description": "Return the column names and data types for a dataset.",
+    "name": "get_schema",
+    "parameters": {
+     "description": "Request to get schema for a dataset.\n\nAttributes:\n    name: Name of the dataset to get schema for.",
+     "properties": {
+      "name": {
+       "title": "Name",
+       "type": "string"
+      }
+     },
+     "required": [
+      "name"
+     ],
+     "title": "GetSchemaRequest",
+     "type": "object"
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "description": "Perform common cleaning steps (drop NAs, handle outliers, impute, etc.) according to a strategy dictionary.",
+    "name": "clean_dataset",
+    "parameters": {
+     "description": "Request to clean a dataset.\n\nAttributes:\n    name: Name of the dataset to clean.\n    strategy: Dictionary of cleaning operations (e.g., {'dropna': True}).\n    cleaned_name: Optional custom name for the cleaned dataset.",
+     "properties": {
+      "name": {
+       "title": "Name",
+       "type": "string"
+      },
+      "strategy": {
+       "additionalProperties": true,
+       "title": "Strategy",
+       "type": "object"
+      },
+      "cleaned_name": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Cleaned Name"
+      }
+     },
+     "required": [
+      "name",
+      "strategy"
+     ],
+     "title": "CleanDatasetRequest",
+     "type": "object"
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "description": "Return counts or proportions for each unique value in a column.",
+    "name": "value_counts",
+    "parameters": {
+     "description": "Request to get value counts for a specific column in a dataset.\n\nAttributes:\n    name: Name of the dataset.\n    column: Column name to get value counts for.\n    normalize: If True, return proportions instead of counts.",
+     "properties": {
+      "name": {
+       "title": "Name",
+       "type": "string"
+      },
+      "column": {
+       "title": "Column",
+       "type": "string"
+      },
+      "normalize": {
+       "default": false,
+       "title": "Normalize",
+       "type": "boolean"
+      },
+      "max_unique_values": {
+       "default": 50,
+       "title": "Max Unique Values",
+       "type": "integer"
+      }
+     },
+     "required": [
+      "name",
+      "column"
+     ],
+     "title": "ValueCountsRequest",
+     "type": "object"
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "description": "Compute Pearson, Kendall, or Spearman correlations between numeric columns.",
+    "name": "correlation_matrix",
+    "parameters": {
+     "description": "Request to get correlation matrix for a dataset.\n\nAttributes:\n    name: Name of the dataset.\n    method: Correlation method ('pearson', 'kendall', 'spearman').\n    min_periods: Minimum number of observations required for each pair of columns.",
+     "properties": {
+      "name": {
+       "title": "Name",
+       "type": "string"
+      },
+      "method": {
+       "default": "pearson",
+       "title": "Method",
+       "type": "string"
+      },
+      "min_periods": {
+       "default": 1,
+       "title": "Min Periods",
+       "type": "integer"
+      },
+      "columns": {
+       "anyOf": [
+        {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Columns"
+      }
+     },
+     "required": [
+      "name"
+     ],
+     "title": "CorrelationMatrixRequest",
+     "type": "object"
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "description": "Pose one clarifying question if a required parameter is missing or ambiguous.",
+    "name": "ask_user",
+    "parameters": {
+     "description": "Simple class for user confirmation questions.",
+     "properties": {
+      "question": {
+       "title": "Question",
+       "type": "string"
+      }
+     },
+     "required": [
+      "question"
+     ],
+     "title": "AskUserRequest",
+     "type": "object"
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "description": "Load a file from the filesystem as a dataset for analysis.",
+    "name": "load_file",
+    "parameters": {
+     "description": "Request to load a file as a dataset.",
+     "properties": {
+      "filename": {
+       "description": "Path to the file to load.",
+       "title": "Filename",
+       "type": "string"
+      },
+      "dataset_name": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "description": "Name to give the dataset. Defaults to filename.",
+       "title": "Dataset Name"
+      }
+     },
+     "required": [
+      "filename"
+     ],
+     "title": "LoadFileRequest",
+     "type": "object"
+    }
+   }
+  }
+ ]
+}

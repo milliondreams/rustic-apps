@@ -2,7 +2,7 @@
 # folder into a .rustic package.
 schema: 2
 id: ai.rustic.llm-council
-version: 8.0.1
+version: 8.1.0
 publisher: Rustic AI
 created: 2026-01-31
 listing:
@@ -23,6 +23,11 @@ listing:
     - critical thinking
     - decision support
     - multi-model
+  release_notes: |
+    Start a chat from a preset: get a balanced view, weigh a business or
+    personal decision, review a draft, or stress-test an idea. The launch form
+    is grouped by member, with each member's instructions beside its model,
+    and the Chair's answer follows its instructions instead of a long summary.
 engines:
   forge: ">=0.10.0"
 
@@ -34,6 +39,8 @@ blueprint:
     - Is it better to pursue something you're passionate about or something you're good at?
     - What are some widely accepted measures of success that might actually be misleading?
     - When making an important decision, is it better to trust experience, data, or intuition?
+  launch_question: What should the council help you do?
+  launch_presets: !include blueprint/launch-presets.yaml
 
 # Implementations the app suggests for its needs; Studio offers them first
 # when a need isn't bound yet. A launch field may pick another model.

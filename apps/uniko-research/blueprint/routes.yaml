@@ -31,7 +31,22 @@ steps:
       handler: !code routes/02-question-context-agent-chatcompletionerror.jsonata
     guild_state_update:
       update_format: json-merge-patch
-      state_update: !code routes/02-question-context-agent-chatcompletionerror-guild-state.jsonata
+      state_update: !code routes/01-question-context-agent-chatcompletionresponse-guild-state.jsonata
+    process_status: error
+  # A model that doesn't resolve, or a processor that raises, reaches the
+  # guild as a core ErrorMessage; these routes end the question with a message.
+  - agent:
+      id: question_context_agent
+      name: Question Interpreter
+    message_format: rustic_ai.core.agents.commons.message_formats.ErrorMessage
+    destination: null
+    route_times: -1
+    transformer:
+      style: content_based_router
+      handler: !code routes/02-question-context-agent-errormessage.jsonata
+    guild_state_update:
+      update_format: json-merge-patch
+      state_update: !code routes/01-question-context-agent-chatcompletionresponse-guild-state.jsonata
     process_status: error
   - agent:
       id: memory_agent
@@ -68,14 +83,14 @@ steps:
       id: memory_agent
       name: Knowledge Base
     message_format: rustic_ai.uniko_agent.models.RecallResponse
-    destination:
-      topics: user_message_broadcast
-      recipient_list: []
-      priority: null
+    destination: null
     route_times: -1
     transformer:
       style: content_based_router
       handler: !code routes/06-memory-agent-recallresponse.jsonata
+    guild_state_update:
+      update_format: json-merge-patch
+      state_update: !code routes/01-question-context-agent-chatcompletionresponse-guild-state.jsonata
     process_status: completed
   - agent:
       name: Research Gateway
@@ -107,7 +122,7 @@ steps:
       handler: !code routes/09-query-agent-chatcompletionresponse.jsonata
     guild_state_update:
       update_format: json-merge-patch
-      state_update: !code routes/09-query-agent-chatcompletionresponse-guild-state.jsonata
+      state_update: !code routes/01-question-context-agent-chatcompletionresponse-guild-state.jsonata
   - agent:
       name: Search Planner
     message_format: rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionError
@@ -117,7 +132,19 @@ steps:
       handler: !code routes/10-query-agent-chatcompletionerror.jsonata
     guild_state_update:
       update_format: json-merge-patch
-      state_update: !code routes/09-query-agent-chatcompletionresponse-guild-state.jsonata
+      state_update: !code routes/01-question-context-agent-chatcompletionresponse-guild-state.jsonata
+    process_status: error
+  - agent:
+      name: Search Planner
+    message_format: rustic_ai.core.agents.commons.message_formats.ErrorMessage
+    destination: null
+    route_times: -1
+    transformer:
+      style: content_based_router
+      handler: !code routes/10-query-agent-errormessage.jsonata
+    guild_state_update:
+      update_format: json-merge-patch
+      state_update: !code routes/01-question-context-agent-chatcompletionresponse-guild-state.jsonata
     process_status: error
   - agent:
       name: Search Dispatcher
@@ -174,6 +201,9 @@ steps:
     transformer:
       style: content_based_router
       handler: !code routes/16-web-scraper-agent-errormessage.jsonata
+    guild_state_update:
+      update_format: json-merge-patch
+      state_update: !code routes/01-question-context-agent-chatcompletionresponse-guild-state.jsonata
   - agent:
       name: Web Reader
     message_format: rustic_ai.core.agents.commons.media.MediaLink
@@ -193,10 +223,7 @@ steps:
   - agent:
       name: Knowledge Base
     message_format: rustic_ai.uniko_agent.models.MemoryAgentError
-    destination:
-      topics: user_message_broadcast
-      recipient_list: []
-      priority: null
+    destination: null
     route_times: -1
     transformer:
       style: content_based_router
@@ -215,10 +242,7 @@ steps:
   - agent:
       name: Knowledge Base
     message_format: rustic_ai.core.agents.commons.message_formats.ErrorMessage
-    destination:
-      topics: user_message_broadcast
-      recipient_list: []
-      priority: null
+    destination: null
     route_times: -1
     transformer:
       style: content_based_router
@@ -258,6 +282,9 @@ steps:
     transformer:
       style: content_based_router
       handler: !code routes/25-research-completion-barrier-aggregatedmessages.jsonata
+    guild_state_update:
+      update_format: json-merge-patch
+      state_update: !code routes/01-question-context-agent-chatcompletionresponse-guild-state.jsonata
   - agent:
       name: Knowledge Base
     message_format: rustic_ai.uniko_agent.models.RecallResponse
@@ -291,7 +318,7 @@ steps:
       handler: !code routes/28-memory-agent-recallresponse.jsonata
     guild_state_update:
       update_format: json-merge-patch
-      state_update: !code routes/09-query-agent-chatcompletionresponse-guild-state.jsonata
+      state_update: !code routes/01-question-context-agent-chatcompletionresponse-guild-state.jsonata
     process_status: completed
   - agent:
       name: Research Analyst
@@ -303,7 +330,7 @@ steps:
       handler: !code routes/29-synthesis-agent-chatcompletionresponse.jsonata
     guild_state_update:
       update_format: json-merge-patch
-      state_update: !code routes/29-synthesis-agent-chatcompletionresponse-guild-state.jsonata
+      state_update: !code routes/01-question-context-agent-chatcompletionresponse-guild-state.jsonata
   - agent:
       name: Research Analyst
     route_times: -1
@@ -327,6 +354,18 @@ steps:
     transformer:
       style: content_based_router
       handler: !code routes/31-synthesis-agent-chatcompletionerror.jsonata
+    guild_state_update:
+      update_format: json-merge-patch
+      state_update: !code routes/01-question-context-agent-chatcompletionresponse-guild-state.jsonata
+    process_status: error
+  - agent:
+      name: Research Analyst
+    message_format: rustic_ai.core.agents.commons.message_formats.ErrorMessage
+    destination: null
+    route_times: -1
+    transformer:
+      style: content_based_router
+      handler: !code routes/31-synthesis-agent-errormessage.jsonata
     guild_state_update:
       update_format: json-merge-patch
       state_update: !code routes/01-question-context-agent-chatcompletionresponse-guild-state.jsonata

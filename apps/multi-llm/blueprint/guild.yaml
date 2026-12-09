@@ -1,16 +1,15 @@
 # The guild spec. Values in {{double braces}} come from the launch form.
 name: Model Explorer
 description: Compare responses from different AI models in one conversation and discover which works best for you.
-properties:
-  conversation_history_size: 10
+# Each model keeps its own conversation (QueueBasedMemoriesStore), so the
+# user proxy sends no message-chain history.
+properties: {}
 configuration_schema: !include launch-form.yaml
 configuration:
   model_1_name: Model 1
-  model_1_system_prompt: Answer the user's request clearly. You are one of several models in a multi-model
-    comparison.
+  model_1_system_prompt: Answer the user's request clearly.
   model_2_name: Model 2
-  model_2_system_prompt: Answer the user's request clearly. You are one of several models in a multi-model
-    comparison.
+  model_2_system_prompt: Answer the user's request clearly.
 dependency_map: {}
 agents:
   - !include agents/model-agent-1.yaml

@@ -1,1 +1,34 @@
-($raw := $.payload.choices[0].message.content; $lexical := $type($raw)="string" and $length($raw)<=5000 and $exists($match($raw,/^\s*\{\s*"strategy"\s*:\s*"(?:[^"\x5c\x00-\x1f]|\x5c(?:["\/bfnrt]|\x5c|u[0-9a-fA-F]{4}))*"\s*,\s*"queries"\s*:\s*\[\s*"(?:[^"\x5c\x00-\x1f]|\x5c(?:["\/bfnrt]|\x5c|u[0-9a-fA-F]{4}))*"\s*,\s*"(?:[^"\x5c\x00-\x1f]|\x5c(?:["\/bfnrt]|\x5c|u[0-9a-fA-F]{4}))*"\s*\]\s*\}\s*$/)); $result := $lexical ? $eval($raw) : {}; $queries := [$map($result.queries,function($q){$trim($q)})]; $normalized := [$map($queries,function($q){$lowercase($q)})]; $prior := [$map($.context.previous_queries,function($q){$lowercase($trim($q))})]; $fresh := $filter($normalized,function($q){$not($q in $prior)}); $valid := $.payload.choices[0].finish_reason="stop" and $count($keys($result))=2 and $length($trim($result.strategy))>0 and $length($result.strategy)<=500 and $count($queries)=2 and $count($normalized[$length($)>0])=2 and $count($distinct($normalized))=2 and $count($fresh)=2 and $count($queries[$length($)<=500])=2; $run := $.context.request_id & ":research:" & $string($.context.search_attempt); $valid ? {"topics":"splitter_agent","format":"generic_json","payload":{"queries":$map($queries,function($q,$i){ ($batch := $run & ":batch:" & $string($i); {"search_query":{"id":$batch,"query":$q,"engine":"google","num":1},"batch_id":$batch}) })},"context":$merge([$.context,{"research_run_id":$run,"expected_batches":2,"previous_queries":$append($.context.previous_queries,$queries),"search_strategy":$result.strategy}])} : {"topics":"user_message_broadcast","format":"rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionResponse","payload":{"choices":[{"message":{"role":"assistant","content":"The Query Model could not produce two new search queries. Check the selected model and try again."},"finish_reason":"stop"}]},"process_status":"error"})
+/* The Search Planner's two queries fan out through the splitter, three
+   results each. A reply that isn't exactly two new queries gets one
+   correction through the Retry Relay, naming any repeated query; a second
+   failure ends the question (or answers another app's request). */
+(
+  $raw := $.payload.choices[0].message.content;
+  $lexical := $type($raw)="string" and $length($raw)<=5000 and $exists($match($raw,/^\s*\{\s*"strategy"\s*:\s*"(?:[^"\x5c\x00-\x1f]|\x5c(?:["\/bfnrt]|\x5c|u[0-9a-fA-F]{4}))*"\s*,\s*"queries"\s*:\s*\[\s*"(?:[^"\x5c\x00-\x1f]|\x5c(?:["\/bfnrt]|\x5c|u[0-9a-fA-F]{4}))*"\s*,\s*"(?:[^"\x5c\x00-\x1f]|\x5c(?:["\/bfnrt]|\x5c|u[0-9a-fA-F]{4}))*"\s*\]\s*\}\s*$/));
+  $result := $lexical ? $eval($raw) : {};
+  $queries := [$map($result.queries,function($q){$trim($q)})];
+  $normalized := [$map($queries,function($q){$lowercase($q)})];
+  $prior := [$map($.context.previous_queries,function($q){$lowercase($trim($q))})];
+  $fresh := $filter($normalized,function($q){$not($q in $prior)});
+  $repeated := [$filter($queries,function($q){$lowercase($q) in $prior})];
+  $valid := $.payload.choices[0].finish_reason="stop" and $count($keys($result))=2 and $length($trim($result.strategy))>0 and $length($result.strategy)<=500 and $count($queries)=2 and $count($normalized[$length($)>0])=2 and $count($distinct($normalized))=2 and $count($fresh)=2 and $count($queries[$length($)<=500])=2;
+  $cleanContext := $sift($.context,function($v,$k){$not($k in ["query_attempt","query_request"])});
+  $run := $.context.request_id & ":research:" & $string($.context.search_attempt);
+  $request := $exists($.context.query_request) ? $.context.query_request : $.origin.payload;
+  $attempt := $exists($.context.query_attempt) ? $number($.context.query_attempt) : 0;
+  $Correction := function(){(
+    $problem := $count($repeated) > 0
+      ? "These queries repeat earlier ones: " & $join($repeated, " | ") & ". Write two queries that differ from every previous query."
+      : "Return exactly two different, non-empty queries.";
+    $messages := $append($request.messages,[{"role":"assistant","content":$substring($type($raw)="string" ? $raw : "",0,4000)},{"role":"user","content":"Your previous response failed validation. Correction attempt 1 of 1. " & $problem & " Return only a JSON object with exactly strategy and queries, in that order, with no markdown fences or commentary."}]);
+    {"topics":"research_retry","format":"rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionRequest","payload":$merge([$request,{"messages":$messages}]),"process_status":"running","context":$merge([$.context,{"query_attempt":1,"query_request":$request,"retry_topic":"query_agent"}])}
+  )};
+  $failure := "The Search Planner's model could not produce two new search queries. Check the Search Planner's model and try again.";
+  $valid
+    ? {"topics":"splitter_agent","format":"generic_json","payload":{"queries":$map($queries,function($q,$i){ ($batch := $run & ":batch:" & $string($i); {"search_query":{"id":$batch,"query":$q,"engine":"google","num":3},"batch_id":$batch}) })},"context":$merge([$cleanContext,{"research_run_id":$run,"expected_batches":2,"previous_queries":$append($.context.previous_queries,$queries),"attempt_queries":$queries,"search_strategy":$result.strategy}])}
+    : ($attempt = 0 and $exists($request.messages))
+      ? $Correction()
+      : ($.context.workflow_kind = "gateway_research"
+        ? {"topics":"outbound","format":"rustic_ai.showcase.uniko_research.ResearchResults","payload":{"correlation_id":$.context.correlation_id,"answer":$failure,"success":false},"process_status":"error","context":$cleanContext}
+        : {"topics":"user_message_broadcast","format":"rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionResponse","payload":{"choices":[{"message":{"role":"assistant","content":$failure},"finish_reason":"stop"}]},"process_status":"error","context":$cleanContext})
+)

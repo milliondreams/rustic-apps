@@ -1,8 +1,8 @@
 ## Let the debate begin
 
-Choose a topic and watch your debaters present their arguments, challenge each other's reasoning, and defend their positions.
+Choose a topic and send it: your first message starts the debate. Your debaters take five turns each, presenting their arguments, challenging each other's reasoning and defending their positions.
 
-You might find yourself reconsidering what you thought you knew.
+Wait for the debate to finish before sending a new topic. A message sent during a debate starts a second debate beside the first.
 
 Add a Google Fact Check API key at launch to have their claims checked against published fact-checks.
 

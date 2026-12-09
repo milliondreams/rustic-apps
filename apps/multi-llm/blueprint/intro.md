@@ -2,8 +2,8 @@
 
 Ask a question, and both models will respond independently. Compare their answers and discover what each does well.
 
-Ask a specific model: Tag it with @.
+Ask one agent only: Tag an agent by its name with @.
 
-Add a model: Use `/add-agent` to bring another model into the conversation. Tag it whenever you want its help.
+Add an agent: Use `/add-agent` to add an agent that uses one of the models picked under "Models to add later" when this chat started. Tag it whenever you want its help.
 
 Try one of the questions below, or ask your own.

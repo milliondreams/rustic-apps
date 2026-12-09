@@ -12,12 +12,14 @@ entries:
   class_name: rustic_ai.playwright.agent.PlaywrightScraperAgent
   description: Headless browser scraping agent
   runtime: uvx
-  package: rusticai-playwright==1.5.1
+  # 1.6.0 (unpublished): saves PDFs by their content type.
+  package: rusticai-playwright==1.6.0
 - id: WebSearchAgent
   class_name: rustic_ai.serpapi.search.WebSearchAgent
   description: Web search through the selected search provider
   runtime: uvx
-  package: rusticai-serpapi[local]==1.5.2
+  # 1.5.3 (unpublished): keeps SerpAPI results without a snippet.
+  package: rusticai-serpapi[local]==1.5.3
 - id: MemoryAgent
   class_name: rustic_ai.uniko_agent.agent.MemoryAgent
   description: Memory and knowledge management agent
