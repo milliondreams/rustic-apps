@@ -28,6 +28,7 @@ listing:
     personal decision, review a draft, or stress-test an idea. The launch form
     is grouped by member, with each member's instructions beside its model,
     and the Chair's answer follows its instructions instead of a long summary.
+    Members' replies are limited to 2,048 tokens and the Chair's to 3,072.
 engines:
   forge: ">=0.10.1"
 

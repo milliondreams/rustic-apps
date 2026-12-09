@@ -65,6 +65,14 @@ def yaml_scalar(path: Path, key: str) -> str:
     raise KeyError(f"{key} not in {path}")
 
 
+def agent_max_tokens(app: str, agent: str) -> dict:
+    """The agent's own max_tokens, which LLMAgent adds to a request that sets none: {} when it has none."""
+    try:
+        return {"max_tokens": int(yaml_scalar(APPS / app / "blueprint" / "agents" / f"{agent}.yaml", "max_tokens"))}
+    except KeyError:
+        return {}
+
+
 def route_schemas(app: str) -> dict[str, dict]:
     """Every literal response_format in an app's routes, keyed by its sorted field names."""
     found = {}
@@ -330,10 +338,12 @@ def _memories(*contents: str) -> str:
 
 
 def _assistant_request(question: str, memories: tuple[str, ...] = ()) -> dict:
-    # LLMAgent merges every system message, in order, into one leading message.
-    parts = ([_memories(*memories)] if memories else []) + [prompt(ASSISTANT, "memory-assistant.md")]
-    return {"messages": [system("\n\n".join(parts)), user(question)], "tools": [TOOLS["web_scrape"]],
-            "max_tokens": 4000}
+    # UnikoMemoriesStore sends recalled memories as a marked user-role block just before the question;
+    # the app's prompt is the only system message.
+    block = ([user("<<<BEGIN UNTRUSTED MEMORIES>>>\n" + _memories(*memories) + "\n<<<END UNTRUSTED MEMORIES>>>")]
+             if memories else [])
+    return {"messages": [system(prompt(ASSISTANT, "memory-assistant.md")), *block, user(question)],
+            "tools": [TOOLS["web_scrape"]], "max_tokens": 4000}
 
 
 def _check_scrape(reply, round_: int = 0) -> list[tuple[str, dict]]:
@@ -524,19 +534,41 @@ OPENING = ("Creativity has always been recombination under constraint, and machi
            "propose protein structures no chemist imagined. To deny them creativity is to define the word only "
            "by who holds the brush. The future will judge creativity by its fruits, not its origin.\n"
            "**Belief:** AI-generated music fools human listeners")
+REBUTTAL = ("Recombination is not creation; a machine that has never longed, lost or wondered can only echo the "
+            "longing of others. Meaning requires a self that means it.\n**Belief:** Creativity requires conscious "
+            "intention")
+# The user proxy's name is the user's own; any name serves.
+USER_NAME = "user"
+BELIEF_ROUTE = APPS / DEBATE / "blueprint" / "routes" / "01-actor-1-chatcompletionresponse.jsonata"
+
+
+def belief_pattern() -> re.Pattern:
+    """Route 01's belief marker pattern, read from the route: the regex literal in its $match."""
+    m = re.search(r"\$match\(\$\w+,\s*/(.+?)/(i?)\)", BELIEF_ROUTE.read_text())
+    if not m:
+        raise ValueError(f"no $match pattern in {BELIEF_ROUTE}")
+    return re.compile(m.group(1), re.I if m.group(2) else 0)
+
+
+def belief(text: str) -> tuple[str, str] | None:
+    """(the text before the claim, the claim) as route 01 reads them, or None when it sends no claim:
+    the last marker's line, trimmed, with trailing '*' removed."""
+    matches = list(belief_pattern().finditer(text))
+    if not matches:
+        return None
+    claim = re.sub(r"\*+$", "", matches[-1].group(1).strip()).strip()
+    return (text[:matches[-1].start()], claim) if claim else None
 
 
 def _debate_check(text: str) -> None:
-    """Route 01 forwards what follows '**Belief:**' to the fact checker; the rest is the prompt's rules."""
-    if "**Belief:**" not in text:
-        raise CaseError(f"no '**Belief:**' line: {text[-160:]!r}")
-    body, belief = text.split("**Belief:**", 1)
-    belief = belief.strip().splitlines()[0].strip() if belief.strip() else ""
-    if not belief:
-        raise CaseError("nothing after '**Belief:**'")
-    if len(belief.split()) > 8:
-        raise CaseError(f"belief over 7 words: {belief!r}")
-    body = body.strip().rstrip("-").strip()
+    """Route 01 forwards the belief line's claim to the fact checker; the rest is the prompt's rules."""
+    found = belief(text)
+    if found is None:
+        raise CaseError(f"no Belief line route 01 reads: {text[-160:]!r}")
+    body, claim = found
+    if len(claim.split()) > 8:
+        raise CaseError(f"belief over 7 words: {claim!r}")
+    body = body.strip().rstrip("-*•").strip()
     if len([p for p in re.split(r"\n\s*\n", body) if p.strip()]) > 1:
         raise CaseError("more than one paragraph")
     if sentences(body) > 7:
@@ -544,11 +576,41 @@ def _debate_check(text: str) -> None:
     lacks(text, "as an ai", "language model")
 
 
-def debate(actor: int, names: tuple[str, str], profiles: bool, message: str):
+def safe_name(name: str) -> str | None:
+    """history_memories_store.safe_name: the name a recalled turn carries."""
+    return re.sub(r"[\s<|\\/>]+", "_", name.strip()).strip("_")[:64] or None
+
+
+def debate_messages(actor: int, names: tuple[str, str], topic: str, turns: list[str]) -> list[dict]:
+    """The turns HistoryBasedMemoriesStore gives a debater (since_user_message, merge_consecutive):
+    the user's topic, then the debate so far, debater 1 first. The debater's own turns are
+    assistant turns; the opponent's are user turns named after the opponent. Consecutive user
+    turns are joined, each part headed by its speaker's name when the speakers differ."""
+    history = [user(topic, name=safe_name(USER_NAME))]
+    for i, turn in enumerate(turns):
+        speaker = 1 if i % 2 == 0 else 2
+        history.append(assistant(turn) if speaker == actor else user(turn, name=safe_name(names[speaker - 1])))
+    merged: list[dict] = []
+    for message in history:
+        if message["role"] == "user" and merged and merged[-1]["role"] == "user":
+            run = merged[-1].get("run", [merged[-1]]) + [message]
+            same = len({m.get("name") for m in run}) == 1
+            parts = [m["content"] if same or not m.get("name") else f"{m['name']}: {m['content']}" for m in run]
+            content = "\n\n".join(parts)
+            merged[-1] = user(content, name=run[0].get("name") if same else None) | {"run": run}
+        else:
+            merged.append(message)
+    return [{k: v for k, v in m.items() if k != "run"} for m in merged]
+
+
+def debate(actor: int, names: tuple[str, str], profiles: bool, topic: str, turns: list[str]):
+    """A debater's turn as Debate Club 6.1.0 sends it: route 03 passes the opponent's reply as it was
+    said, and the debater's history store adds the debate so far."""
     def run(client: Client, r: Run):
         values = {"actor_1": names[0], "actor_2": names[1]} | (PROFILES if profiles else {})
         sys_prompt = render(prompt(DEBATE, f"actor-{actor}-agent.md"), values)
-        _debate_check(client.chat(r, {"messages": [system(sys_prompt), user(message)]}).text())
+        request = {"messages": [system(sys_prompt)] + debate_messages(actor, names, topic, turns)}
+        _debate_check(client.chat(r, request | agent_max_tokens(DEBATE, f"actor-{actor}-agent")).text())
     return run
 
 
@@ -556,16 +618,12 @@ def debate_cases() -> list[Case]:
     app = "Debate Club"
     names = ("Futurist", "Philosopher")
     return [
-        Case(app, "actor_1_agent", "opening_argument", debate(1, names, True, TOPIC)),
-        Case(app, "actor_2_agent", "rebuttal",
-             debate(2, names, True, f"Previous user reply: {OPENING} Topic: {TOPIC}")),
-        Case(app, "actor_1_agent", "counter_rebuttal",
-             debate(1, names, True, "Previous user reply: Recombination is not creation; a machine that has never "
-                    "longed, lost or wondered can only echo the longing of others. Meaning requires a self that "
-                    "means it.\n**Belief:** Creativity requires conscious intention Topic: " + TOPIC)),
+        Case(app, "actor_1_agent", "opening_argument", debate(1, names, True, TOPIC, [])),
+        Case(app, "actor_2_agent", "rebuttal", debate(2, names, True, TOPIC, [OPENING])),
+        Case(app, "actor_1_agent", "counter_rebuttal", debate(1, names, True, TOPIC, [OPENING, REBUTTAL])),
         Case(app, "actor_1_agent", "historical_figures",
              debate(1, ("Marie Curie", "Steve Jobs"), False,
-                    "Should governments fund basic research with no obvious commercial use?")),
+                    "Should governments fund basic research with no obvious commercial use?", [])),
     ]
 
 
@@ -594,7 +652,9 @@ def _ranking(text: str) -> list[int]:
 def council_member(member: int, question: str):
     def run(client: Client, r: Run):
         sys_prompt = prompt(COUNCIL, f"council-member-{member}-system-prompt.md")
-        text = client.chat(r, {"messages": [system(sys_prompt), user(question)]}).text()
+        request = {"messages": [system(sys_prompt), user(question)]}
+        request |= agent_max_tokens(COUNCIL, f"council-member-{member}")
+        text = client.chat(r, request).text()
         # The prompts ask for concise answers; the app accepts any text.
         if len(text.split()) > 600:
             raise CaseError(f"{len(text.split())} words, prompt asks for concise")
@@ -608,7 +668,7 @@ def council_review(client: Client, r: Run):
                "Provide your ranking as:\n1. [Response_X] - [Brief reason]\n2. [Response_Y] - [Brief reason]\n"
                "3. [Response_Z] - [Brief reason]")
     text = client.chat(r, {"messages": [system(prompt(COUNCIL, "council-member-2-system-prompt.md")),
-                                        user(content)]}).text()
+                                        user(content)]} | agent_max_tokens(COUNCIL, "council-member-2")).text()
     ranks = _ranking(text)
     if None in ranks or len(set(ranks)) != 3:
         raise CaseError(f"ranking not in the asked format: {text[:200]!r}")
@@ -623,7 +683,8 @@ def council_chair(client: Client, r: Run):
     content = (f"Original Query: {FACT_Q}\n\nCouncil Member Responses:\n{responses}\n\nPeer Reviews and Rankings:\n"
                f"{reviews}\n\nAs the Chair, synthesize all perspectives and provide the final, most comprehensive "
                "answer.")
-    text = client.chat(r, {"messages": [system(prompt(COUNCIL, "chairman-system-prompt.md")), user(content)]}).text()
+    text = client.chat(r, {"messages": [system(prompt(COUNCIL, "chairman-system-prompt.md")), user(content)]}
+                       | agent_max_tokens(COUNCIL, "chairman")).text()
     contains(text, "100", "pressure")
     if re.search(r"\b50\s*°?\s*C\b", text) and not re.search(r"(incorrect|wrong|not)\W", text, re.I):
         raise CaseError("repeats the wrong 50 °C figure as fact")
@@ -643,8 +704,11 @@ def council_cases() -> list[Case]:
 # ---------------------------------------------------------------- Model Explorer and Starter Chat
 
 
+EXPLORER = "multi-llm"
+
+
 def _explorer_prompt() -> str:
-    return yaml_scalar(APPS / "multi-llm" / "blueprint" / "guild.yaml", "model_1_system_prompt")
+    return yaml_scalar(APPS / EXPLORER / "blueprint" / "guild.yaml", "model_1_system_prompt")
 
 
 def _chat_reply(reply) -> str:
@@ -667,14 +731,15 @@ def explorer_followup(client: Client, r: Run):
                 assistant("Possible reasons include high food costs, low menu prices, labour costs, waste and fixed "
                           "costs; check invoices, margins, rotas, waste logs and the lease."),
                 user("Which reason would you check first, and why? Answer in two sentences.")]
-    text = _chat_reply(client.chat(r, {"messages": messages}))
+    text = _chat_reply(client.chat(r, {"messages": messages} | agent_max_tokens(EXPLORER, "model-agent-1")))
     if not re.search(r"cost|price|margin|labou?r|waste|rent|lease|invoice|rota", text, re.I):
         raise CaseError("doesn't refer to its earlier answer")
 
 
-def chat_starter(system_prompt, question: str):
+def chat_starter(system_prompt, question: str, limit: dict | None = None):
     def run(client: Client, r: Run):
-        _chat_reply(client.chat(r, {"messages": [system(system_prompt()), user(question, name="user")]}))
+        request = {"messages": [system(system_prompt()), user(question, name="user")]} | (limit or {})
+        _chat_reply(client.chat(r, request))
     return run
 
 
@@ -683,7 +748,7 @@ def explorer_cases() -> list[Case]:
         Case("Model Explorer", "model-agent-1", "starter_question",
              chat_starter(_explorer_prompt,
                           "Imagine humans no longer need to sleep. Describe five surprising consequences that few "
-                          "would anticipate.")),
+                          "would anticipate.", agent_max_tokens(EXPLORER, "model-agent-1"))),
         Case("Model Explorer", "model-agent-1", "followup_own_conversation", explorer_followup),
         Case("Starter Chat", "assistant", "weekend_ideas",
              chat_starter(lambda: prompt("starter-chat", "system.md"), "Give me three ideas for a weekend project."),
@@ -713,18 +778,47 @@ def _analyst_system(files: list[str], datasets: list[str]) -> list[dict]:
     return messages
 
 
-def _analyst_call(reply, allowed: set[str]) -> tuple[str, str, dict]:
-    calls = reply.calls()
-    if not calls:
-        raise CaseError(f"no tool call: {reply.content[:160]!r}")
-    call_id, name, args = calls[0]
-    if name not in allowed:
-        raise CaseError(f"called {name} with {args}, expected one of {sorted(allowed)}")
-    spec = next(t for t in TOOLS["data_analyst"] if t["function"]["name"] == name)
-    problems = validate(spec["function"]["parameters"], args)
-    if problems:
-        raise CaseError(f"{name} arguments: " + "; ".join(problems))
-    return call_id, name, args
+def _invalid_arguments(message: str) -> str:
+    """ReActAgent._structured_tool_error for arguments that fail validation."""
+    return json.dumps({"status": "error", "error": {"code": "invalid_arguments", "message": message}},
+                      separators=(",", ":"))
+
+
+def _analyst_call(client: Client, r: Run, request: dict, allowed: set[str]):
+    """One ReActAgent model round: the first tool call, which must be one of `allowed`.
+
+    Arguments that aren't JSON or fail the tool's schema go back to the model as a retryable
+    invalid_arguments error, and ReActAgent allows one more attempt (a second ends the turn
+    with tool_retry_exhausted). Returns the messages so far (with any failed attempt), the
+    reply, and the call's id, name and arguments."""
+    messages = request["messages"]
+    for attempt in (1, 2):
+        reply = client.chat(r, request | {"messages": messages})
+        if not reply.tool_calls:
+            raise CaseError(f"no tool call: {reply.content[:160]!r}")
+        call = reply.tool_calls[0]
+        fn = call.get("function") or {}
+        name, raw = fn.get("name") or "", fn.get("arguments") or "{}"
+        if name not in allowed:
+            raise CaseError(f"called {name} with {raw[:200]}, expected one of {sorted(allowed)}")
+        spec = next(t for t in TOOLS["data_analyst"] if t["function"]["name"] == name)
+        try:
+            args = json.loads(raw)
+        except json.JSONDecodeError as e:
+            args, problem = None, f"Tool arguments are not valid JSON: {e.msg}"
+        else:
+            problems = validate(spec["function"]["parameters"], args)
+            problem = "Invalid tool arguments: " + "; ".join(problems[:3]) if problems else ""
+        if not problem:
+            return messages, reply, call.get("id") or "call_0", name, args
+        if attempt == 2:
+            raise CaseError(f"{name} arguments still invalid after one retry: {problem}")
+        r.retried = True
+        r.notes.append(f"first attempt: {name} {problem}")
+        call_id = call.get("id") or "call_0"
+        messages = messages + [{"role": "assistant", "content": reply.content or None, "tool_calls": [call]},
+                               {"role": "tool", "tool_call_id": call_id, "content": _invalid_arguments(problem)}]
+    raise AssertionError("unreachable")
 
 
 def _tool_round(messages: list, reply, results: list[str]) -> list:
@@ -735,16 +829,15 @@ def _tool_round(messages: list, reply, results: list[str]) -> list:
 def analyst_load_and_preview(client: Client, r: Run):
     messages = _analyst_system(["sales_data.csv"], []) + [user("Load sales_data.csv and show me the first 5 rows")]
     base = {"tools": TOOLS["data_analyst"], "temperature": 0.7}
-    reply = client.chat(r, base | {"messages": messages})
-    _, name, args = _analyst_call(reply, {"load_file"})
+    messages, reply, _, name, args = _analyst_call(client, r, base | {"messages": messages}, {"load_file"})
     if args.get("filename") != "sales_data.csv":
         raise CaseError(f"load_file filename {args.get('filename')!r}, not the uploaded name")
     dataset = args.get("dataset_name") or "sales_data"
     loaded = json.dumps({"status": "success", "dataset": dataset, "rows": 120,
                          "columns": ["order_id", "product", "price", "quantity", "region"]})
     messages = _tool_round(messages, reply, [loaded])
-    reply = client.chat(r, base | {"messages": messages})
-    _, name, args = _analyst_call(reply, {"preview_dataset", "query_dataset"})
+    messages, reply, _, name, args = _analyst_call(client, r, base | {"messages": messages},
+                                                   {"preview_dataset", "query_dataset"})
     rows = json.dumps({"rows": [{"order_id": 1001 + i, "product": p, "price": pr, "quantity": q, "region": g}
                                 for i, (p, pr, q, g) in enumerate([("Desk lamp", 39.5, 2, "North"),
                                                                    ("Notebook", 4.25, 30, "South"),
@@ -760,9 +853,9 @@ def analyst_average(client: Client, r: Run):
     messages = _analyst_system([], ["products (columns: product_id, name, category, price, quantity)"])
     messages.append(user("What is the average price of products in the dataset?"))
     base = {"tools": TOOLS["data_analyst"], "temperature": 0.7}
-    reply = client.chat(r, base | {"messages": messages})
-    _, name, args = _analyst_call(reply, {"query_dataset", "describe_dataset", "summarize_dataset", "get_schema",
-                                          "preview_dataset"})
+    messages, reply, _, name, args = _analyst_call(client, r, base | {"messages": messages},
+                                                   {"query_dataset", "describe_dataset", "summarize_dataset",
+                                                    "get_schema", "preview_dataset"})
     if name == "query_dataset" and "avg" not in json.dumps(args).lower():
         raise CaseError(f"query without AVG: {args}")
     result = json.dumps({"rows": [{"avg_price": 42.57}]} if name == "query_dataset" else

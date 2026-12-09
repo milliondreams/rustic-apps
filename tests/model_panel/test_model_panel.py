@@ -127,3 +127,75 @@ def test_assistant_scrape_round_trip():
     row = run_case(client, case)
     assert row["passed"], row["problem"]
     assert client.requests[1]["messages"][-1]["role"] == "tool"
+
+
+def test_debate_check_reads_the_belief_forms_route_01_accepts():
+    body = "Machines only remix what they were given."
+    for text in (f"{body}\n**Belief:** Creativity needs intent", f"{body}\nBelief: Creativity needs intent",
+                 f"{body}\n**Belief: Creativity needs intent**", f"{body}\n**belief:** Creativity needs intent",
+                 f"{body}\n- **Belief:** Creativity needs intent", f"{body} **Belief:** Creativity needs intent"):
+        assert cases.belief(text)[1] == "Creativity needs intent", text
+        cases._debate_check(text)
+    for text in (body, f"My opponent holds a belief: that {body.lower()}", f"{body}\n**Belief:**"):
+        assert cases.belief(text) is None, text
+        with pytest.raises(CaseError, match="Belief"):
+            cases._debate_check(text)
+
+
+def test_debate_requests_carry_the_debate_as_6_1_0_sends_it():
+    names = ("Futurist", "Philosopher")
+    client = Scripted(*[reply(cases.OPENING) for _ in range(3)])
+    for case in cases.debate_cases()[:3]:
+        assert run_case(client, case)["passed"]
+    opening, rebuttal, counter = (req["messages"] for req in client.requests)
+    assert all(req["max_tokens"] == 2048 for req in client.requests)
+    assert [m["role"] for m in opening] == ["system", "user"]
+    assert opening[1] == {"role": "user", "content": cases.TOPIC, "name": "user"}
+    # Debater 2's first turn: the topic and the opening merged, each headed by its speaker.
+    assert [m["role"] for m in rebuttal] == ["system", "user"]
+    assert rebuttal[1] == {"role": "user", "content": f"user: {cases.TOPIC}\n\nFuturist: {cases.OPENING}"}
+    assert "Previous user reply" not in json.dumps(client.requests)
+    # Debater 1's second turn: its opening as its own, the rebuttal named after the opponent.
+    assert counter[1:] == [{"role": "user", "content": cases.TOPIC, "name": "user"},
+                           {"role": "assistant", "content": cases.OPENING},
+                           {"role": "user", "content": cases.REBUTTAL, "name": names[1]}]
+    assert cases.safe_name("Marie Curie") == "Marie_Curie"
+
+
+def test_agents_max_tokens_reach_the_requests():
+    assert cases.agent_max_tokens(cases.COUNCIL, "council-member-1") == {"max_tokens": 2048}
+    assert cases.agent_max_tokens(cases.COUNCIL, "chairman") == {"max_tokens": 3072}
+    assert cases.agent_max_tokens(cases.EXPLORER, "model-agent-1") == {"max_tokens": 4096}
+    assert cases.agent_max_tokens(cases.DEBATE, "actor-2-agent") == {"max_tokens": 2048}
+
+
+def analyst_call(name, arguments, call_id="call_1"):
+    return {"id": call_id, "type": "function", "function": {"name": name, "arguments": arguments}}
+
+
+def test_data_desk_gets_one_retry_after_invalid_arguments():
+    good = analyst_call("query_dataset", json.dumps({"query_string": "SELECT AVG(price) AS avg_price FROM p",
+                                                     "input_datasets": {"p": "products"}}))
+    bad = analyst_call("query_dataset", json.dumps({"query_language": "SQL", "query_string": "SELECT 1",
+                                                    "input_datasets": {"p": "products"}}))
+    case = next(c for c in cases.data_desk_cases() if c.id == "average_price")
+    client = Scripted(reply("", [bad], "tool_calls"), reply("", [good], "tool_calls"),
+                      reply("The average price is 42.57."))
+    row = run_case(client, case)
+    assert row["passed"] and row["retried"] and row["calls"] == 3, row["problem"]
+    error = client.requests[1]["messages"][-1]
+    assert error["role"] == "tool" and json.loads(error["content"])["error"]["code"] == "invalid_arguments"
+    # A second invalid attempt ends the turn, as ReActAgent's tool_retry_exhausted does.
+    row = run_case(Scripted(reply("", [bad], "tool_calls"), reply("", [bad], "tool_calls")), case)
+    assert not row["passed"] and "after one retry" in row["problem"]
+
+
+def test_a_case_over_120_seconds_fails():
+    slow = reply("fine")
+    slow.seconds = 121
+
+    def run(client, r):
+        client.chat(r, {}).text()
+
+    row = run_case(Scripted(slow), cases.Case("X", "a", "slow", run))
+    assert not row["passed"] and "over 120 s" in row["problem"]

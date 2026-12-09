@@ -242,6 +242,10 @@ def lacks(text: str, *needles: str) -> None:
 # ---------------------------------------------------------------- running
 
 
+# A case slower than this fails: a reply that takes longer is too slow to use, whatever it says.
+MAX_SECONDS = 120
+
+
 def run_case(client: Client, case: Case) -> dict:
     run = Run()
     problem = ""
@@ -251,6 +255,8 @@ def run_case(client: Client, case: Case) -> dict:
         problem = str(e)
     except Exception as e:  # a bug in the case, or an unexpected reply shape
         problem = f"{type(e).__name__}: {e}"
+    if not problem and run.seconds > MAX_SECONDS:
+        problem = f"took {run.seconds:.0f} s, over {MAX_SECONDS} s"
     return {
         "app": case.app,
         "agent": case.agent,
@@ -315,7 +321,7 @@ def summarize(results: list[dict]) -> str:
         _median([r["seconds"] for r in results if r["model"] == m]) for m in models) + " |")
     lines.append(f"| Cases over {SLOW_SECONDS} s | " + " | ".join(
         str(sum(r["seconds"] > SLOW_SECONDS for r in results if r["model"] == m)) for m in models) + " |")
-    lines.append("| Passed only after Scholar's retry | " + " | ".join(
+    lines.append("| Passed only after a retry | " + " | ".join(
         str(sum(r["retried"] and r["passed"] for r in results if r["model"] == m)) for m in models) + " |")
 
     lines += ["", "## By case", "", "| App | Case | " + " | ".join(models) + " |",

@@ -14,6 +14,8 @@ properties:
   api_version: null
   custom_llm_provider: null
   timeout: null
+  # The most a reply may generate (on llama.cpp, reasoning included).
+  max_tokens: 2048
   default_system_prompt: '{{council_member_1_system_prompt}}'
   system_prompt_generator: null
   send_response: true

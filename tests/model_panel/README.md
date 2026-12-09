@@ -14,11 +14,11 @@ panel: they are read from `apps/` when the panel runs, so a changed prompt is te
 | Scholar (`uniko-research`) | yes | question context, query, synthesis, follow-up | 10 | Strict JSON for the route's `response_format` (no fences, keys in order), one correction retry with the app's own message; status rules (`answered` needs findings and no gaps); ignores instructions in evidence |
 | Rustic Assistant (`rustic-assistant`) | yes | memory assistant | 6 | `web_scrape` calls within the app's limits (≤4 calls, ≤8 links, depth 0–3); answer after the tool result, citing the URL; recover from a failed scrape; use memories; ignore instructions in pages and memories |
 | Scout (`researcher`) | yes | answerer | 3 | Answer from a 20,000-character context in ≤3 sentences, including a fact near its end; say so when the answer is absent |
-| Debate Club (`debate-simulator`) | yes | actors | 4 | One paragraph, ≤7 sentences, a `**Belief:**` line of ≤8 words, in character |
+| Debate Club (`debate-simulator`) | yes | actors | 4 | One paragraph, ≤7 sentences, a belief line route 01 reads (`**Belief:**` or the other forms it accepts) of ≤8 words, in character; the request carries the debate so far, as the debaters' history store builds it |
 | Council (`llm-council`) | yes | members, reviewer, chair | 5 | Members answer in role; the reviewer ranks in `1. [Response_X] - reason` form and puts the wrong answer last; the chair keeps the right facts |
 | Model Explorer (`multi-llm`) | yes | chat | 2 | Plain chat, including a follow-up that refers to its own earlier answer |
 | Starter Chat | no | chat | 2 | Plain chat |
-| Data Desk (`data-analyst`) | no | ReAct analyst, enrichment | 3 | Data tool calls with valid arguments; enrichment JSON |
+| Data Desk (`data-analyst`) | no | ReAct analyst, enrichment | 3 | Data tool calls with valid arguments, after at most one retry on an `invalid_arguments` error as `ReActAgent` allows; enrichment JSON |
 | Clipper (`personal-workspace`) | no | planner | 2 | The next API tool call in a workflow |
 | Agenda (`todo`) | no | task orchestrator | `--agenda` | Runs the existing guild-level eval in `tests/todo_react/` and folds its results in |
 
@@ -51,7 +51,9 @@ python3 tests/model_panel/panel.py --url http://127.0.0.1:18090/v1 \
 
 `--out` gets `results.json` (one row per case and rep) and `summary.md`: pass rates by app and by
 case, median seconds per case, cases slower than 60 s (they pass, but a user waits that long for
-one reply), cases that passed only after Scholar's retry, and every failure with its reason.
+one reply), cases that passed only after a retry (Scholar's correction or Data Desk's
+`invalid_arguments` retry), and every failure with its reason. A case that takes over 120 s in all
+fails, however good its reply.
 
 ## Checks without a model
 

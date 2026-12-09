@@ -14,6 +14,9 @@ properties:
   keep_repeated_messages: true
   response_postprocessors: []
   max_retries: 0
+  # The most one call may generate (on llama.cpp, reasoning included); a reply
+  # cut off at the limit is continued by the controller below.
+  max_tokens: 4096
   completion_controller:
     kind: rustic_ai.llm_agent.completion_controllers.TextContinuationController
     max_continuations: 3

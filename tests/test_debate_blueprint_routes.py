@@ -131,6 +131,59 @@ class DebateTurnsTest(unittest.TestCase):
             self.assertEqual({r["route_times"] for r in others}, {5})
 
 
+# Route 01 is read from apps/ rather than the packed blueprint, so it is tested as written.
+APP = Path(__file__).resolve().parents[1] / "apps" / "debate-simulator" / "blueprint"
+BELIEF_ROUTE = "routes/01-actor-1-chatcompletionresponse.jsonata"
+TEXT_FORMAT = "rustic_ai.core.ui_protocol.types.TextFormat"
+
+
+def belief(content):
+    """What route 01 sends the fact checker for a debater's reply, or None when it sends nothing."""
+    handler = (APP / BELIEF_ROUTE).read_text()
+    return Jsonata(handler).evaluate({"payload": {"choices": [{"message": {"content": content}}]}})
+
+
+class BeliefRouteTest(unittest.TestCase):
+    def assert_claim(self, content, claim):
+        self.assertEqual(belief(content), {"format": TEXT_FORMAT, "payload": {"text": claim}})
+
+    def test_both_debaters_use_the_belief_route(self):
+        self.assertEqual((APP / "routes.yaml").read_text().count(f"!code {BELIEF_ROUTE}"), 2)
+
+    def test_the_marker_the_prompt_asks_for(self):
+        self.assert_claim("Machines only remix.\n\n**Belief:** Creativity needs intent.", "Creativity needs intent.")
+
+    def test_a_plain_marker_at_the_start_of_a_line(self):
+        self.assert_claim("Machines only remix.\nBelief: Creativity needs intent.", "Creativity needs intent.")
+
+    def test_a_claim_inside_the_bold(self):
+        self.assert_claim("Machines only remix.\n**Belief: Creativity needs intent.**", "Creativity needs intent.")
+
+    def test_a_marker_in_any_case(self):
+        self.assert_claim("Machines only remix.\n**belief:** Creativity needs intent.", "Creativity needs intent.")
+        self.assert_claim("Machines only remix.\nBELIEF: Creativity needs intent.", "Creativity needs intent.")
+
+    def test_a_marker_in_a_bullet(self):
+        self.assert_claim("Machines only remix.\n- **Belief:** Creativity needs intent.", "Creativity needs intent.")
+        self.assert_claim("Machines only remix.\n* Belief: Creativity needs intent.", "Creativity needs intent.")
+
+    def test_a_bold_marker_at_the_end_of_a_paragraph(self):
+        self.assert_claim("Machines only remix. **Belief:** Creativity needs intent.", "Creativity needs intent.")
+
+    def test_the_last_marker_wins(self):
+        self.assert_claim("**Belief:** An early draft.\nMore argument.\n**Belief:** The final claim.", "The final claim.")
+
+    def test_belief_in_a_sentence_is_not_a_claim(self):
+        self.assertIsNone(belief("My opponent holds a belief: that machines can feel. They cannot."))
+
+    def test_no_marker_sends_nothing(self):
+        self.assertIsNone(belief("Machines only remix."))
+        self.assertIsNone(belief("Machines only remix.\n**Belief:**"))
+
+    def test_a_reply_with_no_text_sends_nothing(self):
+        self.assertIsNone(belief(None))
+
+
 
 SPEC = BLUEPRINT["spec"]
 

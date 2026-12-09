@@ -7,6 +7,8 @@ additional_topics:
 properties:
   default_system_prompt: !code ../../prompts/actor-1-agent.md
   send_response: true
+  # The most a reply may generate (on llama.cpp, reasoning included).
+  max_tokens: 2048
   # The debate so far, from the message chain: this debater's turns as its
   # own, the opponent's as the opponent's. Recall starts at the user's topic,
   # so an earlier debate in the chat is left out; consecutive user turns are

@@ -1,1 +1,6 @@
-({"format": "rustic_ai.core.ui_protocol.types.TextFormat", "payload": {"text": $split(payload.choices[0].message.content, '**Belief:**')[1]}})
+($t := payload.choices[0].message.content;
+ $m := $type($t) = 'string'
+   ? $match($t, /(?:\*\*belief\*{0,2}:\*{0,2}|(?:^|\n)[ \t]*(?:[-*•][ \t]+)?belief:)[ \t]*([^\n]+)/i)
+   : [];
+ $c := $count($m) > 0 ? $trim($replace($trim($m[-1].groups[0]), /\*+$/, '')) : '';
+ $c != '' ? {"format": "rustic_ai.core.ui_protocol.types.TextFormat", "payload": {"text": $c}} : null)
