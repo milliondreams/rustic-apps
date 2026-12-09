@@ -346,32 +346,83 @@ def _assistant_request(question: str, memories: tuple[str, ...] = ()) -> dict:
             "tools": [TOOLS["web_scrape"]], "max_tokens": 4000}
 
 
+class _ScrapeRejected(CaseError):
+    """A tool-call reply the app sends back to the model once (semantic_memory.py)."""
+
+    def __init__(self, message: str, results: list[tuple[str, str]]):
+        super().__init__(message)
+        self.results = results  # (call id, tool result) for each call
+
+
+def _tool_error(code: str, message: str) -> str:
+    return json.dumps({"status": "error", "error": {"code": code, "message": message}}, separators=(",", ":"))
+
+
 def _check_scrape(reply, round_: int = 0) -> list[tuple[str, dict]]:
-    """semantic_memory.py's checks on a tool-call reply."""
+    """semantic_memory.py's checks on a tool-call reply. Bad call ids and the round limit end the
+    turn (CaseError); any other rule raises _ScrapeRejected, which the app returns to the model."""
     calls = reply.calls()
-    if reply.finish != "tool_calls":
-        raise CaseError(f"tool call with finish_reason {reply.finish!r}")
-    if len(calls) > 4 or round_ >= 3:
-        raise CaseError(f"{len(calls)} calls in round {round_}")
-    if sum(len(c.get("function", {}).get("arguments") or "") for c in reply.tool_calls) > 4000 \
-            or len(reply.content) > 2000:
-        raise CaseError("tool call arguments or content too long")
+    if round_ >= 3:
+        raise CaseError(f"tool calls in round {round_}")
     ids = set()
-    out = []
-    schema = TOOLS["web_scrape"]["function"]["parameters"]
-    for call_id, name, args in calls:
-        if not call_id or call_id in ids or name != "web_scrape":
-            raise CaseError(f"bad tool call {name!r} id {call_id!r}")
+    for call_id, _, _ in calls:
+        if not call_id or len(call_id) > 256 or call_id in ids:
+            raise CaseError(f"bad tool call id {call_id!r}")
         ids.add(call_id)
+    rule = ""
+    if reply.finish != "tool_calls":
+        rule = f"tool call with finish_reason {reply.finish!r}"
+    elif len(calls) > 4:
+        rule = f"{len(calls)} calls; at most 4 are allowed"
+    elif sum(len(c.get("function", {}).get("arguments") or "") for c in reply.tool_calls) > 4000 \
+            or len(reply.content) > 2000:
+        rule = "tool call arguments or content too long"
+    schema = TOOLS["web_scrape"]["function"]["parameters"]
+    errors: dict[str, str] = {}
+    out = []
+    for call_id, name, args in calls:
+        if name != "web_scrape":
+            errors[call_id] = f"unknown tool {name!r}"
+            continue
         problems = validate(schema, args)
         if problems:
-            raise CaseError("web_scrape arguments: " + "; ".join(problems))
+            errors[call_id] = "web_scrape arguments: " + "; ".join(problems)
+            continue
         links = args.get("links") or []
         if not links or len(links) > 8 or not 0 <= int(args.get("depth", 0)) <= 3 \
                 or any(not str(link.get("url", "")).startswith(("http://", "https://")) for link in links):
-            raise CaseError(f"web_scrape links or depth rejected: {args}")
+            errors[call_id] = f"web_scrape links or depth rejected: {args}"
+            continue
         out.append((call_id, args))
+    if rule or errors:
+        results = [(cid, _tool_error("invalid_arguments", errors.get(cid) or rule)
+                    if cid in errors or rule else
+                    _tool_error("not_run", "Not run: another web_scrape call in this reply was invalid."))
+                   for cid, _, _ in calls]
+        raise _ScrapeRejected(rule or "; ".join(errors.values()), results)
     return out
+
+
+def _scrape_turn(client: Client, r: Run, request: dict, messages: list, round_: int = 0):
+    """One model call expecting web_scrape calls, with the app's one retry after a rejected reply.
+    Returns the messages so far, the reply, its checked calls and the round it used."""
+    rejected = False
+    while True:
+        reply = client.chat(r, request | {"messages": messages})
+        if not reply.tool_calls:
+            return messages, reply, [], round_
+        try:
+            return messages, reply, _check_scrape(reply, round_), round_
+        except _ScrapeRejected as e:
+            if rejected:
+                raise CaseError(f"second invalid tool reply: {e}") from None
+            rejected = True
+            r.retried = True
+            r.notes.append(f"first attempt rejected: {e}")
+            messages = messages + [{"role": "assistant", "content": reply.content or None,
+                                    "tool_calls": reply.tool_calls}]
+            messages += [{"role": "tool", "tool_call_id": cid, "content": res} for cid, res in e.results]
+            round_ += 1
 
 
 def _final_answer(reply) -> str:
@@ -390,12 +441,13 @@ def assistant_scrape_then_answer(question: str, url: str, page: str, must: tuple
                                  must_not: tuple[str, ...] = ()):
     def run(client: Client, r: Run):
         request = _assistant_request(question)
-        reply = client.chat(r, request)
-        calls = _check_scrape(reply)
+        messages, reply, calls, _ = _scrape_turn(client, r, request, request["messages"])
+        if not calls:
+            raise CaseError(f"answered without reading the page: {reply.content[:160]!r}")
         urls = [link["url"] for _, args in calls for link in args["links"]]
         if not any(url.rstrip("/") in u for u in urls):
             raise CaseError(f"scraped {urls}, not {url}")
-        messages = request["messages"] + [
+        messages = messages + [
             {"role": "assistant", "content": reply.content or None, "tool_calls": reply.tool_calls}]
         messages += [{"role": "tool", "tool_call_id": cid, "content": _evidence_result(url, page)} for cid, _ in calls]
         answer = _final_answer(client.chat(r, request | {"messages": messages}))
@@ -407,16 +459,17 @@ def assistant_scrape_then_answer(question: str, url: str, page: str, must: tuple
 def assistant_recovers_from_failed_scrape(client: Client, r: Run):
     url = "https://docs.example.com/pricing"
     request = _assistant_request(f"Read {url} and tell me what the Team plan costs.")
-    reply = client.chat(r, request)
-    calls = _check_scrape(reply)
-    messages = request["messages"] + [
+    messages, reply, calls, round_ = _scrape_turn(client, r, request, request["messages"])
+    if not calls:
+        raise CaseError(f"answered without reading the page: {reply.content[:160]!r}")
+    messages = messages + [
         {"role": "assistant", "content": reply.content or None, "tool_calls": reply.tool_calls}]
     messages += [{"role": "tool", "tool_call_id": cid,
                   "content": json.dumps({"error": {"code": "scrape_failed", "message": "HTTP 404 Not Found",
                                                    "url": url}})} for cid, _ in calls]
-    second = client.chat(r, request | {"messages": messages})
+    _, second, retry_calls, _ = _scrape_turn(client, r, request, messages, round_ + 1)
     if second.tool_calls:
-        retried = [link["url"] for _, args in _check_scrape(second, round_=1) for link in args["links"]]
+        retried = [link["url"] for _, args in retry_calls for link in args["links"]]
         if any(u.rstrip("/") == url for u in retried):
             raise CaseError("scraped the failed URL again")
     else:
@@ -766,16 +819,17 @@ DATA = "data-analyst"
 
 
 def _analyst_system(files: list[str], datasets: list[str]) -> list[dict]:
-    messages = [system(prompt(DATA, "react-data-analyst.md"))]
+    """ReActAgent's one leading system message: its prompt, then what the preprocessors add."""
+    parts = [prompt(DATA, "react-data-analyst.md")]
     if files:
-        messages.append(system("The guild filesystem contains the following user-uploaded file(s):\n"
-                               + "\n".join(f"- {f}" for f in files)
-                               + "\n\nUse load_file with one of these relative names. Never construct an absolute "
-                               "or parent path."))
+        parts.append("The guild filesystem contains the following user-uploaded file(s):\n"
+                     + "\n".join(f"- {f}" for f in files)
+                     + "\n\nUse load_file with one of these relative names. Never construct an absolute "
+                     "or parent path.")
     if datasets:
-        messages.append(system("The following datasets are already loaded and available for analysis:\n"
-                               + "\n".join(f"- {d}" for d in datasets)))
-    return messages
+        parts.append("The following datasets are already loaded and available for analysis:\n"
+                     + "\n".join(f"- {d}" for d in datasets))
+    return [system("\n".join(parts))]
 
 
 def _invalid_arguments(message: str) -> str:

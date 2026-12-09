@@ -199,3 +199,32 @@ def test_a_case_over_120_seconds_fails():
 
     row = run_case(Scripted(slow), cases.Case("X", "a", "slow", run))
     assert not row["passed"] and "over 120 s" in row["problem"]
+
+
+def _scrape_call(call_id, links):
+    return {"id": call_id, "type": "function",
+            "function": {"name": "web_scrape", "arguments": json.dumps({"links": links,
+                                                                       "output_format": "text/markdown"})}}
+
+
+def test_assistant_gets_one_retry_after_a_rejected_scrape_call():
+    empty = _scrape_call("call_1", [])
+    good = _scrape_call("call_2", [{"url": "https://acme.example.com/pricing"}])
+    case = next(c for c in cases.assistant_cases() if c.id == "scrape_and_cite")
+    client = Scripted(reply("", [empty], "tool_calls"), reply("", [good], "tool_calls"),
+                      reply("The Team plan costs $15 per user per month (https://acme.example.com/pricing)."))
+    row = run_case(client, case)
+    assert row["passed"] and row["retried"] and row["calls"] == 3, row["problem"]
+    error = client.requests[1]["messages"][-1]
+    assert error["role"] == "tool" and json.loads(error["content"])["error"]["code"] == "invalid_arguments"
+    # A second invalid reply ends the turn, as the app's model_output_invalid does.
+    row = run_case(Scripted(reply("", [empty], "tool_calls"), reply("", [empty], "tool_calls")), case)
+    assert not row["passed"] and "second invalid" in row["problem"]
+
+
+def test_a_valid_call_beside_a_rejected_one_is_not_run():
+    calls = [_scrape_call("call_1", []), _scrape_call("call_2", [{"url": "https://acme.example.com/pricing"}])]
+    with pytest.raises(cases._ScrapeRejected) as e:
+        cases._check_scrape(reply("", calls, "tool_calls"))
+    codes = [json.loads(result)["error"]["code"] for _, result in e.value.results]
+    assert codes == ["invalid_arguments", "not_run"]
