@@ -36,7 +36,7 @@ with text only.
 | `baseline` | Nothing: the blueprint before the return path, with one-way tool calls |
 | `routes` | The user's request and each result (`list_tasks returned: …`) |
 | `routes_call` | As `routes`, and each result names the call it answers (`You called update_status {…}. Result: …`), taken from the route's `origin.payload` |
-| `history_calls` | As `routes`, and its own earlier calls as assistant lines, from `CallAwareHistoryStore`, a small subclass of the stock store |
+| `history_calls` | As `routes`, with `CallAwareHistoryStore`. Since rusticai-llm-agent 1.6.0 the stock store shows the agent its own calls as tool calls, answered by their results, so this matches `routes` |
 | `snapshot` | As `routes_call`, and the current tasks with each user message: the board route writes them to guild state (`guild_state_update`) and route 0 adds them as a system message |
 | `words` | As `routes_call`, and the model names a task by the user's words (`id: "the meeting"`); TodoListAgent finds it, and words that fit several tasks or none come back as an error naming the candidates |
 | `tool_messages` | As `shipped`, and each result comes back as the chat API's own pair: an assistant message carrying the call and a `tool` message answering it, with an id made from the request's message id. Route 22 does this from 12.0.0, so it matches `shipped` once the blueprint is packed again |

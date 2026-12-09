@@ -29,6 +29,8 @@ def contents(call):
     texts = []
     for m in call.request.messages:
         text = m.content if isinstance(m.content, str) else json.dumps(m.content)
+        for c in getattr(m, "tool_calls", None) or []:
+            text = f"{c.function.name} {c.function.arguments}" if m.content is None else f"{text} {c.function.name}"
         if m.role == "tool" and texts:
             texts[-1] = f"{texts[-1]} {text}"
         else:
@@ -85,21 +87,25 @@ def test_a_lookup_then_a_change_is_confirmed_in_the_chat(variant):
 
 def test_routes_call_names_the_call_in_the_result():
     turn = run("routes_call", LOOK_UP_TWICE)
-    assert any(c.startswith("You called list_tasks") for c in contents(turn.model_calls[1]))
+    results = [m.content for m in turn.model_calls[1].request.messages if m.role == "tool"]
+    assert any(c.startswith("You called list_tasks") for c in results)
 
 
-def test_history_calls_shows_the_agent_its_own_calls():
-    turn = run("history_calls", LOOK_UP_TWICE)
-    own = [m.content for m in turn.model_calls[2].request.messages if m.role == "assistant"]
-    assert any("list_tasks" in c for c in own) and any("get_task" in c for c in own)
+@pytest.mark.parametrize("variant", ["routes", "history_calls"])
+def test_history_shows_the_agent_its_own_calls(variant):
+    # The history store shows each typed message the agent sent a tool as its own tool call.
+    turn = run(variant, LOOK_UP_TWICE)
+    messages = turn.model_calls[2].request.messages
+    own = [c.function.name for m in messages if m.role == "assistant" for c in m.tool_calls or []]
+    assert own == ["list_tasks", "get_task"]
 
 
 def test_tool_messages_answer_each_call():
     """Each result is a ``tool`` message right after the assistant call it answers, in every round.
 
     The model reads the result as the answer to its own call, so it does not make the call again.
-    The history store drops repeated messages, so a repeated call must not leave a result behind
-    without its call: chat APIs reject a ``tool`` message no call precedes.
+    A repeated call must not leave a result behind without its call: chat APIs reject a ``tool``
+    message no call precedes.
     """
     steps = [
         ("calls", [("list_tasks", {"status": "all"})]),

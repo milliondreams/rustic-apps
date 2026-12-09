@@ -15,6 +15,7 @@ listing:
     The first debater says which side it takes, and both are told to keep their sides, not to invent statistics, quotations or sources, and that granting a point is fine.
     Each debater takes five turns; the first no longer makes a sixth reply that was never shown.
     The launch form groups each debater's name, persona and model, and asks for two different names.
+    Each debater now sees the whole debate, its own turns and its opponent's, so it can keep its side and answer what hasn't been answered instead of repeating itself. A new topic starts a fresh debate.
   great_for:
     - Exploring opposing viewpoints
     - Challenging your own beliefs and assumptions

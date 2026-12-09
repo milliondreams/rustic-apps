@@ -25,7 +25,6 @@ from rustic_ai.core.agents.utils.user_proxy_agent import UserProxyAgent
 from rustic_ai.core.guild.agent_ext.depends import DependencyResolver
 from rustic_ai.core.guild.agent_ext.depends.llm.llm import LLM
 from rustic_ai.core.guild.agent_ext.depends.llm.models import (
-    AssistantMessage,
     ChatCompletionRequest,
     ChatCompletionResponse,
 )
@@ -304,25 +303,14 @@ def add_snapshot(spec: dict[str, Any]) -> None:
 
 
 class CallAwareHistoryStore(HistoryBasedMemoriesStore):
-    """HistoryBasedMemoriesStore that also shows the agent the tool calls it sent.
+    """The variant that showed the agent its own tool calls.
 
-    The stock store keeps only chat requests and responses from the enriched history. The agent's
-    own tool-call messages are in that history too; this store adds each as an assistant line.
+    The stock store does that now (rusticai-llm-agent 1.6.0): each typed message the agent sent to a
+    tool becomes its tool call, and the reply routed back becomes the call's result. The class stays
+    so ``history_calls`` remains a variant to compare.
     """
 
     memory_type: str = "history_based_with_calls"  # type: ignore[assignment]
-
-    def _extract_messages_from_history(self, enriched_history, own_id: str | None = None):
-        messages = []
-        chat_formats = {CHAT_REQUEST, get_qualified_class_name(ChatCompletionResponse)}
-        for entry in enriched_history:
-            message = Message.from_json(entry)
-            if message.format in chat_formats:
-                messages.extend(super()._extract_messages_from_history([entry], own_id))
-            elif own_id and message.sender.id == own_id:
-                tool = TOOL_NAMES.get(message.format.rsplit(".", 1)[-1], message.format.rsplit(".", 1)[-1])
-                messages.append(AssistantMessage(content=f"Called {tool} {json.dumps(message.payload)}"))
-        return messages
 
 
 RETURN_ROUTE_DESCRIPTION = "Todo Agent reply to an orchestrator call -> back to the orchestrator"

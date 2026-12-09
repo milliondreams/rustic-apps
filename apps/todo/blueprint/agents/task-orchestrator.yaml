@@ -7,6 +7,7 @@ additional_topics:
 properties:
   default_system_prompt: !code ../../prompts/task-orchestrator.md
   send_response: true
+  keep_repeated_messages: true
   llm_request_wrappers:
     - kind: rustic_ai.llm_agent.memories.history_memories_store.HistoryBasedMemoriesStore
     - kind: rustic_ai.llm_agent.tools.tools_manager_plugin.ToolsManagerPlugin

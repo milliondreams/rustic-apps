@@ -12,5 +12,5 @@ differences:
     apps: [researcher, uniko-research]
     reason: Scout and Scholar pin rusticai-serpapi 1.5.3, unpublished, which keeps SerpAPI results without a snippet and says in the chat when a CAPTCHA waits. Once it is released, pin it in every app with tools/registry_entries.py pin and remove this entry.
   - class_name: rustic_ai.llm_agent.llm_agent.LLMAgent
-    apps: [multi-llm]
-    reason: Model Explorer pins rusticai-llm-agent 1.5.3, unpublished, which keeps repeated messages and maps provider errors. Once it is released, pin it in every app with tools/registry_entries.py pin and remove this entry.
+    apps: [multi-llm, debate-simulator, starter-chat, todo]
+    reason: Model Explorer pins rusticai-llm-agent 1.5.3, unpublished, which keeps repeated messages and maps provider errors. Debate Club, Starter Chat and Todo pin 1.6.0, unpublished, whose history store shows an agent its own turns and tool calls as its own. Once 1.6.0 is released, pin it in every app with tools/registry_entries.py pin and remove this entry.

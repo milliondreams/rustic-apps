@@ -7,5 +7,14 @@ additional_topics:
 properties:
   default_system_prompt: !code ../../prompts/actor-1-agent.md
   send_response: true
+  # The debate so far, from the message chain: this debater's turns as its
+  # own, the opponent's as the opponent's. Recall starts at the user's topic,
+  # so an earlier debate in the chat is left out; consecutive user turns are
+  # joined for chat templates that need alternating roles.
+  llm_request_wrappers:
+    - kind: rustic_ai.llm_agent.memories.history_memories_store.HistoryBasedMemoriesStore
+      since_user_message: true
+      merge_consecutive: true
+  keep_repeated_messages: true
 listen_to_default_topic: false
 act_only_when_tagged: false

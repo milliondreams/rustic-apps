@@ -1,1 +1,9 @@
-({"format": "rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionRequest", "payload": {"messages": [{"role": "user", "content": "Your opponent's last turn: " & $.payload.choices[0].message.content & ' Debate topic: ' & $.guild_state.user_query}]}})
+/* A debater's turn goes to the opponent as it was said, with the debate so far:
+   enrich_with_history brings the chain's earlier messages, and each debater's
+   history store shows its own turns as its own and the opponent's as the
+   opponent's. 16 hops cover the user's message and ten turns. */
+{
+  "format": "rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionRequest",
+  "payload": {"messages": [{"role": "user", "content": $.payload.choices[0].message.content}]},
+  "enrich_with_history": 16
+}

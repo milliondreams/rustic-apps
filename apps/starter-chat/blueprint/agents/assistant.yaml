@@ -8,6 +8,8 @@ properties:
   llm_request_wrappers:
     - kind: rustic_ai.llm_agent.memories.history_memories_store.HistoryBasedMemoriesStore
       text_only: true
+  # A repeated message, such as a second "yes", still reaches the model.
+  keep_repeated_messages: true
   completion_controller:
     kind: rustic_ai.llm_agent.completion_controllers.TextContinuationController
     max_continuations: 3

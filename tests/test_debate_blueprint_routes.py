@@ -87,26 +87,36 @@ def debater_routes(actor):
     return [r for r in STEPS if (r.get("agent") or {}).get("name") == "{{ %s }}" % actor]
 
 
+CHAT_REQUEST = "rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionRequest"
+HISTORY_STORE = "rustic_ai.llm_agent.memories.history_memories_store.HistoryBasedMemoriesStore"
+
+
 def opponent_route(actor):
     return [r for r in debater_routes(actor) if (r.get("destination") or {}).get("topics", "").startswith("debate_actor_")][0]
 
 
 class DebateTurnsTest(unittest.TestCase):
-    def test_a_turn_goes_to_the_opponent_labelled_as_the_opponents(self):
+    def test_a_turn_goes_to_the_opponent_as_said_with_the_debate_so_far(self):
+        # The debaters' history stores build the debate from the chain.
         for actor in ("actor_1", "actor_2"):
             route = opponent_route(actor)
             shown = Jsonata(route["transformer"]["handler"]).evaluate(
-                {
-                    "payload": {"choices": [{"message": {"content": "Machines only remix."}}]},
-                    "guild_state": {"user_query": "Can AI be creative?"},
-                }
+                {"payload": {"choices": [{"message": {"content": "Machines only remix."}}]}}
             )
-            self.assertEqual(shown["format"], "rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionRequest")
-            self.assertEqual(
-                shown["payload"]["messages"],
-                [{"role": "user",
-                  "content": "Your opponent's last turn: Machines only remix. Debate topic: Can AI be creative?"}],
-            )
+            self.assertEqual(shown["format"], CHAT_REQUEST)
+            self.assertEqual(shown["payload"]["messages"], [{"role": "user", "content": "Machines only remix."}])
+            self.assertEqual(shown["enrich_with_history"], 16)
+
+    def test_each_debater_recalls_the_debate_from_the_chain(self):
+        debaters = [a for a in BLUEPRINT["spec"]["agents"] if a["class_name"].endswith(".LLMAgent")]
+        self.assertEqual(len(debaters), 2)
+        for agent in debaters:
+            props = agent["properties"]
+            (store,) = props["llm_request_wrappers"]
+            self.assertEqual(store["kind"], HISTORY_STORE)
+            self.assertTrue(store["since_user_message"])
+            self.assertTrue(store["merge_consecutive"])
+            self.assertTrue(props["keep_repeated_messages"])
 
     def test_each_debater_takes_five_turns_and_the_second_has_the_last_word(self):
         # Debater 2's replies go to debater 1 only four times: a fifth would make debater 1

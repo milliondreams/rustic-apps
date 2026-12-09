@@ -2,7 +2,7 @@
 # folder into a .rustic package.
 schema: 2
 id: ai.rustic.todo
-version: 12.0.0
+version: 12.1.0
 publisher: Rustic AI
 created: 2026-03-23
 listing:
@@ -10,6 +10,8 @@ listing:
   tagline: Your tasks, managed in plain language.
   short_description: Manage your tasks by just saying what you need, with everyday dates and a live board.
   description: !code listing/description.md
+  release_notes: |
+    The orchestrator sees the lookups it made and their results as its own tool calls, and a repeated message, such as a second "yes", is no longer dropped.
   great_for:
     - Personal to-do lists
     - Deadlines

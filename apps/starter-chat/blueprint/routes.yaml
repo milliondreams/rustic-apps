@@ -1,11 +1,15 @@
 steps:
-  # The user's message goes to the assistant.
+  # The user's message goes to the assistant, with the conversation so far:
+  # the assistant's history store turns the last ten messages into turns.
   - agent_type: rustic_ai.core.agents.utils.user_proxy_agent.UserProxyAgent
     method_name: unwrap_and_forward_message
     message_format: rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionRequest
     destination:
       topics: assistant_requests
     mark_forwarded: true
+    transformer:
+      style: content_based_router
+      handler: '{"enrich_with_history": 10}'
     route_times: -1
     process_status: running
   # The assistant's answer goes back to the chat.
