@@ -1,4 +1,14 @@
 steps:
+  # The user's question, with their last answered turns before it (item 5).
+  - agent_type: rustic_ai.core.agents.utils.user_proxy_agent.UserProxyAgent
+    method_name: unwrap_and_forward_message
+    message_format: rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionRequest
+    destination: null
+    route_times: -1
+    transformer:
+      style: content_based_router
+      expression_type: jsonata
+      handler: !code routes/10-userproxyagent-chatcompletionrequest.jsonata
   - agent:
       name: Web Search
     message_format: rustic_ai.serpapi.agent.SERPResults
@@ -40,6 +50,18 @@ steps:
       topics: user_message_broadcast
     route_times: 1
     process_status: completed
+    guild_state_update:
+      update_format: json-merge-patch
+      state_update: !code routes/11-research-manager-textformat-guild-state.jsonata
+  - agent:
+      name: Web Search
+    message_format: rustic_ai.serpapi.agent.SearchUpdate
+    route_times: -1
+    process_status: running
+    transformer:
+      style: content_based_router
+      expression_type: jsonata
+      handler: !code routes/12-serp-agent-searchupdate.jsonata
   - agent:
       name: Web Search
     message_format: rustic_ai.serpapi.agent.SearchError

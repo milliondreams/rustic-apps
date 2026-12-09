@@ -1,0 +1,26 @@
+/* Hands the user's question to the Researcher with their last answered turns
+   before it, oldest first, so a follow-up is read in context. The turns are
+   kept in guild state by the answer route (11), keyed by user. The user is
+   named in the context, where the Researcher finds it to record the turn. */
+(
+  $user := $string($.origin.sender.id);
+  $turns := $lookup($.guild_state.conversation_history, $user);
+  $turns := $type($turns) = "object" ? $turns : {};
+  $answered := $filter($keys($turns), function($k){
+    $type($lookup($turns, $k)) = "object" and $exists($lookup($turns, $k).answer)
+  });
+  $ordered := $sort($answered, function($a, $b){ $lookup($turns, $a).at > $lookup($turns, $b).at });
+  $recent := $filter($ordered, function($v, $i){ $i >= $count($ordered) - 5 });
+  $history := $reduce($recent, function($acc, $k){
+    $append($acc, [
+      {"role": "user", "content": $string($lookup($turns, $k).question)},
+      {"role": "assistant", "content": $string($lookup($turns, $k).answer)}
+    ])
+  }, []);
+  {
+    "topics": "default_topic",
+    "format": "rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionRequest",
+    "payload": $merge([$.payload, {"messages": $append($history, $.payload.messages)}]),
+    "context": {"conversation_user": $user}
+  }
+)

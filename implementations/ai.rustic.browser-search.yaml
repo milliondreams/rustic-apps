@@ -1,7 +1,7 @@
 # A dependency implementation: the resolver class, its package and ready-made
 # profiles (presets). Each preset id is the profile key launch forms name.
 id: ai.rustic.browser-search
-version: 1.1.2
+version: 1.1.3
 display_name: Local browser search
 publisher: Rustic AI
 description: Searches the web from this computer with a browser. No API key needed.
@@ -40,7 +40,7 @@ properties_schema:
     user_data_dir:
       type: [string, 'null']
       title: Browser profile folder
-      description: Folder of the persistent browser profile; null uses ~/.rustic_ai/local_serp/profile.
+      description: Folder of the persistent browser profile; null uses ~/.rustic_ai/rustic_assistant/search, where a profile in the old ~/.rustic_ai/local_serp/profile is moved on first use.
       default: null
     hl:
       type: string

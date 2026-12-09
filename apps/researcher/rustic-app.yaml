@@ -9,10 +9,12 @@ listing:
   name: Scout
   tagline: Quick, sourced answers from the web.
   release_notes: >
-    Every question now searches the web and is answered from its own pages, with numbered citations and their links.
-    Pages are read as text, so non-English pages work. Scout says when it is searching and how many pages it is reading,
-    and one unreadable page no longer shows as a failure. Choose the Researcher's model when you start a chat.
-    Ask each question in full: Scout doesn't read earlier messages.
+    Scout answers from pages it has already read when they cover the question, and searches the web when they don't,
+    instead of answering every question from the first one's pages. Follow-up questions build on your last few
+    questions and answers. Answers cite their pages with numbered links, and pages are read as text, so non-English
+    pages work. Scout shows what it is searching for, how many pages it read, and when the search needs you to solve
+    a CAPTCHA; one unreadable page no longer shows as a failure. You can choose the Researcher's model when you start
+    a chat.
   short_description: "Ask a question and get a quick, sourced answer: Scout searches the web, reads the best sources and sums them up."
   description: !code listing/description.md
   great_for:

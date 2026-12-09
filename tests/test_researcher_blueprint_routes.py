@@ -18,6 +18,9 @@ RESEARCH_UPDATES = "rustic_ai.research_manager.agent.ResearchUpdates"
 SERP_RESULTS = "rustic_ai.serpapi.agent.SERPResults"
 INGEST = "rustic_ai.core.agents.indexing.vector_agent.IngestDocuments"
 VECTOR_SEARCH = "rustic_ai.core.agents.indexing.vector_agent.VectorSearchQuery"
+SEARCH_UPDATE = "rustic_ai.serpapi.agent.SearchUpdate"
+REQUEST = "rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionRequest"
+USER_PROXY = "rustic_ai.core.agents.utils.user_proxy_agent.UserProxyAgent"
 
 
 def route(message_format, agent=None):
@@ -142,15 +145,38 @@ class ResearcherProgressAndPerPageErrors(unittest.TestCase):
         self.assertEqual((out["topics"], out["format"]), ("user_message_broadcast", TEXT))
         self.assertIn("Knowledge Base failed", out["payload"]["text"])
 
-    def test_the_search_update_reaches_the_chat_and_the_others_do_not(self):
+    def test_visible_updates_reach_the_chat_and_the_others_do_not(self):
+        # Scout fix 6: the Researcher marks the updates meant for the user
+        # (the search and its query, pages read); the rest are for logs.
         rule = route(RESEARCH_UPDATES, "Researcher")
         self.assertEqual(rule["route_times"], -1)
         self.assertEqual(rule["process_status"], "running")
-        out = evaluate(rule, {"id": "q1", "query": "q", "update": "Searching the web"}, "Researcher")
-        self.assertEqual((out["topics"], out["format"]), ("user_message_broadcast", TEXT))
-        self.assertEqual(out["payload"]["text"], "Searching the web…")
-        for update in ("Generating response", "Scraping completed", "Searching the pages read", "No results found"):
+        for text in (
+            "Searching the web for: AI regulation in Europe",
+            "Read 3 of 5 pages.",
+            "None of the 5 pages could be read; trying the next results.",
+        ):
+            out = evaluate(rule, {"id": "q1", "query": "q", "update": text, "visible": True}, "Researcher")
+            self.assertEqual((out["topics"], out["format"]), ("user_message_broadcast", TEXT))
+            self.assertEqual(out["payload"]["text"], text)
+        for update in ("Generating response", "Scraping completed", "Searching the web for: x"):
             self.assertIsNone(evaluate(rule, {"id": "q1", "query": "q", "update": update}, "Researcher"), update)
+            self.assertIsNone(
+                evaluate(rule, {"id": "q1", "query": "q", "update": update, "visible": False}, "Researcher"), update
+            )
+
+    def test_a_captcha_wait_is_told_in_the_chat(self):
+        # Scout fix 6: the search browser's window may open behind Studio.
+        rule = route(SEARCH_UPDATE, "Web Search")
+        self.assertEqual((rule["route_times"], rule["process_status"]), (-1, "running"))
+        payload = {"id": "q1", "engine": "Google", "reason": "captcha", "wait_s": 120}
+        out = evaluate(rule, payload, "Web Search")
+        self.assertEqual((out["topics"], out["format"]), ("user_message_broadcast", TEXT))
+        self.assertEqual(
+            out["payload"]["text"], "Google wants to check you're not a robot. Solve it in the Chrome window to continue."
+        )
+        consent = evaluate(rule, payload | {"reason": "consent"}, "Web Search")
+        self.assertIn("accept its cookie choices", consent["payload"]["text"])
 
     def test_the_page_count_reaches_the_chat_beside_the_route_to_the_web_reader(self):
         rules = [r for r in ROUTES if r["message_format"] == SERP_RESULTS]
@@ -166,6 +192,78 @@ class ResearcherProgressAndPerPageErrors(unittest.TestCase):
         one = evaluate(count, payload | {"count": 1, "results": links[:1]}, "Web Search")
         self.assertEqual(one["payload"]["text"], "Reading 1 page…")
         self.assertIsNone(evaluate(count, payload | {"count": 0, "results": []}, "Web Search"))
+
+
+def turn(question, answer, at):
+    return {"question": question, "answer": answer, "at": at}
+
+
+class ResearcherConversationHistory(unittest.TestCase):
+    """Scout fix 5: each user's last 5 answered turns are kept in guild state and reach the Researcher."""
+
+    REQUEST_RULE = next(r for r in ROUTES if r.get("agent_type") == USER_PROXY and r["message_format"] == REQUEST)
+    ANSWER_RULE = route(TEXT, "Researcher")
+
+    def request(self, guild_state, text="What about in Europe?", user="user_socket:alice"):
+        data = {
+            "payload": {"messages": [{"role": "user", "content": [{"type": "text", "text": text}]}]},
+            "origin": {"sender": {"id": user}},
+            "sender": {"id": "upa-alice"},
+            "topics": "default_topic",
+            "format": REQUEST,
+            "guild_state": guild_state,
+        }
+        return Jsonata(self.REQUEST_RULE["transformer"]["handler"]).evaluate(data)
+
+    def record(self, guild_state, context, text="An answer [1]."):
+        update = self.ANSWER_RULE["guild_state_update"]
+        self.assertEqual(update["update_format"], "json-merge-patch")
+        data = {
+            "payload": {"text": text},
+            "context": context,
+            "topics": "user_message_broadcast",
+            "format": TEXT,
+            "guild_state": guild_state,
+        }
+        return Jsonata(update["state_update"]).evaluate(data)
+
+    def test_a_question_with_no_history_goes_on_as_sent(self):
+        out = self.request({})
+        self.assertEqual((out["topics"], out["format"]), ("default_topic", REQUEST))
+        self.assertEqual(len(out["payload"]["messages"]), 1)
+        self.assertEqual(out["context"], {"conversation_user": "user_socket:alice"})
+
+    def test_the_last_five_answered_turns_come_first_oldest_first(self):
+        turns = {f"r{i}": turn(f"q{i}", f"a{i}", 100 + i) for i in range(7)}
+        turns["pending"] = {"question": "still running", "at": 999}
+        out = self.request({"conversation_history": {"user_socket:alice": turns, "user_socket:bob": {
+            "b1": turn("bob's", "bob's answer", 500)}}})
+        messages = out["payload"]["messages"]
+        self.assertEqual(len(messages), 11)
+        self.assertEqual([m["content"] for m in messages[:10:2]], ["q2", "q3", "q4", "q5", "q6"])
+        self.assertEqual([m["role"] for m in messages[:2]], ["user", "assistant"])
+        self.assertEqual(messages[1]["content"], "a2")
+        self.assertEqual(messages[-1]["content"][0]["text"], "What about in Europe?")
+
+    def test_an_answer_is_recorded_and_the_oldest_beyond_five_dropped(self):
+        turns = {f"r{i}": turn(f"q{i}", f"a{i}", 100 + i) for i in range(5)}
+        context = {"conversation_user": "user_socket:alice", "request_id": "r9", "question": "q9"}
+        patch = self.record({"conversation_history": {"user_socket:alice": turns}}, context, "x" * 2000)
+        entries = patch["conversation_history"]["user_socket:alice"]
+        self.assertEqual(entries["r0"], None)
+        self.assertEqual(entries["r9"]["question"], "q9")
+        self.assertEqual(len(entries["r9"]["answer"]), 1500)
+        self.assertEqual(set(entries), {"r0", "r9"})
+
+    def test_a_first_answer_starts_the_history(self):
+        context = {"conversation_user": "user_socket:alice", "request_id": "r1", "question": "q1"}
+        patch = self.record({}, context)
+        self.assertEqual(set(patch["conversation_history"]["user_socket:alice"]), {"r1"})
+
+    def test_a_reply_that_is_not_an_answer_records_nothing(self):
+        # Nothing found, no text: the Researcher names no question.
+        self.assertEqual(self.record({}, {"conversation_user": "user_socket:alice"}), {})
+        self.assertEqual(self.record({}, {}), {})
 
 
 class ResearcherLaunchForm(unittest.TestCase):

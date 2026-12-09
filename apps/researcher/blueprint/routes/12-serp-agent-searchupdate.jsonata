@@ -1,0 +1,9 @@
+/* The local browser search is waiting for the user to solve a CAPTCHA or a
+   consent page in its Chrome window, which may be behind Studio. */
+(
+  $engine := $string($.payload.engine) != "" ? $string($.payload.engine) : "The search engine";
+  $text := $.payload.reason = "consent"
+    ? $engine & " wants you to accept its cookie choices in the Chrome window to continue."
+    : $engine & " wants to check you're not a robot. Solve it in the Chrome window to continue.";
+  {"topics": "user_message_broadcast", "format": "rustic_ai.core.ui_protocol.types.TextFormat", "payload": {"text": $text}}
+)

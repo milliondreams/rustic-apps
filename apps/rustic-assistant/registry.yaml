@@ -7,7 +7,9 @@ entries:
   class_name: rustic_ai.playwright.agent.PlaywrightScraperAgent
   description: Headless browser scraping agent
   runtime: uvx
-  package: rusticai-playwright==1.5.1
+  # 1.6.0 (not yet published): installed Chrome with a persistent profile, a
+  # real user agent, cookies kept and consent banners accepted.
+  package: rusticai-playwright==1.6.0
 - id: SemanticMemoryAssistantCoordinatorAgent
   class_name: rustic_ai.showcase.semantic_memory.SemanticMemoryAssistantCoordinatorAgent
   description: Coordinates Rustic Assistant memory, documents and web reads

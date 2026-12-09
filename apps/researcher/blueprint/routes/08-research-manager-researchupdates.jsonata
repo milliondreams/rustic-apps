@@ -1,1 +1,6 @@
-($update := $string($.payload.update); $update = "Searching the web" ? {"topics":"user_message_broadcast","format":"rustic_ai.core.ui_protocol.types.TextFormat","payload":{"text":"Searching the web…"}} : null)
+/* Shows the Researcher's updates it marks visible (the web search and its
+   query, pages read), as plain text; the others are for logs only. */
+($.payload.visible = true and $string($.payload.update) != "")
+  ? {"topics": "user_message_broadcast", "format": "rustic_ai.core.ui_protocol.types.TextFormat",
+     "payload": {"text": $string($.payload.update)}}
+  : null

@@ -1,0 +1,22 @@
+/* Records an answered question in the user's history: an object keyed by
+   request id, so a merge patch adds one entry without replacing the others.
+   Only the newest 5 are kept; older ones are set to null. The Researcher
+   names the user, the request and the question in the context of an answer
+   only, so other replies (nothing found, no text) record nothing. */
+(
+  $user := $string($.context.conversation_user);
+  $id := $string($.context.request_id);
+  ($user = "" or $id = "" or $not($exists($.context.question))) ? {} : (
+    $turns := $lookup($.guild_state.conversation_history, $user);
+    $turns := $type($turns) = "object" ? $turns : {};
+    $entry := {
+      "question": $substring($string($.context.question), 0, 1500),
+      "answer": $substring($string($.payload.text), 0, 1500),
+      "at": $millis()
+    };
+    $all := $merge([$turns, {$id: $entry}]);
+    $ordered := $sort($keys($all), function($a, $b){ $lookup($all, $a).at > $lookup($all, $b).at });
+    $drop := $filter($ordered, function($v, $i){ $i < $count($ordered) - 5 });
+    {"conversation_history": {$user: $merge($append([{$id: $entry}], $map($drop, function($k){ {$k: null} })))}}
+  )
+)
