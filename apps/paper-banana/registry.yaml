@@ -7,7 +7,7 @@ entries:
   class_name: rustic_ai.llm_agent.llm_agent.LLMAgent
   description: Generic LLM Interaction Agent (supports OpenAI, Anthropic, Gemini, o3, etc.)
   runtime: uvx
-  package: rusticai-llm-agent==1.5.2
+  package: rusticai-llm-agent==1.6.0
 - id: PaperBananaCoordinatorAgent
   class_name: rustic_ai.showcase.paper_banana.PaperBananaCoordinatorAgent
   description: Coordinates PaperBanana references, planning and critique

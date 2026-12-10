@@ -3,14 +3,4 @@
 # unless the class is listed here with the apps whose entry differs from the
 # others' and the reason. For example:
 #
-# differences:
-#   - class_name: rustic_ai.llm_agent.llm_agent.LLMAgent
-#     apps: [data-analyst]
-#     reason: Needs the pandas analyst plugins, which the other apps don't.
-differences:
-  - class_name: rustic_ai.serpapi.search.WebSearchAgent
-    apps: [researcher, uniko-research]
-    reason: Scout and Scholar pin rusticai-serpapi 1.6.0, unpublished, which keeps SerpAPI results without a snippet, runs several search engines in parallel and says in the chat when a CAPTCHA waits. Once it is released, pin it in every app with tools/registry_entries.py pin and remove this entry.
-  - class_name: rustic_ai.llm_agent.llm_agent.LLMAgent
-    apps: [paper-banana, personal-workspace, uniko-research]
-    reason: Data Desk, Debate Club, LLM Council, Model Explorer, Starter Chat and Todo pin rusticai-llm-agent 1.6.0, unpublished, whose history store shows an agent its own turns and tool calls as its own, which keeps repeated messages and maps provider errors. PaperBanana, Personal Workspace and Scholar stay on the published 1.5.2. Once 1.6.0 is released, pin it in every app with tools/registry_entries.py pin and remove this entry.
+# differences: []
