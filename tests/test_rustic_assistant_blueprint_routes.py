@@ -79,6 +79,15 @@ class ErrorSentences(unittest.TestCase):
         )
         self.assertIn("the attached file", error("uploaded_evidence_unavailable"))
 
+    def test_unset_fields_arrive_as_null(self):
+        # The error model serializes its unset optional fields as null, not absent.
+        unset = {"status_code": None, "provider_code": None, "category": None}
+        self.assertEqual(
+            error("uploaded_evidence_unavailable", sources=[{"index": 0, "name": "export.bin"}], **unset),
+            "I couldn't read export.bin. Try another format, or paste the text you want to ask about.",
+        )
+        self.assertIn("couldn't complete the request", error("model_call_failed", **unset))
+
     def test_model_call_failures_say_why(self):
         cases = [
             ({"status_code": 429, "provider_code": "insufficient_quota"}, "no credits left"),

@@ -1,8 +1,8 @@
 (
   $error := $string($.payload.error);
-  $status := $exists($.payload.status_code) ? $number($.payload.status_code) : 0;
-  $provider := $exists($.payload.provider_code) ? $lowercase($string($.payload.provider_code)) : "";
-  $category := $exists($.payload.category) ? $string($.payload.category) : "";
+  $status := $type($.payload.status_code) = "number" ? $.payload.status_code : 0;
+  $provider := $type($.payload.provider_code) = "string" ? $lowercase($.payload.provider_code) : "";
+  $category := $type($.payload.category) = "string" ? $.payload.category : "";
   $names := $.payload.sources[$exists(name) and $type(name) = "string"].name;
   $list := function($items) {
     $count($items) = 1 ? $items[0] : $join($items[[0..$count($items) - 2]], ", ") & " and " & $items[-1]
