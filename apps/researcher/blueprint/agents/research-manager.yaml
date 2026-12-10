@@ -1,7 +1,9 @@
 name: Researcher
 description: Plans the research and brings the findings together.
 class_name: rustic_ai.research_manager.agent.ResearchManager
-additional_topics: []
+# Questions arrive here, with the conversation so far, from the user proxy route (10).
+additional_topics:
+  - research_questions
 properties:
   serp_results: 5
   vector_results: 5
@@ -9,3 +11,9 @@ properties:
   context_max: 100000
 listen_to_default_topic: true
 id: research_manager
+# The default topic still brings search, page and Knowledge Base replies, and the user proxy's plain copy of
+# each question: only the copy routed to research_questions is researched.
+predicates:
+  process_user_query:
+    predicate_type: jsonata_fn
+    expression: message.topic_published_to = "research_questions"

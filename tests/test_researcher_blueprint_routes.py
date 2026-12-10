@@ -229,7 +229,9 @@ class ResearcherConversationHistory(unittest.TestCase):
 
     def test_a_question_with_no_history_goes_on_as_sent(self):
         out = self.request({})
-        self.assertEqual((out["topics"], out["format"]), ("default_topic", REQUEST))
+        # Not the default topic, where the user proxy already sends the plain question: the Researcher takes
+        # questions only from research_questions, so each one is researched once.
+        self.assertEqual((out["topics"], out["format"]), ("research_questions", REQUEST))
         self.assertEqual(len(out["payload"]["messages"]), 1)
         self.assertEqual(out["context"], {"conversation_user": "user_socket:alice"})
 

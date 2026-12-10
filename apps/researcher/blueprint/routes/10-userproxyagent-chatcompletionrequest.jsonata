@@ -1,7 +1,12 @@
 /* Hands the user's question to the Researcher with their last answered turns
    before it, oldest first, so a follow-up is read in context. The turns are
    kept in guild state by the answer route (11), keyed by user. The user is
-   named in the context, where the Researcher finds it to record the turn. */
+   named in the context, where the Researcher finds it to record the turn.
+
+   It goes to research_questions, not the default topic: the user proxy also
+   sends the plain question to the default topic, and the Researcher takes
+   questions only from here (its process_user_query predicate), so each
+   question is researched once. */
 (
   $user := $string($.origin.sender.id);
   $turns := $lookup($.guild_state.conversation_history, $user);
@@ -18,7 +23,7 @@
     ])
   }, []);
   {
-    "topics": "default_topic",
+    "topics": "research_questions",
     "format": "rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionRequest",
     "payload": $merge([$.payload, {"messages": $append($history, $.payload.messages)}]),
     "context": {"conversation_user": $user}

@@ -7,7 +7,8 @@ scripts/credential-catalog.test.cjs) and now run against the apps here:
 - launch fields: an LLM chosen at launch isn't overridden, titles are
   readable, every plain value is used, and a field binds only a need its
   agent uses at agent scope (a shared need is bound once, in Studio);
-- routes: none sends a message back to its own sender;
+- routes: none sends a message back to its own sender, and a user message a
+  route re-delivers is handled once;
 - registry entries: structured credential requirements, and the LLMAgent and
   WebSearchAgent pins;
 - dependency choices: model launch fields that are optional and name no
@@ -221,6 +222,51 @@ class Routes(unittest.TestCase):
                 for topic in targets:
                     with self.subTest(app=app_id, route=index):
                         self.assertNotIn(topic, own, f"route {index} from {source.get('id')} sends to its own topic {topic}")
+
+    def test_a_routed_user_message_is_handled_once(self):
+        # The user proxy sends every user message to the default topic, and a
+        # guild route for that message sends a second copy where it says. An
+        # agent that gets the routed copy and also hears the default topic
+        # handles the message twice (Scout and Data Desk answered every question
+        # twice) unless a predicate makes it act only on the topic the copy was
+        # routed to. Routes whose topics are chosen at run time (a JSONata
+        # variable) are not checked.
+        topic_pattern = re.compile(r'\\?"topics\\?"\s*:\s*\\?"([\w.:-]+)')
+        user_proxy = "rustic_ai.core.agents.utils.user_proxy_agent.UserProxyAgent"
+        for app_id in app_ids():
+            spec = load_blueprint(app_id)["spec"]
+            agents = spec.get("agents") or []
+            for index, route in enumerate((spec.get("routes") or {}).get("steps") or []):
+                if route.get("agent_type") != user_proxy or route.get("method_name") != "unwrap_and_forward_message":
+                    continue
+                destination = (route.get("destination") or {}).get("topics")
+                targets = set(destination if isinstance(destination, list) else [destination] if destination else [])
+                targets |= set(topic_pattern.findall((route.get("transformer") or {}).get("handler") or ""))
+                with self.subTest(app=app_id, route=index):
+                    # Both copies would arrive on one topic, where no predicate can tell them apart.
+                    self.assertNotIn(
+                        "default_topic",
+                        targets,
+                        f"route {index} sends the user's message to the default topic, where the user proxy already "
+                        "sends it: route it to a topic of its own",
+                    )
+                for agent in agents:
+                    if not (targets & set(agent.get("additional_topics") or [])):
+                        continue
+                    if not agent.get("listen_to_default_topic", True):
+                        continue
+                    guarded = any(
+                        "topic_published_to" in str((predicate or {}).get("expression") or "")
+                        for predicate in (agent.get("predicates") or {}).values()
+                    )
+                    with self.subTest(app=app_id, route=index, agent=agent.get("id")):
+                        self.assertTrue(
+                            guarded,
+                            f"{agent.get('id')} gets route {index}'s copy of the user's "
+                            f"{str(route.get('message_format')).rsplit('.', 1)[-1]} and the user proxy's copy on the "
+                            "default topic: route it to a topic of its own and give the agent's handler a predicate "
+                            "on message.topic_published_to",
+                        )
 
 
 def check_requirements(test, owner, requirements):

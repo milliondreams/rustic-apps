@@ -18,7 +18,12 @@ properties:
     kind: rustic_ai.pandas_analyst.react_toolset.DataAnalystReActToolset
 listen_to_default_topic: true
 act_only_when_tagged: false
-predicates: {}
+# The user proxy route sends each question to react_data_analyst, and the user proxy also sends a plain copy to the
+# default topic, which this agent hears too: only the routed one is answered, so each question is answered once.
+predicates:
+  handle_chat_completion_request:
+    predicate_type: jsonata_fn
+    expression: message.topic_published_to = "react_data_analyst"
 dependency_map: {}
 additional_dependencies: []
 resources:

@@ -107,3 +107,12 @@ steps:
       style: content_based_router
       expression_type: jsonata
       handler: !code routes/07-playwright-agent-errormessage.jsonata
+  # The Researcher's Knowledge Base search for a new question. Questions arrive on research_questions (route 0), and a
+  # message with no route of its own goes out on the topic its trigger came from, where the Knowledge Base isn't
+  # listening.
+  - agent:
+      name: Researcher
+    message_format: rustic_ai.core.agents.indexing.vector_agent.VectorSearchQuery
+    destination:
+      topics: default_topic
+    route_times: -1
