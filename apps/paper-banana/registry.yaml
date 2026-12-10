@@ -17,12 +17,12 @@ entries:
   class_name: rustic_ai.uniko_agent.agent.MemoryAgent
   description: Memory and knowledge management agent
   runtime: uvx
-  package: rusticai-uniko-agent==0.1.1
+  package: rusticai-uniko-agent==0.1.2
 - id: DocumentCoordinatorAgent
   class_name: rustic_ai.uniko_agent.document_coordinator.DocumentCoordinatorAgent
   description: Ingests documents into Uniko memory and recalls evidence
   runtime: uvx
-  package: rusticai-uniko-agent==0.1.1
+  package: rusticai-uniko-agent==0.1.2
 - id: VertexAiImagenAgent
   class_name: rustic_ai.vertexai.agents.image_generation.VertexAiImagenAgent
   description: Vertex AI Imagen generation

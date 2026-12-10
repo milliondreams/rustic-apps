@@ -30,6 +30,8 @@ listing:
     - discovery
     - knowledge base
 engines:
+  # The Knowledge Base runs core's VectorAgent, which the platform supplies: Forge
+  # 0.10.1 is the first to require rusticai-core 1.5.6 (VectorSearchQuery.metadata_filter).
   forge: ">=0.10.1"
 
 blueprint:

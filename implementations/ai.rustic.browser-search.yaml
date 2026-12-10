@@ -7,7 +7,7 @@ publisher: Rustic AI
 description: Searches the web from this computer with a browser. No API key needed.
 class_name: rustic_ai.serpapi.search.LocalBrowserSearchResolver
 provided_type: rustic_ai.serpapi.search.SearchProvider
-package: rusticai-serpapi[local]==1.5.3
+package: rusticai-serpapi[local]==1.6.0
 capabilities:
 - web-search
 properties_schema:

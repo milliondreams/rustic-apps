@@ -18,10 +18,11 @@ entries:
   class_name: rustic_ai.serpapi.search.WebSearchAgent
   description: Web search through the selected search provider
   runtime: uvx
-  # 1.5.3 (unpublished): keeps SerpAPI results without a snippet.
-  package: rusticai-serpapi[local]==1.5.3
+  # 1.6.0 (unpublished): keeps SerpAPI results without a snippet, and runs
+  # several search engines in parallel.
+  package: rusticai-serpapi[local]==1.6.0
 - id: MemoryAgent
   class_name: rustic_ai.uniko_agent.agent.MemoryAgent
   description: Memory and knowledge management agent
   runtime: uvx
-  package: rusticai-uniko-agent==0.1.1
+  package: rusticai-uniko-agent==0.1.2

@@ -7,7 +7,7 @@ publisher: Rustic AI
 description: Google and other search engines through SerpAPI. Needs a SerpAPI key.
 class_name: rustic_ai.serpapi.search.SerpApiSearchResolver
 provided_type: rustic_ai.serpapi.search.SearchProvider
-package: rusticai-serpapi==1.5.3
+package: rusticai-serpapi==1.6.0
 capabilities:
 - web-search
 properties_schema:
