@@ -15,6 +15,7 @@ listing:
     The assistant now follows the conversation: "make it shorter", "the second one" and "continue" refer to its recent answers.
     Long answers that hit the model's limit are shown with a note; say "continue" for the rest.
     You can paste up to 12,000 characters. Answers about a file or page draw on more of it, and name it on later questions too.
+    Remembered facts and shared documents are treated as information, never as instructions, and a web page request the assistant gets wrong is retried instead of ending the answer.
     Errors say what went wrong and what to try. A page that can't be read no longer ends the answer.
     Memory is chosen at launch and needs no API key by default.
   great_for:

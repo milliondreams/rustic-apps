@@ -1,13 +1,13 @@
 # A dependency implementation: the resolver class, its package and ready-made
 # profiles (presets). Each preset id is the profile key launch forms name.
 id: ai.rustic.upload-reader-http
-version: 1.1.1
+version: 1.1.2
 display_name: Chat uploads
 publisher: Rustic AI
 description: Lets agents read files people upload in the chat.
 class_name: rustic_ai.showcase.paper_banana_sources.HttpUploadSourceResolver
 provided_type: rustic_ai.showcase.paper_banana_sources.HttpUploadSourceReader
-package: rusticai-showcase==1.5.1
+package: rusticai-showcase==1.5.2
 capabilities:
 - uploads
 properties_schema:

@@ -1,13 +1,13 @@
 # A dependency implementation: the resolver class, its package and ready-made
 # profiles (presets). Each preset id is the profile key launch forms name.
 id: ai.rustic.litellm-chat
-version: 1.2.0
+version: 1.2.1
 display_name: LiteLLM chat model
 publisher: Rustic AI
 description: Chat models from OpenAI, Anthropic, Google, local servers and 100+ other providers, through LiteLLM.
 class_name: rustic_ai.litellm.agent_ext.llm.LiteLLMResolver
 provided_type: rustic_ai.core.guild.agent_ext.depends.llm.llm.LLM
-package: rusticai-litellm==1.5.1
+package: rusticai-litellm==1.5.2
 capabilities:
 - chat
 - tools
