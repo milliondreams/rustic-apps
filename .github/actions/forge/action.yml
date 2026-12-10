@@ -33,11 +33,12 @@ runs:
       env:
         GH_TOKEN: ${{ github.token }}
         PINNED: ${{ inputs.pinned }}
-        # The first release that packs schema 2 apps (agent entries with
-        # needs, `needs:` and `preferred_implementation` in rustic-app.yaml)
-        # and has `forge dep` (make pack-deps, signing and verifying .rdep
-        # packages). Older releases can't build or check these apps.
-        MIN_FORGE_VERSION: '0.10.0'
+        # The first release that packs every app here: schema 2 apps (agent
+        # entries with needs, `needs:` and `preferred_implementation` in
+        # rustic-app.yaml), `forge dep` (make pack-deps, signing and verifying
+        # .rdep packages), and launch presets, which several apps offer and
+        # 0.10.0 doesn't know. Older releases can't build or check these apps.
+        MIN_FORGE_VERSION: '0.10.1'
       run: |
         if [ -n "$PINNED" ]; then
           version="${PINNED#v}"
@@ -53,7 +54,7 @@ runs:
         fi
         oldest="$(printf '%s\n%s\n' "$MIN_FORGE_VERSION" "$version" | sort -V | head -n 1)"
         if [ "$oldest" != "$MIN_FORGE_VERSION" ]; then
-          echo "::error::Forge ${version} is older than ${MIN_FORGE_VERSION}, the first release that packs schema 2 apps and has forge dep (make pack-deps)"
+          echo "::error::Forge ${version} is older than ${MIN_FORGE_VERSION}, the first release that packs every app here (schema 2, forge dep, launch presets)"
           exit 1
         fi
         echo "version=${version}" >> "$GITHUB_OUTPUT"

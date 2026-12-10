@@ -100,10 +100,11 @@ jobs:
         with:
           # store.yaml's dependencies list, the .rdep packages and the
           # dependencies in rustic-store.json need Forge 0.10.0 or later (the
-          # first with `forge dep`). The kit installs the latest release
-          # unless told otherwise, so pin the first one that can read this
-          # store; raise it when the store needs a newer Forge.
-          forge-version: '0.10.0'
+          # first with `forge dep`), and the apps with launch presets need
+          # 0.10.1. The kit installs the latest release unless told otherwise,
+          # so pin the first one that can read this store; raise it when the
+          # store needs a newer Forge.
+          forge-version: '0.10.1'
           site: store
           site-url: ${{ steps.pages.outputs.base_url }}
           # The trust store Studio ships, so the pages call the same

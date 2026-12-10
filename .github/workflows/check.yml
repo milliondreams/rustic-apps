@@ -12,8 +12,8 @@
 #   - apps whose registry entries for one agent class differ without a
 #     reason in tools/registry-differences.yaml;
 #   - an app that doesn't validate or pack, or an implementation that
-#     doesn't pack (both need Forge 0.10.0 or later, which
-#     .github/actions/forge insists on: schema 2 packages and `forge dep`);
+#     doesn't pack (both need Forge 0.10.1 or later, which
+#     .github/actions/forge insists on: schema 2 packages, `forge dep` and launch presets);
 #   - the tests in tests/, run against the packed apps: the blueprint route
 #     tests, the launch field, registry and dependency checks
 #     (test_app_blueprints.py), and the Todo flow's contract tests with a
@@ -114,7 +114,7 @@ jobs:
       - name: Run the blueprint route tests and the app checks
         run: |
           make blueprints
-          uv run --no-project --python 3.13 --with 'jsonata-python==0.7.2' --with 'rusticai-core==1.5.4' --with 'rusticai-llm-agent==1.5.2' make route-tests app-tests PYTHON=python
+          uv run --no-project --python 3.13 --with 'jsonata-python==0.7.2' --with 'rusticai-core==1.5.6' --with 'rusticai-llm-agent==1.6.0' make route-tests app-tests PYTHON=python
 
       - name: Run the Todo flow's contract tests with a scripted model
-        run: uv run --no-project --python 3.13 --with 'rusticai-core==1.5.4' --with 'rusticai-llm-agent==1.5.2' --with 'pytest==8.4.2' make todo-tests PYTHON=python
+        run: uv run --no-project --python 3.13 --with 'rusticai-core==1.5.6' --with 'rusticai-llm-agent==1.6.0' --with 'pytest==8.4.2' make todo-tests PYTHON=python
