@@ -50,6 +50,11 @@ steps:
       topics: user_message_broadcast
     route_times: 1
     process_status: completed
+    # Answers are model prose with markdown; the chat renders MarkdownFormat.
+    transformer:
+      style: simple
+      output_format: MarkdownFormat
+      expression: $
     guild_state_update:
       update_format: json-merge-patch
       state_update: !code routes/11-research-manager-textformat-guild-state.jsonata

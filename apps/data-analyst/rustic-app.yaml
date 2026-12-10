@@ -11,6 +11,7 @@ listing:
   release_notes: |
     Works with local Qwen models: the analyst's instructions and the uploaded file list reach the model as one system message.
     Each question is answered once; the analyst used to answer every question twice.
+    Answers appear under the analyst's name instead of yours.
   short_description: Upload a CSV and ask questions in plain English; Data Desk runs the analysis for you.
   description: !code listing/description.md
   great_for:

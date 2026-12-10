@@ -14,7 +14,7 @@ listing:
     questions and answers. Answers cite their pages with numbered links, and pages are read as text, so non-English
     pages work. Scout shows what it is searching for, how many pages it read, and when the search needs you to solve
     a CAPTCHA; one unreadable page no longer shows as a failure. You can choose the Researcher's model when you start
-    a chat.
+    a chat. Answers show their formatting and links.
   short_description: "Ask a question and get a quick, sourced answer: Scout searches the web, reads the best sources and sums them up."
   description: !code listing/description.md
   great_for:

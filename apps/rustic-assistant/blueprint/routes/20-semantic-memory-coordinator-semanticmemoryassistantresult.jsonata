@@ -1,1 +1,1 @@
-({'format':'rustic_ai.core.ui_protocol.types.TextFormat','payload':{'text':$.payload.answer & ($.payload.warning ? '\n\n' & $.payload.warning : '')}})
+({'format':'MarkdownFormat','payload':{'text':$.payload.answer & ($.payload.warning ? '\n\n' & $.payload.warning : '')}})

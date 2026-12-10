@@ -26,9 +26,13 @@ def user_route(message_format):
     )
 
 
+# Answers are model prose, shown as markdown; errors are fixed sentences, shown as plain text.
+SHOWN_AS = {RESULT: "MarkdownFormat", ERROR: "rustic_ai.core.ui_protocol.types.TextFormat"}
+
+
 def shown(message_format, payload):
     result = Jsonata(user_route(message_format)["transformer"]["handler"]).evaluate({"payload": payload})
-    assert result["format"] == "rustic_ai.core.ui_protocol.types.TextFormat"
+    assert result["format"] == SHOWN_AS[message_format]
     return result["payload"]["text"]
 
 

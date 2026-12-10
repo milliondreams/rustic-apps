@@ -7,8 +7,9 @@ scripts/credential-catalog.test.cjs) and now run against the apps here:
 - launch fields: an LLM chosen at launch isn't overridden, titles are
   readable, every plain value is used, and a field binds only a need its
   agent uses at agent scope (a shared need is bound once, in Studio);
-- routes: none sends a message back to its own sender, and a user message a
-  route re-delivers is handled once;
+- routes: none sends a message back to its own sender, none marks a message
+  for the chat as forwarded, and a user message a route re-delivers is
+  handled once;
 - registry entries: structured credential requirements, and the LLMAgent and
   WebSearchAgent pins;
 - dependency choices: model launch fields that are optional and name no
@@ -222,6 +223,15 @@ class Routes(unittest.TestCase):
                 for topic in targets:
                     with self.subTest(app=app_id, route=index):
                         self.assertNotIn(topic, own, f"route {index} from {source.get('id')} sends to its own topic {topic}")
+
+    def test_a_message_for_the_chat_is_not_marked_forwarded(self):
+        # The chat shows a forwarded message under the sender of the message
+        # the step handled (its on_behalf_of): for an agent's own reply, the user.
+        for app_id in app_ids():
+            for index, route in enumerate((load_blueprint(app_id)["spec"].get("routes") or {}).get("steps") or []):
+                if (route.get("destination") or {}).get("topics") == "user_message_broadcast":
+                    with self.subTest(app=app_id, route=index):
+                        self.assertFalse(route.get("mark_forwarded"), f"route {index} marks its message forwarded")
 
     def test_a_routed_user_message_is_handled_once(self):
         # The user proxy sends every user message to the default topic, and a

@@ -20,7 +20,7 @@ steps:
       topics: user_message_broadcast
       recipient_list: []
       priority: null
-    mark_forwarded: true
+    mark_forwarded: false
     route_times: -1
     transformer: null
     agent_state_update: null

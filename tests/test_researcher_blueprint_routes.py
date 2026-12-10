@@ -74,6 +74,12 @@ class ResearcherErrorRoutes(unittest.TestCase):
         self.assertEqual(rule["destination"]["topics"], "user_message_broadcast")
         self.assertEqual(rule["process_status"], "completed")
 
+    def test_the_researchers_reply_is_shown_as_markdown(self):
+        # Answers cite pages with markdown links; the chat shows TextFormat as plain text.
+        transformer = route(TEXT, "Researcher")["transformer"]
+        self.assertEqual(transformer["output_format"], "MarkdownFormat")
+        self.assertEqual(Jsonata(transformer["expression"]).evaluate({"text": "**A** [1](u)"}), {"text": "**A** [1](u)"})
+
     def test_search_failures_are_told_to_the_user(self):
         rule = route(SEARCH_ERROR)
         self.assertEqual(rule["agent"], {"name": "Web Search"})

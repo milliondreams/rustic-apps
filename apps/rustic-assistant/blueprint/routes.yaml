@@ -164,7 +164,6 @@ steps:
     message_format: rustic_ai.showcase.semantic_memory_models.SemanticMemoryAssistantResult
     destination:
       topics: user_message_broadcast
-    mark_forwarded: true
     route_times: -1
     process_status: completed
     transformer:
@@ -183,7 +182,6 @@ steps:
     message_format: rustic_ai.showcase.semantic_memory_models.SemanticMemoryAssistantError
     destination:
       topics: user_message_broadcast
-    mark_forwarded: true
     route_times: -1
     process_status: error
     transformer:
