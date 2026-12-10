@@ -16,6 +16,16 @@ properties_schema:
   description: Settings of the local browser search (LocalSERPConfig in rusticai-serpapi). The maximum delay must be at least the minimum delay; JSON schema can't compare the two, and the resolver refuses a profile where it isn't.
   additionalProperties: false
   properties:
+    engines:
+      type: [array, 'null']
+      title: Search engines
+      description: Engines searched at once for every query, each in its own tab; their results are merged and each page listed once. A search fails only when every engine does, and a CAPTCHA is shown only when none answered. null searches only the engine each query names.
+      items:
+        type: string
+        enum: [google, bing, duckduckgo]
+      minItems: 1
+      uniqueItems: true
+      default: [google, bing, duckduckgo]
     headless:
       type: boolean
       title: Headless
