@@ -2,7 +2,7 @@
 # folder into a .rustic package.
 schema: 2
 id: ai.rustic.llm-council
-version: 8.1.0
+version: 8.2.0
 publisher: Rustic AI
 created: 2026-01-31
 listing:
@@ -24,13 +24,10 @@ listing:
     - decision support
     - multi-model
   release_notes: |
-    Start a chat from a preset: get a balanced view, weigh a business or
-    personal decision, review a draft, or stress-test an idea. The launch form
-    is grouped by member, with each member's instructions beside its model,
-    and the Chair's answer follows its instructions instead of a long summary.
-    Members' replies are limited to 2,048 tokens and the Chair's to 3,072.
+    The members' answers and reviews fold into one line above the Chair's
+    answer. Each review opens by naming the member behind each response.
 engines:
-  forge: ">=0.10.1"
+  forge: ">=0.11.0"
 
 blueprint:
   entry: blueprint/guild.yaml

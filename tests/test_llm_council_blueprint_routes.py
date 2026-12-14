@@ -176,6 +176,7 @@ class LlmCouncilRequestIsolationTest(unittest.TestCase):
 
         reviewed = step(
             lambda r: (r.get("origin_filter") or {}).get("origin_topic") == "COUNCIL_REVIEW"
+            and "AGGREGATE_REVIEWS" in r["transformer"]["handler"]
         )
         one_review = run(
             reviewed,
@@ -193,6 +194,39 @@ class LlmCouncilRequestIsolationTest(unittest.TestCase):
         self.assertIn("Original Query: ALPHA", text)
         self.assertIn("ALPHA answer 3", text)
         self.assertNotIn("BETA", text)
+
+
+class LlmCouncilStepsTest(unittest.TestCase):
+    """Members' answers and reviews reach the user as steps, and each review names
+    the member behind each numbered response, from the senders the aggregator kept."""
+
+    def test_answers_and_reviews_reach_the_user_as_steps(self):
+        to_user = [
+            route for route in STEPS
+            if (route.get("destination") or {}).get("topics") == "user_message_broadcast"
+        ]
+        steps = {(r.get("origin_filter") or {}).get("origin_topic") for r in to_user if r.get("presentation") == "step"}
+        self.assertEqual(steps, {"COUNCIL_OPINION", "COUNCIL_REVIEW"})
+        chair = [r for r in to_user if (r.get("agent") or {}).get("name") == "The Chair"]
+        self.assertEqual([r.get("presentation") for r in chair], [None])
+
+    def test_a_review_opens_with_the_member_behind_each_response(self):
+        route = step(
+            lambda r: (r.get("origin_filter") or {}).get("origin_topic") == "COUNCIL_REVIEW"
+            and r.get("presentation") == "step"
+        )
+        opinions = [
+            {"type": CHAT_RESPONSE, "data": {}, "sender": {"id": f"council_member_{n}", "name": name}}
+            for n, name in enumerate(("Analyst", "Devil's Advocate", "Explorer"), 1)
+        ]
+        result = run(
+            route,
+            {"payload": {"choices": [{"message": {"content": "1. Response_2"}}]}, "context": {"council_opinions": opinions}},
+        )
+        self.assertEqual(
+            result["payload"]["choices"][0]["message"]["content"],
+            "Response 1: Analyst · Response 2: Devil's Advocate · Response 3: Explorer\n\n1. Response_2",
+        )
 
 
 ROOT = Path(__file__).resolve().parents[1]

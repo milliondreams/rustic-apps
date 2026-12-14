@@ -70,6 +70,7 @@ steps:
       style: content_based_router
       handler: !code routes/04-memory-agent-recallresponse.jsonata
     process_status: running
+    presentation: step
   - agent:
       id: memory_agent
       name: Knowledge Base
@@ -305,6 +306,7 @@ steps:
       style: content_based_router
       handler: !code routes/27-memory-agent-recallresponse.jsonata
     process_status: running
+    presentation: step
   - agent:
       name: Knowledge Base
     message_format: rustic_ai.uniko_agent.models.RecallResponse
@@ -343,6 +345,7 @@ steps:
       style: content_based_router
       handler: !code routes/30-synthesis-agent-chatcompletionresponse.jsonata
     process_status: running
+    presentation: step
   - agent:
       name: Research Analyst
     route_times: -1

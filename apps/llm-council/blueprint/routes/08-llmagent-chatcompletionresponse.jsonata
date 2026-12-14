@@ -1,0 +1,1 @@
+($members := $join($map($.context.council_opinions, function($v, $i) { 'Response ' & $string($i + 1) & ': ' & $v.sender.name }), ' · '); {"topics": 'user_message_broadcast', "format": 'rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionResponse', "payload": {"choices": [{"message": {"content": $members & '\n\n' & $.payload.choices[0].message.content}}]}})

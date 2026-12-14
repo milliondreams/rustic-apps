@@ -17,6 +17,7 @@ listing:
     Shared links are answered, a question with a link in it is researched after the link is read, and several files can be shared at once.
     A pasted passage is turned into a question about its statements.
     A failing search, model or memory now ends the question with a message that names the setting to check.
+    Progress messages fold into one line above the answer.
   description: !code listing/description.md
   great_for:
     - Exploring complex topics in depth

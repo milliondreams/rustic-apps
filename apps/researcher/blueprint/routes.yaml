@@ -22,6 +22,7 @@ steps:
     message_format: rustic_ai.serpapi.agent.SERPResults
     route_times: -1
     process_status: running
+    presentation: step
     transformer:
       style: content_based_router
       expression_type: jsonata
@@ -31,6 +32,7 @@ steps:
     message_format: rustic_ai.research_manager.agent.ResearchUpdates
     route_times: -1
     process_status: running
+    presentation: step
     transformer:
       style: content_based_router
       expression_type: jsonata
