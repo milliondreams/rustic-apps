@@ -60,15 +60,6 @@ steps:
       state_update: !code routes/11-research-manager-textformat-guild-state.jsonata
   - agent:
       name: Web Search
-    message_format: rustic_ai.serpapi.agent.SearchUpdate
-    route_times: -1
-    process_status: running
-    transformer:
-      style: content_based_router
-      expression_type: jsonata
-      handler: !code routes/12-serp-agent-searchupdate.jsonata
-  - agent:
-      name: Web Search
     message_format: rustic_ai.serpapi.agent.SearchError
     route_times: -1
     process_status: error

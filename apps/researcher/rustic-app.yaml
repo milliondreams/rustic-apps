@@ -2,7 +2,7 @@
 # folder into a .rustic package.
 schema: 2
 id: ai.rustic.researcher
-version: 6.1.0
+version: 6.2.0
 publisher: Rustic AI
 created: 2025-04-25
 listing:
@@ -32,7 +32,11 @@ listing:
 engines:
   # The Knowledge Base runs core's VectorAgent, which the platform supplies: Forge
   # 0.10.1 is the first to require rusticai-core 1.5.6 (VectorSearchQuery.metadata_filter).
-  forge: ">=0.10.1"
+  # Forge 0.11.0 is the first to choose, per launch, the stored implementation
+  # version that fits an agent's lock. This version pins rusticai-serpapi newer
+  # than an older search implementation version does (make check-floors), so it
+  # needs that Forge. Set by hand: pack doesn't raise the floor for this.
+  forge: ">=0.11.0"
 
 blueprint:
   entry: blueprint/guild.yaml

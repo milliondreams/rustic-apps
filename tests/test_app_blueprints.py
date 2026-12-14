@@ -34,6 +34,7 @@ REQUIRED_MODEL_FIELDS = {("ai.rustic.multi-llm", "model_1"), ("ai.rustic.multi-l
 LLM_AGENT = "rustic_ai.llm_agent.llm_agent.LLMAgent"
 REACT_AGENT = "rustic_ai.llm_agent.react.react_agent.ReActAgent"
 WEB_SEARCH_AGENT = "rustic_ai.serpapi.search.WebSearchAgent"
+SEARCH_PROVIDER = "rustic_ai.serpapi.search.SearchProvider"
 PLATFORM_PREFIXES = ("rustic_ai.core.", "rustic_ai.forge.")
 SHARED_SCOPES = {"guild", "org"}
 
@@ -70,7 +71,15 @@ def app_registries():
 
 
 def implementations():
-    return {impl["id"]: impl for impl in (load_yaml(p) for p in sorted((ROOT / "implementations").glob("*.yaml")))}
+    """The newest version of each implementation, by id. implementations/ keeps
+    every released version, one file each; Forge offers the newest, and chooses
+    an older one for a launch only when the newest doesn't fit the agent's lock."""
+    newest = {}
+    for impl in (load_yaml(p) for p in sorted((ROOT / "implementations").glob("*.yaml"))):
+        current = newest.get(impl["id"])
+        if current is None or version_tuple(str(impl["version"])) > version_tuple(str(current["version"])):
+            newest[impl["id"]] = impl
+    return newest
 
 
 def class_needs(app_id, class_name, host):
@@ -393,6 +402,31 @@ class RegistryEntries(unittest.TestCase):
                     # The local browser search, the keyless default, is the [local] extra.
                     self.assertEqual(extras, "[local]")
         self.assertGreater(found, 0)
+
+    def test_web_search_agents_and_search_implementations_pin_one_serpapi(self):
+        # Forge installs a bound implementation's package into the agent's locked environment on top of the
+        # agent's own pins (dependencies/bindings.go). Two exact pins of rusticai-serpapi don't fit, and the launch
+        # fails with ErrResolversDontFit (lockedenv/lockedenv.go). Forge 0.11.0 and later choose the stored version
+        # that fits; so the newest version of every search implementation a WebSearchAgent can be bound to pins
+        # the version every app's WebSearchAgent pins, and they are released together.
+        providers = {
+            impl_id: pinned(re.sub(r"\[[^\]]*\]", "", impl["package"]), "rusticai-serpapi")[0]
+            for impl_id, impl in implementations().items()
+            if impl.get("provided_type") == SEARCH_PROVIDER
+        }
+        self.assertGreater(len(providers), 0)
+        agents = {
+            app: pinned(entry["package"], "rusticai-serpapi")[0]
+            for app, entries in app_registries().items()
+            for entry in entries
+            if entry["class_name"] == WEB_SEARCH_AGENT
+        }
+        self.assertGreater(len(agents), 0)
+        for impl_id, version in providers.items():
+            for app, agent_version in agents.items():
+                with self.subTest(implementation=impl_id, app=app):
+                    self.assertIsNotNone(version, f"{impl_id} is not an exact rusticai-serpapi pin")
+                    self.assertEqual(version, agent_version)
 
 
 class DependencyChoices(unittest.TestCase):

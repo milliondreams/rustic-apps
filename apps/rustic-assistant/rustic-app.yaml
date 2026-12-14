@@ -2,7 +2,7 @@
 # folder into a .rustic package.
 schema: 2
 id: ai.rustic.rustic-assistant
-version: 5.1.0
+version: 5.1.1
 publisher: Rustic AI
 created: 2026-01-06
 listing:
@@ -32,7 +32,12 @@ listing:
     - documents
     - web
 engines:
-  forge: ">=0.10.1"
+  # Forge 0.11.0 is the first to choose, per launch, the stored implementation
+  # version that fits an agent's lock. This version pins rusticai-uniko-agent
+  # and rusticai-showcase newer than older implementation versions do (make
+  # check-floors), so it needs that Forge. Set by hand: pack doesn't raise the
+  # floor for this.
+  forge: ">=0.11.0"
 
 blueprint:
   entry: blueprint/guild.yaml

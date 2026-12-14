@@ -2,7 +2,7 @@
 # folder into a .rustic package.
 schema: 2
 id: ai.rustic.uniko-research
-version: 14.0.0
+version: 14.1.0
 publisher: Rustic AI
 created: 2026-07-21
 listing:
@@ -33,7 +33,12 @@ listing:
     - evidence
     - web search
 engines:
-  forge: ">=0.10.1"
+  # Forge 0.11.0 is the first to choose, per launch, the stored implementation
+  # version that fits an agent's lock. This version pins rusticai-serpapi and
+  # rusticai-uniko-agent newer than older implementation versions do (make
+  # check-floors), so it needs that Forge. Set by hand: pack doesn't raise the
+  # floor for this.
+  forge: ">=0.11.0"
 
 blueprint:
   entry: blueprint/guild.yaml

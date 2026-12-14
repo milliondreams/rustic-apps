@@ -9,8 +9,8 @@ how the app store follows. For adding and changing apps, see
 
 A release publishes the apps and dependency implementations whose version
 no earlier release has published. It packs each app into a `.rustic`
-package and each implementation (`implementations/*.yaml`) into a `.rdep`
-package, signs them with Sigstore in CI, attaches them to a GitHub release of
+package and each implementation version (`implementations/<id>-<version>.yaml`)
+into a `.rdep` package, signs them with Sigstore in CI, attaches them to a GitHub release of
 `rustic-ai/rustic-apps`, and rebuilds the app store at
 <https://apps.rustic.ai/>, which Rustic Studio reads.
 
@@ -53,9 +53,13 @@ was signed from. A tag is never reused, even if its release failed.
 
 - [ ] Every app to publish has a new `version` in its `rustic-app.yaml`,
       and `listing.release_notes` says what changed.
-- [ ] Every changed implementation in `implementations/` has a new
-      `version`; `make -s unreleased-deps` lists the ones the release
-      publishes as signed `.rdep` packages.
+- [ ] Every changed implementation has a new version file in
+      `implementations/`, beside the earlier versions' files, which stay;
+      `make -s unreleased-deps` lists the ones the release publishes as
+      signed `.rdep` packages.
+- [ ] Every app version to publish that pins a package newer than an older
+      implementation version requires Forge 0.11.0 (`make check-floors`,
+      after `make pack`).
 - [ ] `host/` and `implementations/` match Studio's files (`make check-host`).
 - [ ] The pull requests are merged to `main`, and the check workflow passed
       on each of them. It runs on pull requests only, not after a merge;
@@ -195,8 +199,9 @@ never available while app code or package installers run.
 
 Checks out the full history with tags, then:
 
-- `make check-versions` fails if a published app changed without a version
-  bump.
+- `make check-versions` fails if a published app or implementation version
+  changed without a version bump, or a published implementation version is
+  no longer in `implementations/`.
 - `make -s unreleased` lists the apps to publish, and
   `make -s unreleased-deps` the implementations. If both lists are empty,
   the job fails with "Nothing to release", before any tag exists.

@@ -6,12 +6,19 @@ Forge asks a chat's owner to agree to before it starts.
 
 Fails when, compared with <git ref> (such as origin/main):
 
-- an implementation's effects changed but its version didn't, or an app's
-  agent entry's effects changed but the app's version didn't. Forge asks
-  about the newest version's declaration, so a change needs a new version;
-- a newer version drops an effect id an older one declares. Forge refuses
-  such a version (an effect is retired by a Forge release, not by leaving it
-  out), so a host would never get it.
+- an implementation version's effects differ from the same id and version
+  at <git ref>, or an app's agent entry's effects changed but the app's
+  version didn't. Forge asks about the newest version's declaration, so a
+  change needs a new version;
+- a newer app version drops an effect id an older one declares.
+
+implementations/ keeps every released version, one file per version, and
+Forge may choose an older one for a launch while it asks about the newest.
+So the newest version of each implementation must declare every effect any
+other version declares, here or at <git ref>: the same id, for every place
+(desktop, hosted) the other declares it, under conditions (`when`) no
+narrower than the other's. Forge refuses storing a version that goes
+beyond the newest stored one, in either order.
 
 It also fails on an effect of a kind Forge doesn't know, without a summary,
 with a where other than desktop or hosted, or declared twice for one where,
@@ -27,6 +34,8 @@ import subprocess
 import sys
 
 import yaml
+
+from dist_versions import version_key
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KINDS = ('opens-window', 'browser-profile')
@@ -93,8 +102,40 @@ def compare(where_from, effects, version, old_effects, old_version):
     return problems
 
 
+def implementations_at(ref):
+    """(id, version) -> document of the implementations at ref, whatever
+    their file names there."""
+    listed = subprocess.run(['git', 'ls-tree', '--name-only', f'{ref}:implementations'],
+                            cwd=ROOT, capture_output=True, text=True)
+    found = {}
+    if listed.returncode != 0:
+        return found
+    for name in listed.stdout.split():
+        if name.endswith('.yaml'):
+            doc = yaml.safe_load(at_ref(ref, f'implementations/{name}') or '') or {}
+            found[str(doc.get('id')), str(doc.get('version'))] = doc
+    return found
+
+
+def covers(newest, effect):
+    """Whether the newest version's effects include an effect of another
+    version, everywhere that one applies and under conditions no narrower."""
+    where = effect.get('where')
+    when = effect.get('when') or {}
+    for place in (('desktop', 'hosted') if where is None else (where,)):
+        if not any(
+            mine.get('id') == effect.get('id')
+            and mine.get('where') in (None, place)
+            and all(key in when and when[key] == value for key, value in (mine.get('when') or {}).items())
+            for mine in newest
+        ):
+            return False
+    return True
+
+
 def check_implementations(ref):
     problems = []
+    versions = {}
     for path in sorted(glob.glob(os.path.join(ROOT, 'implementations', '*.yaml'))):
         rel = os.path.relpath(path, ROOT)
         with open(path) as f:
@@ -105,11 +146,29 @@ def check_implementations(ref):
             floor = version_tuple(str((doc.get('engines') or {}).get('forge', '')).lstrip('>=^~ '))
             if floor is None or floor < EFFECTS_FLOOR:
                 problems.append(f'{rel}: declares effects, so engines.forge must require Forge 0.11.0 or later (">=0.11.0")')
-        old = at_ref(ref, rel)
-        if old is None:
+        versions.setdefault(str(doc.get('id')), {})[str(doc.get('version'))] = (rel, effects, True)
+    for (impl_id, version), old_doc in implementations_at(ref).items():
+        old_effects = old_doc.get('effects') or []
+        mine = versions.get(impl_id, {}).get(version)
+        if mine is None:
+            versions.setdefault(impl_id, {})[version] = (f'{impl_id} {version} at {ref}', old_effects, False)
+        elif normalized(mine[1]) != normalized(old_effects):
+            problems.append(f'{mine[0]}: its effects differ from {impl_id} {version} at {ref}, but its version '
+                            'didn\'t change; put the change in a new version')
+    for impl_id, by_version in sorted(versions.items()):
+        here = [version for version, (_, _, in_tree) in by_version.items() if in_tree]
+        if not here:
             continue
-        old_doc = yaml.safe_load(old) or {}
-        problems += compare(rel, effects, str(doc.get('version')), old_doc.get('effects') or [], str(old_doc.get('version')))
+        newest = max(here, key=version_key)
+        newest_path, newest_effects, _ = by_version[newest]
+        for version, (where_from, effects, _) in sorted(by_version.items()):
+            if version == newest:
+                continue
+            missing = sorted({f'{e.get("id")} ({e.get("where") or "everywhere"})' for e in effects if not covers(newest_effects, e)})
+            if missing:
+                problems.append(f'{newest_path}: the newest version must declare every effect an older one does, '
+                                f'as broadly; {where_from} declares {", ".join(missing)}. Forge asks about the newest '
+                                'version and refuses one that another goes beyond')
     return problems
 
 

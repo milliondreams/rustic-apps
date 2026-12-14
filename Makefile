@@ -5,8 +5,8 @@
 #                          with locked agent packages, an SBOM, and the needs
 #                          and catalog entries read from each agent class
 #   make pack-deps         write dist/<id>-<version>.rdep for every dependency
-#                          implementation in implementations/ (needs Forge
-#                          0.10.0 or later, the first with `forge dep`)
+#                          implementation version in implementations/ (needs
+#                          Forge 0.10.0 or later, the first with `forge dep`)
 #   make prune-dist        remove packages in dist/ a newer version of the same
 #                          id supersedes (pack and pack-deps warn about them)
 #   make sign KEY=...      sign every packed app and implementation with an
@@ -20,12 +20,15 @@
 #   make check-host        compare host/ and implementations/ with a Rustic
 #                          Studio checkout, and check-implementations
 #   make check-implementations
-#                          fail if an implementation differs from BASE (main)
-#                          but keeps its version
-#   make check-effects     fail if an implementation's or an app's agent entry's
-#                          effects changed without a new version, or a newer
-#                          version drops one, compared with BASE (main); or if
-#                          an effect is malformed (needs PyYAML)
+#                          fail if an implementation version differs from the
+#                          same id and version at BASE (main), or a file in
+#                          implementations/ isn't named <id>-<version>.yaml
+#   make check-effects     fail if an implementation version's or an app's agent
+#                          entry's effects changed without a new version
+#                          compared with BASE (main), if an implementation's
+#                          newest version doesn't declare every effect another
+#                          version does, or if an effect is malformed (needs
+#                          PyYAML)
 #   make check-properties  fail unless every implementation has a
 #                          properties_schema that every preset's properties
 #                          fit, and that names no credential (needs PyYAML
@@ -61,7 +64,13 @@
 #   make unlisted          list the apps store/store.yaml leaves out, which
 #                          releases don't pack
 #   make check-versions    fail if an app or implementation changed since a
-#                          release published its version, without bumping it
+#                          release published its version, without bumping it,
+#                          or a published implementation version is missing
+#   make check-floors      fail if an app version the next release publishes
+#                          pins a package newer than an older implementation
+#                          version does, and its engines.forge allows a Forge
+#                          older than 0.11.0, the first that chooses the
+#                          implementation version per launch (needs PyYAML)
 #   make store-icons       write the icon Studio draws for each app to
 #                          store/assets/app-icons (needs Node and DiceBear:
 #                          DICEBEAR=../rustic-ui/node_modules)
@@ -81,9 +90,10 @@
 # FORGE is the forge binary. REGISTRY is the host's platform registry, which
 # an app may use but not replace (the copy of Rustic Studio's in host/); every
 # other agent class comes from the app's own registry.yaml. IMPLEMENTATIONS
-# is the folder of dependency implementations, whose resolver packages an app
-# may not ship. TRUST is the trusted publishers file `make verify` checks
-# against; it defaults to the copy of Studio's trusted-publishers.yaml in host/.
+# is the folder of dependency implementations (every released version of each,
+# as <id>-<version>.yaml), whose resolver packages an app may not ship. TRUST
+# is the trusted publishers file `make verify` checks against; it defaults to
+# the copy of Studio's trusted-publishers.yaml in host/.
 
 FORGE ?= forge
 SERVER ?= http://localhost:9090
@@ -120,7 +130,7 @@ PACKAGES = set -- dist/*.rustic; test -e "$$1" || { echo "no packages in dist/: 
 # Fails unless dist/ holds an app package or a dependency implementation.
 ANY_PACKAGES = set -- dist/*.rustic dist/*.rdep; for f in "$$@"; do test -e "$$f" && exit 0; done; echo "no packages in dist/: run make pack or make pack-deps first" >&2; exit 1
 
-.PHONY: validate pack pack-deps prune-dist sign verify sbom install check-host check-implementations check-effects check-properties check-registries blueprints store-tests route-tests app-tests todo-tests e2e releases unreleased unreleased-deps unlisted check-versions store-icons clean
+.PHONY: validate pack pack-deps prune-dist sign verify sbom install check-host check-implementations check-effects check-properties check-registries blueprints store-tests route-tests app-tests todo-tests e2e releases unreleased unreleased-deps unlisted check-versions check-floors store-icons clean
 
 validate:
 	@set -e; for app in $(APPS); do "$(FORGE)" app validate "$$app" $(HOST_FLAGS); done
@@ -211,6 +221,9 @@ unlisted:
 
 check-versions: releases
 	@$(PYTHON) tools/release_plan.py check "$(RELEASES)"
+
+check-floors: releases
+	@$(PYTHON) tools/check_forge_floor.py "$(RELEASES)" dist
 
 store-icons:
 	@node tools/store_icons.mjs $(DICEBEAR)

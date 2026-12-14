@@ -26,7 +26,7 @@ publishes.
 
 ```
 apps/<app>/              one app: rustic-app.yaml, blueprint/, prompts/, assets/
-implementations/         dependency implementations Studio ships and the store publishes
+implementations/         dependency implementations Studio ships and the store publishes, every released version
 host/                    copies of Rustic Studio's platform registry and trust store
 store/                   Rustic AI's app store site
 tests/                   blueprint route tests, app checks, and the Todo Guild eval

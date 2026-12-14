@@ -12,12 +12,12 @@ entries:
   class_name: rustic_ai.playwright.agent.PlaywrightScraperAgent
   description: Headless browser scraping agent
   runtime: uvx
-  package: rusticai-playwright==1.6.0
+  package: rusticai-playwright==1.6.1
 - id: WebSearchAgent
   class_name: rustic_ai.serpapi.search.WebSearchAgent
   description: Web search through the selected search provider
   runtime: uvx
-  package: rusticai-serpapi[local]==1.6.0
+  package: rusticai-serpapi[local]==1.6.1
 - id: MemoryAgent
   class_name: rustic_ai.uniko_agent.agent.MemoryAgent
   description: Memory and knowledge management agent

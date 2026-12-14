@@ -41,11 +41,26 @@ TEST_IMPL = "test.rustic-e2e.echo-llm"
 TEST_IMPL_ALT = "test.rustic-e2e.echo-llm-alt"
 APPS = ["apps/todo", "apps/multi-llm"]
 # The implementations the store publishes for the apps' needs.
-DEPS = [
-    "implementations/ai.rustic.litellm-chat.yaml",
-    "implementations/ai.rustic.filesystem-local.yaml",
-    "implementations/ai.rustic.kvstore-memory.yaml",
-]
+DEP_IDS = ["ai.rustic.litellm-chat", "ai.rustic.filesystem-local", "ai.rustic.kvstore-memory"]
+
+
+def newest_implementation(impl_id: str) -> str:
+    """implementations/ keeps every released version as <id>-<version>.yaml;
+    the newest one's file, relative to the repository."""
+    def key(path: Path):
+        version = path.name[len(impl_id) + 1 : -len(".yaml")]
+        return tuple(int(part) for part in version.split(".") if part.isdigit())
+
+    files = [
+        path
+        for path in (REPO / "implementations").glob(f"{impl_id}-*.yaml")
+        if path.name[len(impl_id) + 1 : len(impl_id) + 2].isdigit()
+    ]
+    assert files, f"no version of {impl_id} in implementations/"
+    return str(max(files, key=key).relative_to(REPO))
+
+
+DEPS = [newest_implementation(impl_id) for impl_id in DEP_IDS]
 # The organization defaults Studio offers from its built-in presets
 # (PRESET_DEFAULTS in rustic-ui src/electron-dependencies.ts). With no local
 # model there is none for llm.
