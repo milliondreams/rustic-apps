@@ -6,6 +6,9 @@
 #     must never change);
 #   - an implementation that changed without a new version, compared with
 #     the branch a pull request targets (Studio copies them from here);
+#   - an effect (what a resolver or agent does outside the chat window)
+#     changed without a new version, or dropped by a newer version, compared
+#     with the branch a pull request targets (Forge refuses the latter);
 #   - an implementation without a properties_schema, or with a preset whose
 #     properties don't fit it (Forge refuses such a profile when it's saved);
 #   - an agent class or key the store's data (store/_data/) doesn't describe;
@@ -94,6 +97,11 @@ jobs:
 
       - name: Check that every implementation's presets fit its properties schema
         run: uv run --no-project --python 3.13 --with 'pyyaml==6.0.4' --with 'jsonschema==4.26.0' make check-properties PYTHON=python
+
+      - name: Check that effects keep their version and aren't dropped
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: uv run --no-project --python 3.13 --with 'pyyaml==6.0.4' make check-effects BASE="$BASE" PYTHON=python
 
       - name: Check that the apps' copies of shared agent entries match
         run: uv run --no-project --python 3.13 --with 'pyyaml==6.0.4' make check-registries PYTHON=python

@@ -1,7 +1,7 @@
 # A dependency implementation: the resolver class, its package and ready-made
 # profiles (presets). Each preset id is the profile key launch forms name.
 id: ai.rustic.browser-search
-version: 1.1.3
+version: 1.2.0
 display_name: Local browser search
 publisher: Rustic AI
 description: Searches the web from this computer with a browser. No API key needed.
@@ -10,6 +10,21 @@ provided_type: rustic_ai.serpapi.search.SearchProvider
 package: rusticai-serpapi[local]==1.6.0
 capabilities:
 - web-search
+# What the resolver does outside the chat window. Forge asks the chat's owner
+# to agree before it starts (Forge 0.11.0 or later).
+engines:
+  forge: '>=0.11.0'
+effects:
+- id: opens-window
+  summary: Opens a Chrome window on this computer to search the web. It comes to the front when a search engine asks you to prove you're not a robot.
+  when: {headless: false}
+  where: desktop
+- id: browser-profile
+  summary: Remembers search-engine sign-ins and cookies in its own browser, separate from yours.
+  where: desktop
+- id: browser-profile
+  summary: Keeps search-engine cookies in a browser on the server that runs this chat, shared with other chats on that server. It holds no sign-in of yours.
+  where: hosted
 properties_schema:
   type: object
   title: Local browser search settings

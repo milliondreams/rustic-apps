@@ -22,6 +22,10 @@
 #   make check-implementations
 #                          fail if an implementation differs from BASE (main)
 #                          but keeps its version
+#   make check-effects     fail if an implementation's or an app's agent entry's
+#                          effects changed without a new version, or a newer
+#                          version drops one, compared with BASE (main); or if
+#                          an effect is malformed (needs PyYAML)
 #   make check-properties  fail unless every implementation has a
 #                          properties_schema that every preset's properties
 #                          fit, and that names no credential (needs PyYAML
@@ -116,7 +120,7 @@ PACKAGES = set -- dist/*.rustic; test -e "$$1" || { echo "no packages in dist/: 
 # Fails unless dist/ holds an app package or a dependency implementation.
 ANY_PACKAGES = set -- dist/*.rustic dist/*.rdep; for f in "$$@"; do test -e "$$f" && exit 0; done; echo "no packages in dist/: run make pack or make pack-deps first" >&2; exit 1
 
-.PHONY: validate pack pack-deps prune-dist sign verify sbom install check-host check-implementations check-properties check-registries blueprints store-tests route-tests app-tests todo-tests e2e releases unreleased unreleased-deps unlisted check-versions store-icons clean
+.PHONY: validate pack pack-deps prune-dist sign verify sbom install check-host check-implementations check-effects check-properties check-registries blueprints store-tests route-tests app-tests todo-tests e2e releases unreleased unreleased-deps unlisted check-versions store-icons clean
 
 validate:
 	@set -e; for app in $(APPS); do "$(FORGE)" app validate "$$app" $(HOST_FLAGS); done
@@ -162,6 +166,9 @@ check-host:
 
 check-implementations:
 	@$(PYTHON) tools/release_plan.py check-implementations "$(BASE)"
+
+check-effects:
+	@$(PYTHON) tools/check_effects.py "$(BASE)"
 
 check-properties:
 	@$(PYTHON) tools/check_properties_schemas.py "$(IMPLEMENTATIONS)"

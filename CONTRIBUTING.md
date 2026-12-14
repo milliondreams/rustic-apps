@@ -184,6 +184,15 @@ agent, and Forge refuses the launch when no profile has that id. Name the
 implementation the app is meant to run with in `preferred_implementation`
 (`llm: ai.rustic.litellm-chat`). `make app-tests` checks it.
 
+An agent class that does something outside the chat window (opens a window,
+keeps a browser profile between chats) declares it on the class, as
+`rustic_effects`, in the same shape as an implementation's `effects` (see
+[Effects](#effects)). `pack` reads it when it imports the class and writes it
+on the entry as `effects`, raising the app's `engines.forge` to 0.11.0; don't
+write `effects` in `registry.yaml` yourself, except for a docker or binary
+agent `pack` can't import. The Web Reader (`PlaywrightScraperAgent`) declares
+its own. Forge asks the chat's owner about them, at install and at launch.
+
 Every `package` and `with_dependencies` item pins an exact version (`==`):
 `make check-registries` fails on one that doesn't.
 
@@ -409,6 +418,7 @@ steps, which you can run locally in the same order:
 git fetch --tags
 make check-versions   # a published app changed without a version bump?
 make check-implementations BASE=origin/main   # a changed implementation kept its version?
+make check-effects BASE=origin/main   # an effect changed without a version, or dropped? (PyYAML)
 make -s unreleased    # what the next release would publish
 make -s unlisted      # apps the store leaves out
 make check-registries # the apps' copies of shared agent entries match (PyYAML)
@@ -601,6 +611,49 @@ targets) fails when a changed file keeps its version.
 A preset's `capabilities` are added to the implementation's in every profile
 made from it, and a need that asks for capabilities is satisfied only by a
 profile that has them all.
+
+### Effects
+
+An implementation whose resolver does something outside the chat window
+declares it under `effects`. Forge asks the chat's owner, or an organization
+admin for everyone, to agree before an agent using it starts. Two kinds
+exist: `opens-window` (a window outside Studio) and `browser-profile`
+(browser state kept between chats); Forge refuses any other.
+
+```yaml
+engines:
+  forge: '>=0.11.0'
+effects:
+- id: opens-window
+  summary: Opens a Chrome window on this computer to search the web. It comes to the front when a search engine asks you to prove you're not a robot.
+  when: {headless: false}
+  where: desktop
+- id: browser-profile
+  summary: Remembers search-engine sign-ins and cookies in its own browser, separate from yours.
+  where: desktop
+- id: browser-profile
+  summary: Keeps search-engine cookies in a browser on the server that runs this chat, shared with other chats on that server. It holds no sign-in of yours.
+  where: hosted
+```
+
+- `summary` is one sentence for the user, shown as written; changing it asks
+  everyone again.
+- `when` lists property values that switch the effect on, all of which must
+  match; a property a profile leaves unset takes its `properties_schema`
+  default. Without `when`, the effect is always on.
+- `where` is `desktop` (Studio's own Forge) or `hosted` (a server); without
+  it, both. One id may have a desktop and a hosted wording, never two of
+  either. A hosted Forge refuses an effect with only a desktop wording, such
+  as a visible browser window.
+- An implementation with `effects` sets `engines.forge` to `'>=0.11.0'`, the
+  first Forge that reads them; `forge dep pack` refuses it otherwise.
+
+Forge asks about the id's newest version's effects, whatever version a
+profile pins. So a change to `effects` needs a new version, and a new
+version may not drop an effect id an older one declares: Forge refuses that
+version. `make check-effects BASE=origin/main` (in CI) fails on either, and
+on a malformed effect. It checks the apps' agent entries' `effects` the same
+way, against the app's version.
 
 ## Changing the store site
 
