@@ -6,7 +6,7 @@ import unittest
 
 from jsonata import Jsonata
 
-from blueprints import blueprint_path
+from blueprints import PROXY_FORWARD_ID, blueprint_path, route_decision
 
 BLUEPRINT = blueprint_path("ai.rustic.todo")
 TODO = "rustic_ai.core.agents.planners.todolist_agent."
@@ -178,6 +178,54 @@ class TodoGatewayRoutesTest(unittest.TestCase):
                 with self.subTest(sender=sender.name, answer=name):
                     steps = next_steps(TODO + name, sender)
                     self.assertNotIn("outbound", [step.destination.topics for step in steps if step.destination])
+
+
+class RequestSorterTest(unittest.TestCase):
+    """Every message reaches the Request Sorter; a task request goes on to the orchestrator as the user's,
+    and a request to carry a task out gets the reply."""
+
+    def setUp(self):
+        self.spec = json.loads(BLUEPRINT.read_text())["spec"]
+        steps = self.spec["routes"]["steps"]
+        self.proxy = next(r for r in steps if (r.get("agent_type") or "").endswith("UserProxyAgent"))
+        [self.decision] = [r for r in steps if (r.get("agent") or {}).get("name") == "Request Sorter"]
+        self.sorter = next(a for a in self.spec["agents"] if a["name"] == "Request Sorter")
+
+    def decide(self, route, topic=None, reply=None):
+        payload = route_decision("Add milk", route=route, request_id=101, asker="rohit", topic=topic, reply=reply,
+                                 source="rule")
+        return Jsonata(self.decision["transformer"]["handler"]).evaluate(
+            {"payload": payload, "origin": {"id": PROXY_FORWARD_ID, "sender": {"id": "upa-rohit", "name": "rohit"}}})
+
+    def test_every_message_goes_to_the_request_sorter(self):
+        self.assertEqual(self.proxy["destination"]["topics"], "SCOPE")
+
+    def test_a_task_request_reaches_the_orchestrator_as_the_users(self):
+        routed = self.decide("handle", topic="ORCHESTRATE")
+        self.assertEqual(routed["topics"], "ORCHESTRATE")
+        self.assertEqual(routed["payload"]["messages"][0]["content"], "Add milk")
+        self.assertEqual(routed["forward_header"]["on_behalf_of"]["id"], "upa-rohit")
+
+    def test_a_request_to_carry_a_task_out_gets_the_reply(self):
+        out_of_scope = next(r for r in self.sorter["properties"]["routes"] if r["name"] == "out_of_scope")
+        routed = self.decide("out_of_scope", reply=out_of_scope["reply"])
+        self.assertEqual(routed["topics"], "user_message_broadcast")
+        self.assertEqual(routed["process_status"], "completed")
+        self.assertIn("I keep your task list", routed["payload"]["choices"][0]["message"]["content"])
+        self.assertNotIn("forward_header", routed)
+
+    def test_task_commands_match_the_handle_rules(self):
+        import re
+
+        handle = next(r for r in self.sorter["properties"]["routes"] if r["name"] == "handle")
+        rules = [re.compile(rule["regex"], re.IGNORECASE) for rule in handle["rules"]]
+        for text in ["Add call the dentist by Friday", "Show me all my tasks", "Mark task as done",
+                     "What's my next task?"]:
+            self.assertTrue(any(r.search(text) for r in rules), text)
+        # These may ask for a task to be carried out: the router decides.
+        for text in ["Book the dentist appointment", "Send the report to my manager", "Complete my tax return",
+                     "Update my resume", "Set up a call with Sam", "Push the report back two days"]:
+            self.assertFalse(any(r.search(text) for r in rules), text)
 
 
 if __name__ == "__main__":

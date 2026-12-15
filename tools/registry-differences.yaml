@@ -4,3 +4,10 @@
 # others' and the reason. For example:
 #
 # differences: []
+differences:
+- class_name: rustic_ai.llm_agent.llm_agent.LLMAgent
+  apps: [llm-council, todo, uniko-research]
+  reason: >-
+    The apps with a Request Sorter run LLMAgent 1.7.0, which takes a request
+    the sorter forwards on the user's behalf as the user's turn. The other
+    apps keep 1.6.0 until their next release.

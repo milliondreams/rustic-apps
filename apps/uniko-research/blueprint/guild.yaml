@@ -11,6 +11,7 @@ configuration:
   answer_focus: ""
 configuration_schema: !include launch-form.yaml
 agents:
+  - !include agents/request-sorter.yaml
   - !include agents/question-context-agent.yaml
   - !include agents/memory-agent.yaml
   - !include agents/serp-agent.yaml

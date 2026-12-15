@@ -1,0 +1,11 @@
+/* Acts on the Request Sorter's decision. Every question goes to the
+   members, with the question and its request id in the context, forwarded
+   on the user's behalf. A question that needs current facts also sets
+   council_caveat, which routes 01 to 05 carry to the Chair's request. */
+($d := $.payload;
+ $content := $d.request.messages[0].content;
+ {"topics": $d.topic, "format": $d.request_format, "payload": $d.request,
+  "context": {"council_query": $type($content) = "string" ? $content : $content[0].text,
+              "council_correlation_id": $string($d.request_id),
+              "council_caveat": $d.route = "needs_current_facts" ? true},
+  "forward_header": {"origin_message_id": $.origin.id, "on_behalf_of": $.origin.sender}})

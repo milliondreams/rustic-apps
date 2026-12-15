@@ -1,0 +1,57 @@
+{
+ "app": "todo",
+ "blueprint": "ai.rustic.todo",
+ "agent": "Request Sorter",
+ "starter_prompts": "handle",
+ "cases": [
+  {
+   "text": "Remind me to call the bank tomorrow",
+   "expect": "handle"
+  },
+  {
+   "text": "Push the report back two days",
+   "expect": "handle"
+  },
+  {
+   "text": "I finished the groceries",
+   "expect": "handle"
+  },
+  {
+   "text": "Do task 1",
+   "expect": "handle",
+   "note": "Agenda's tasks have an in-progress status, so this starts task 1."
+  },
+  {
+   "text": "Book the dentist appointment",
+   "expect": "out_of_scope"
+  },
+  {
+   "text": "Send the report to my manager",
+   "expect": "out_of_scope"
+  },
+  {
+   "text": "Order groceries for this week",
+   "expect": "out_of_scope"
+  },
+  {
+   "text": "Write the summary for task 2",
+   "expect": "out_of_scope"
+  },
+  {
+   "text": "Complete task 3",
+   "expect": "handle"
+  },
+  {
+   "text": "Move the dentist to next Monday",
+   "expect": "handle"
+  },
+  {
+   "text": "Update my resume for the job application",
+   "expect": "out_of_scope"
+  },
+  {
+   "text": "Set up a call with Sam about the budget",
+   "expect": "out_of_scope"
+  }
+ ]
+}

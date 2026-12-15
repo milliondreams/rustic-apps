@@ -12,6 +12,7 @@ configuration:
   council_member_3_system_prompt: !code ../prompts/council-member-3-system-prompt.md
   chairman_system_prompt: !code ../prompts/chairman-system-prompt.md
 agents:
+  - !include agents/request-sorter.yaml
   - !include agents/council-member-1.yaml
   - !include agents/council-member-2.yaml
   - !include agents/council-member-3.yaml

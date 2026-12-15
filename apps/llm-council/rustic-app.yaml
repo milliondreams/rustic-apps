@@ -26,6 +26,8 @@ listing:
   release_notes: |
     The members' answers and reviews fold into one line above the Chair's
     answer. Each review opens by naming the member behind each response.
+    When a question depends on recent or live information, the Chair says
+    its answer isn't checked against current sources.
 engines:
   forge: ">=0.11.0"
 
@@ -44,3 +46,12 @@ blueprint:
 # when a need isn't bound yet. A launch field may pick another model.
 preferred_implementation:
   llm: ai.rustic.litellm-chat
+  router: ai.rustic.llm-router
+  router_llm: ai.rustic.litellm-chat
+
+# Types of needs the agent classes or plugins leave untyped, by class or
+# agent name. `forge app pack` refuses an untyped need. The Request Sorter
+# resolves its router itself (additional_dependencies).
+needs:
+  Request Sorter:
+    router: rustic_ai.router.models.Router

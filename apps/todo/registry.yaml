@@ -7,4 +7,9 @@ entries:
   class_name: rustic_ai.llm_agent.llm_agent.LLMAgent
   description: Generic LLM Interaction Agent (supports OpenAI, Anthropic, Gemini, o3, etc.)
   runtime: uvx
-  package: rusticai-llm-agent==1.6.0
+  package: rusticai-llm-agent==1.7.0
+- id: ScopeAgent
+  class_name: rustic_ai.router.agent.ScopeAgent
+  description: Decides how an app handles each request, with the maker's rules and a pluggable router
+  runtime: uvx
+  package: rusticai-router==0.1.0

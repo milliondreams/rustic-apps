@@ -1,15 +1,22 @@
 steps:
+  # Every message goes to the Request Sorter first; its decision's route
+  # below acts on it.
   - agent_type: rustic_ai.core.agents.utils.user_proxy_agent.UserProxyAgent
     method_name: unwrap_and_forward_message
     message_format: rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionRequest
-    destination: null
+    destination:
+      topics: SCOPE
+    route_times: -1
+  - agent:
+      name: Request Sorter
+    message_format: rustic_ai.router.models.RouteDecision
     route_times: -1
     transformer:
       style: content_based_router
-      handler: !code routes/00-userproxyagent-chatcompletionrequest.jsonata
+      handler: !code routes/00-request-sorter-routedecision.jsonata
     guild_state_update:
       update_format: json-merge-patch
-      state_update: !code routes/00-userproxyagent-chatcompletionrequest-guild-state.jsonata
+      state_update: !code routes/00-request-sorter-routedecision-guild-state.jsonata
   - agent:
       id: question_context_agent
       name: Question Interpreter

@@ -230,6 +230,10 @@ class Routes(unittest.TestCase):
                 destination = (route.get("destination") or {}).get("topics")
                 targets += destination if isinstance(destination, list) else [destination] if destination else []
                 for topic in targets:
+                    # A message for the chat is for the user proxies; an agent that also hears the chat (a
+                    # scope agent, to record answers) is not meant to get it back.
+                    if topic == "user_message_broadcast":
+                        continue
                     with self.subTest(app=app_id, route=index):
                         self.assertNotIn(topic, own, f"route {index} from {source.get('id')} sends to its own topic {topic}")
 
@@ -285,6 +289,26 @@ class Routes(unittest.TestCase):
                             f"{str(route.get('message_format')).rsplit('.', 1)[-1]} and the user proxy's copy on the "
                             "default topic: route it to a topic of its own and give the agent's handler a predicate "
                             "on message.topic_published_to",
+                        )
+
+    def test_agents_behind_a_scope_agent_do_not_hear_the_default_topic(self):
+        # The user proxy sends every user message to the default topic too. An
+        # agent behind a scope agent's route that heard it would act on the
+        # message before the scope agent decided, and act on a replied one.
+        scope_agent = "rustic_ai.router.agent.ScopeAgent"
+        for app_id in app_ids():
+            agents = load_blueprint(app_id)["spec"].get("agents") or []
+            for sorter in (a for a in agents if a.get("class_name") == scope_agent):
+                with self.subTest(app=app_id, agent=sorter.get("id")):
+                    self.assertFalse(sorter.get("listen_to_default_topic", True))
+                topics = {r["topic"] for r in sorter["properties"]["routes"] if r.get("topic")}
+                for agent in agents:
+                    if agent is sorter or not topics & set(agent.get("additional_topics") or []):
+                        continue
+                    with self.subTest(app=app_id, agent=agent.get("id")):
+                        self.assertFalse(
+                            agent.get("listen_to_default_topic", True),
+                            f"{agent.get('id')} is behind {sorter.get('id')} and also hears the default topic",
                         )
 
 

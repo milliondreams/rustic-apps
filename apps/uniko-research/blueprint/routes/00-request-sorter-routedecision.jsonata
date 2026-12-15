@@ -1,13 +1,23 @@
-/* Sorts the user's message. Files are read as sources, one ingest each,
-   through the splitter. A link alone, or with at most 200 characters around
-   it ("summarize this"), is read as a source. A question with a link in it
-   has the link read first and then runs as research (research_after_source,
-   picked up by the barrier's route). Anything else is a research question
-   for the Question Interpreter. */
+/* Acts on the Request Sorter's decision. A route with a reply (about) sends
+   it to the user. Anything else is research, and the user's message is
+   sorted: files are read as sources, one ingest each, through the splitter.
+   A link alone, or with at most 200 characters around it ("summarize
+   this"), is read as a source. A question with a link in it has the link
+   read first and then runs as research (research_after_source, picked up by
+   the barrier's route). Anything else is a research question for the
+   Question Interpreter. The decision carries the request, who asked
+   (asker) and the user's message id (request_id), which key the guild
+   state as the user's socket and message id did. Each forward is marked as
+   made on the user's behalf, as the user's message was before. */
 (
-  $content := $type($.payload.messages[0].content) = "string"
-    ? [{"type": "text", "text": $.payload.messages[0].content}]
-    : $.payload.messages[0].content;
+  $d := $.payload;
+  $d.reply ? {"topics": "user_message_broadcast",
+              "format": "rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionResponse",
+              "payload": {"choices": [{"message": {"role": "assistant", "content": $d.reply}, "finish_reason": "stop"}]},
+              "process_status": "completed"} : $merge([(
+  $content := $type($d.request.messages[0].content) = "string"
+    ? [{"type": "text", "text": $d.request.messages[0].content}]
+    : $d.request.messages[0].content;
   $text := $join($content[type = "text"].text, "\n");
   $text := $exists($text) ? $text : "";
   $files := $content[type in ["image_url", "file_url"]];
@@ -22,11 +32,11 @@
     $contains($clean, /^https?:\/\//i) ? $clean : "https://" & $clean
   )}))];
   $rest := $trim($replace($text, $urlPattern, ""));
-  $user := $.origin.sender.id;
+  $user := "user_socket:" & $d.asker;
   $currentIds := $.guild_state.current_ids;
   $currentId := $exists($lookup($currentIds, $user)) ? $lookup($currentIds, $user) + 1
     : ('current_id' in $keys($.guild_state) ? $.guild_state.current_id + 1 : 0);
-  $requestId := $string($.origin.id);
+  $requestId := $string($d.request_id);
   $history := $lookup($.guild_state.conversation_history, $user);
   $turns := $type($history) = "array" ? $history
     : ($type($history) = "object" ? $sort([$each($history, function($turn){ $turn })], function($a, $b){ $a.order > $b.order }) : []);
@@ -83,4 +93,6 @@
           "expected_batches": 1, "workflow_kind": "direct_source", "research_after_source": true}]))}])
   ) : {"topics": "question_context", "format": "rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionRequest",
        "payload": $interpretRequest, "context": $research}
-)
+),
+  /* Forwarded on the user's behalf: the agents take the request as the user's. */
+  {"forward_header": {"origin_message_id": $.origin.id, "on_behalf_of": $.origin.sender}}]))

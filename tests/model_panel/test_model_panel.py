@@ -228,3 +228,30 @@ def test_a_valid_call_beside_a_rejected_one_is_not_run():
         cases._check_scrape(reply("", calls, "tool_calls"))
     codes = [json.loads(result)["error"]["code"] for _, result in e.value.results]
     assert codes == ["invalid_arguments", "not_run"]
+
+
+def test_routing_fixture_has_every_labelled_item_and_a_route_for_each():
+    sets = {s["app"]: s for s in cases.ROUTING}
+    for path in (Path(cases.__file__).parent / "routing").glob("*.json"):
+        labelled = json.loads(path.read_text())
+        fixture = sets[labelled["app"]]
+        texts = {i["text"] for i in fixture["items"]}
+        assert {c["text"] for c in labelled["cases"]} <= texts, f"regenerate fixtures/routing.json ({path.name})"
+        for item in fixture["items"]:
+            if "request" in item:
+                enum = item["request"]["response_format"]["properties"]["route"]["enum"]
+                assert item["expect"] in enum
+    assert {c.app for c in cases.routing_cases()} == {"Scholar", "Council", "Agenda"}
+
+
+def test_a_routing_reply_is_read_as_the_scope_agent_reads_it():
+    routes = {"handle", "out_of_scope"}
+    assert cases.routing_decision(reply('{"route": "out_of_scope", "confidence": 0.9}'), routes, "handle", 0.7) == (
+        "out_of_scope"
+    )
+    assert cases.routing_decision(reply('{"route": "out_of_scope", "confidence": 0.5}'), routes, "handle", 0.7) == (
+        "handle"
+    )
+    assert cases.routing_decision(reply("not json"), routes, "handle", 0.7) == "handle"
+    assert cases.routing_decision(reply('{"route": "other", "confidence": 1}'), routes, "handle", 0.7) == "handle"
+

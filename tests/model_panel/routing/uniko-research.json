@@ -1,0 +1,16 @@
+{
+ "app": "uniko-research",
+ "blueprint": "ai.rustic.uniko-research",
+ "agent": "Request Sorter",
+ "starter_prompts": "research",
+ "cases": [
+  {"text": "What causes the northern lights?", "expect": "research"},
+  {"text": "Compare the side effects of ibuprofen and paracetamol.", "expect": "research"},
+  {"text": "What does it say about costs?", "expect": "research",
+   "history": [["Summarize https://example.com/report", "The report covers the city's new transit plan and its funding."]]},
+  {"text": "What can you do for me?", "expect": "about"},
+  {"text": "How do you work?", "expect": "about"},
+  {"text": "Can you read PDFs I share with you?", "expect": "about"},
+  {"text": "thanks!", "expect": "about"}
+ ]
+}

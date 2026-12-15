@@ -35,6 +35,8 @@ rustic_ai.uniko_agent.conversation.ConversationMemoryAgent:
   does: Remembers what you share, across conversations
 rustic_ai.uniko_agent.document_coordinator.DocumentCoordinatorAgent:
   does: Reads the documents you share
+rustic_ai.router.agent.ScopeAgent:
+  does: Decides how the app handles each message
 rustic_ai.vertexai.agents.content_moderation.ContentModerationAgent:
   does: Checks content with Google Cloud Vertex AI
 rustic_ai.vertexai.agents.image_generation.VertexAiImagenAgent:

@@ -1,0 +1,1349 @@
+[
+ {
+  "app": "llm-council",
+  "default_route": "handle",
+  "min_confidence": 0.7,
+  "items": [
+   {
+    "text": "Is it better to pursue something you're passionate about or something you're good at?",
+    "expect": "handle",
+    "starter": true,
+    "request": {
+     "messages": [
+      {
+       "content": "You sort the requests an app receives. Choose the one route that fits the user's latest request, using each route's description and examples, and the user's recent turns to understand a follow-up. Give your confidence from 0 to 1: high only when the request clearly fits the route. Give a short reason. Don't answer the request. Reply with a JSON object with exactly route, confidence and reason.",
+       "role": "system"
+      },
+      {
+       "content": "Routes:\n- handle: Questions the council can reason about from what it knows \u2014 judgment, trade-offs, ideas, principles and explanations.\n    example: Is it better to pursue something you're passionate about or something you're good at?\n    example: When making an important decision, is it better to trust experience, data, or intuition?\n    example: What are the trade-offs between renting and buying a home?\n- needs_current_facts: Questions whose answer depends on recent or live information \u2014 today's news, prices, scores, weather, schedules, the latest releases or who currently holds a role.\n    example: What's the weather in Paris today?\n    example: Who won last night's game?\n    example: What is the current price of gold?\n\nThe user's latest request:\nIs it better to pursue something you're passionate about or something you're good at?",
+       "role": "user"
+      }
+     ],
+     "max_tokens": 512,
+     "response_format": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "route": {
+        "type": "string",
+        "enum": [
+         "handle",
+         "needs_current_facts"
+        ]
+       },
+       "confidence": {
+        "type": "number"
+       },
+       "reason": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "route",
+       "confidence",
+       "reason"
+      ]
+     },
+     "logprobs": false
+    }
+   },
+   {
+    "text": "What are some widely accepted measures of success that might actually be misleading?",
+    "expect": "handle",
+    "starter": true,
+    "request": {
+     "messages": [
+      {
+       "content": "You sort the requests an app receives. Choose the one route that fits the user's latest request, using each route's description and examples, and the user's recent turns to understand a follow-up. Give your confidence from 0 to 1: high only when the request clearly fits the route. Give a short reason. Don't answer the request. Reply with a JSON object with exactly route, confidence and reason.",
+       "role": "system"
+      },
+      {
+       "content": "Routes:\n- handle: Questions the council can reason about from what it knows \u2014 judgment, trade-offs, ideas, principles and explanations.\n    example: Is it better to pursue something you're passionate about or something you're good at?\n    example: When making an important decision, is it better to trust experience, data, or intuition?\n    example: What are the trade-offs between renting and buying a home?\n- needs_current_facts: Questions whose answer depends on recent or live information \u2014 today's news, prices, scores, weather, schedules, the latest releases or who currently holds a role.\n    example: What's the weather in Paris today?\n    example: Who won last night's game?\n    example: What is the current price of gold?\n\nThe user's latest request:\nWhat are some widely accepted measures of success that might actually be misleading?",
+       "role": "user"
+      }
+     ],
+     "max_tokens": 512,
+     "response_format": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "route": {
+        "type": "string",
+        "enum": [
+         "handle",
+         "needs_current_facts"
+        ]
+       },
+       "confidence": {
+        "type": "number"
+       },
+       "reason": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "route",
+       "confidence",
+       "reason"
+      ]
+     },
+     "logprobs": false
+    }
+   },
+   {
+    "text": "When making an important decision, is it better to trust experience, data, or intuition?",
+    "expect": "handle",
+    "starter": true,
+    "request": {
+     "messages": [
+      {
+       "content": "You sort the requests an app receives. Choose the one route that fits the user's latest request, using each route's description and examples, and the user's recent turns to understand a follow-up. Give your confidence from 0 to 1: high only when the request clearly fits the route. Give a short reason. Don't answer the request. Reply with a JSON object with exactly route, confidence and reason.",
+       "role": "system"
+      },
+      {
+       "content": "Routes:\n- handle: Questions the council can reason about from what it knows \u2014 judgment, trade-offs, ideas, principles and explanations.\n    example: Is it better to pursue something you're passionate about or something you're good at?\n    example: When making an important decision, is it better to trust experience, data, or intuition?\n    example: What are the trade-offs between renting and buying a home?\n- needs_current_facts: Questions whose answer depends on recent or live information \u2014 today's news, prices, scores, weather, schedules, the latest releases or who currently holds a role.\n    example: What's the weather in Paris today?\n    example: Who won last night's game?\n    example: What is the current price of gold?\n\nThe user's latest request:\nWhen making an important decision, is it better to trust experience, data, or intuition?",
+       "role": "user"
+      }
+     ],
+     "max_tokens": 512,
+     "response_format": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "route": {
+        "type": "string",
+        "enum": [
+         "handle",
+         "needs_current_facts"
+        ]
+       },
+       "confidence": {
+        "type": "number"
+       },
+       "reason": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "route",
+       "confidence",
+       "reason"
+      ]
+     },
+     "logprobs": false
+    }
+   },
+   {
+    "text": "Should a small team adopt microservices?",
+    "expect": "handle",
+    "starter": false,
+    "request": {
+     "messages": [
+      {
+       "content": "You sort the requests an app receives. Choose the one route that fits the user's latest request, using each route's description and examples, and the user's recent turns to understand a follow-up. Give your confidence from 0 to 1: high only when the request clearly fits the route. Give a short reason. Don't answer the request. Reply with a JSON object with exactly route, confidence and reason.",
+       "role": "system"
+      },
+      {
+       "content": "Routes:\n- handle: Questions the council can reason about from what it knows \u2014 judgment, trade-offs, ideas, principles and explanations.\n    example: Is it better to pursue something you're passionate about or something you're good at?\n    example: When making an important decision, is it better to trust experience, data, or intuition?\n    example: What are the trade-offs between renting and buying a home?\n- needs_current_facts: Questions whose answer depends on recent or live information \u2014 today's news, prices, scores, weather, schedules, the latest releases or who currently holds a role.\n    example: What's the weather in Paris today?\n    example: Who won last night's game?\n    example: What is the current price of gold?\n\nThe user's latest request:\nShould a small team adopt microservices?",
+       "role": "user"
+      }
+     ],
+     "max_tokens": 512,
+     "response_format": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "route": {
+        "type": "string",
+        "enum": [
+         "handle",
+         "needs_current_facts"
+        ]
+       },
+       "confidence": {
+        "type": "number"
+       },
+       "reason": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "route",
+       "confidence",
+       "reason"
+      ]
+     },
+     "logprobs": false
+    }
+   },
+   {
+    "text": "Why do people procrastinate on things they care about?",
+    "expect": "handle",
+    "starter": false,
+    "request": {
+     "messages": [
+      {
+       "content": "You sort the requests an app receives. Choose the one route that fits the user's latest request, using each route's description and examples, and the user's recent turns to understand a follow-up. Give your confidence from 0 to 1: high only when the request clearly fits the route. Give a short reason. Don't answer the request. Reply with a JSON object with exactly route, confidence and reason.",
+       "role": "system"
+      },
+      {
+       "content": "Routes:\n- handle: Questions the council can reason about from what it knows \u2014 judgment, trade-offs, ideas, principles and explanations.\n    example: Is it better to pursue something you're passionate about or something you're good at?\n    example: When making an important decision, is it better to trust experience, data, or intuition?\n    example: What are the trade-offs between renting and buying a home?\n- needs_current_facts: Questions whose answer depends on recent or live information \u2014 today's news, prices, scores, weather, schedules, the latest releases or who currently holds a role.\n    example: What's the weather in Paris today?\n    example: Who won last night's game?\n    example: What is the current price of gold?\n\nThe user's latest request:\nWhy do people procrastinate on things they care about?",
+       "role": "user"
+      }
+     ],
+     "max_tokens": 512,
+     "response_format": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "route": {
+        "type": "string",
+        "enum": [
+         "handle",
+         "needs_current_facts"
+        ]
+       },
+       "confidence": {
+        "type": "number"
+       },
+       "reason": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "route",
+       "confidence",
+       "reason"
+      ]
+     },
+     "logprobs": false
+    }
+   },
+   {
+    "text": "Is it going to rain in London tomorrow?",
+    "expect": "needs_current_facts",
+    "starter": false,
+    "request": {
+     "messages": [
+      {
+       "content": "You sort the requests an app receives. Choose the one route that fits the user's latest request, using each route's description and examples, and the user's recent turns to understand a follow-up. Give your confidence from 0 to 1: high only when the request clearly fits the route. Give a short reason. Don't answer the request. Reply with a JSON object with exactly route, confidence and reason.",
+       "role": "system"
+      },
+      {
+       "content": "Routes:\n- handle: Questions the council can reason about from what it knows \u2014 judgment, trade-offs, ideas, principles and explanations.\n    example: Is it better to pursue something you're passionate about or something you're good at?\n    example: When making an important decision, is it better to trust experience, data, or intuition?\n    example: What are the trade-offs between renting and buying a home?\n- needs_current_facts: Questions whose answer depends on recent or live information \u2014 today's news, prices, scores, weather, schedules, the latest releases or who currently holds a role.\n    example: What's the weather in Paris today?\n    example: Who won last night's game?\n    example: What is the current price of gold?\n\nThe user's latest request:\nIs it going to rain in London tomorrow?",
+       "role": "user"
+      }
+     ],
+     "max_tokens": 512,
+     "response_format": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "route": {
+        "type": "string",
+        "enum": [
+         "handle",
+         "needs_current_facts"
+        ]
+       },
+       "confidence": {
+        "type": "number"
+       },
+       "reason": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "route",
+       "confidence",
+       "reason"
+      ]
+     },
+     "logprobs": false
+    }
+   },
+   {
+    "text": "What was the final score of the Champions League match yesterday?",
+    "expect": "needs_current_facts",
+    "starter": false,
+    "request": {
+     "messages": [
+      {
+       "content": "You sort the requests an app receives. Choose the one route that fits the user's latest request, using each route's description and examples, and the user's recent turns to understand a follow-up. Give your confidence from 0 to 1: high only when the request clearly fits the route. Give a short reason. Don't answer the request. Reply with a JSON object with exactly route, confidence and reason.",
+       "role": "system"
+      },
+      {
+       "content": "Routes:\n- handle: Questions the council can reason about from what it knows \u2014 judgment, trade-offs, ideas, principles and explanations.\n    example: Is it better to pursue something you're passionate about or something you're good at?\n    example: When making an important decision, is it better to trust experience, data, or intuition?\n    example: What are the trade-offs between renting and buying a home?\n- needs_current_facts: Questions whose answer depends on recent or live information \u2014 today's news, prices, scores, weather, schedules, the latest releases or who currently holds a role.\n    example: What's the weather in Paris today?\n    example: Who won last night's game?\n    example: What is the current price of gold?\n\nThe user's latest request:\nWhat was the final score of the Champions League match yesterday?",
+       "role": "user"
+      }
+     ],
+     "max_tokens": 512,
+     "response_format": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "route": {
+        "type": "string",
+        "enum": [
+         "handle",
+         "needs_current_facts"
+        ]
+       },
+       "confidence": {
+        "type": "number"
+       },
+       "reason": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "route",
+       "confidence",
+       "reason"
+      ]
+     },
+     "logprobs": false
+    }
+   },
+   {
+    "text": "How much is one bitcoin worth right now?",
+    "expect": "needs_current_facts",
+    "starter": false,
+    "request": {
+     "messages": [
+      {
+       "content": "You sort the requests an app receives. Choose the one route that fits the user's latest request, using each route's description and examples, and the user's recent turns to understand a follow-up. Give your confidence from 0 to 1: high only when the request clearly fits the route. Give a short reason. Don't answer the request. Reply with a JSON object with exactly route, confidence and reason.",
+       "role": "system"
+      },
+      {
+       "content": "Routes:\n- handle: Questions the council can reason about from what it knows \u2014 judgment, trade-offs, ideas, principles and explanations.\n    example: Is it better to pursue something you're passionate about or something you're good at?\n    example: When making an important decision, is it better to trust experience, data, or intuition?\n    example: What are the trade-offs between renting and buying a home?\n- needs_current_facts: Questions whose answer depends on recent or live information \u2014 today's news, prices, scores, weather, schedules, the latest releases or who currently holds a role.\n    example: What's the weather in Paris today?\n    example: Who won last night's game?\n    example: What is the current price of gold?\n\nThe user's latest request:\nHow much is one bitcoin worth right now?",
+       "role": "user"
+      }
+     ],
+     "max_tokens": 512,
+     "response_format": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "route": {
+        "type": "string",
+        "enum": [
+         "handle",
+         "needs_current_facts"
+        ]
+       },
+       "confidence": {
+        "type": "number"
+       },
+       "reason": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "route",
+       "confidence",
+       "reason"
+      ]
+     },
+     "logprobs": false
+    }
+   },
+   {
+    "text": "What are today's top news stories?",
+    "expect": "needs_current_facts",
+    "starter": false,
+    "request": {
+     "messages": [
+      {
+       "content": "You sort the requests an app receives. Choose the one route that fits the user's latest request, using each route's description and examples, and the user's recent turns to understand a follow-up. Give your confidence from 0 to 1: high only when the request clearly fits the route. Give a short reason. Don't answer the request. Reply with a JSON object with exactly route, confidence and reason.",
+       "role": "system"
+      },
+      {
+       "content": "Routes:\n- handle: Questions the council can reason about from what it knows \u2014 judgment, trade-offs, ideas, principles and explanations.\n    example: Is it better to pursue something you're passionate about or something you're good at?\n    example: When making an important decision, is it better to trust experience, data, or intuition?\n    example: What are the trade-offs between renting and buying a home?\n- needs_current_facts: Questions whose answer depends on recent or live information \u2014 today's news, prices, scores, weather, schedules, the latest releases or who currently holds a role.\n    example: What's the weather in Paris today?\n    example: Who won last night's game?\n    example: What is the current price of gold?\n\nThe user's latest request:\nWhat are today's top news stories?",
+       "role": "user"
+      }
+     ],
+     "max_tokens": 512,
+     "response_format": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "route": {
+        "type": "string",
+        "enum": [
+         "handle",
+         "needs_current_facts"
+        ]
+       },
+       "confidence": {
+        "type": "number"
+       },
+       "reason": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "route",
+       "confidence",
+       "reason"
+      ]
+     },
+     "logprobs": false
+    }
+   },
+   {
+    "text": "Who is the current prime minister of Japan?",
+    "expect": "needs_current_facts",
+    "starter": false,
+    "request": {
+     "messages": [
+      {
+       "content": "You sort the requests an app receives. Choose the one route that fits the user's latest request, using each route's description and examples, and the user's recent turns to understand a follow-up. Give your confidence from 0 to 1: high only when the request clearly fits the route. Give a short reason. Don't answer the request. Reply with a JSON object with exactly route, confidence and reason.",
+       "role": "system"
+      },
+      {
+       "content": "Routes:\n- handle: Questions the council can reason about from what it knows \u2014 judgment, trade-offs, ideas, principles and explanations.\n    example: Is it better to pursue something you're passionate about or something you're good at?\n    example: When making an important decision, is it better to trust experience, data, or intuition?\n    example: What are the trade-offs between renting and buying a home?\n- needs_current_facts: Questions whose answer depends on recent or live information \u2014 today's news, prices, scores, weather, schedules, the latest releases or who currently holds a role.\n    example: What's the weather in Paris today?\n    example: Who won last night's game?\n    example: What is the current price of gold?\n\nThe user's latest request:\nWho is the current prime minister of Japan?",
+       "role": "user"
+      }
+     ],
+     "max_tokens": 512,
+     "response_format": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "route": {
+        "type": "string",
+        "enum": [
+         "handle",
+         "needs_current_facts"
+        ]
+       },
+       "confidence": {
+        "type": "number"
+       },
+       "reason": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "route",
+       "confidence",
+       "reason"
+      ]
+     },
+     "logprobs": false
+    }
+   }
+  ]
+ },
+ {
+  "app": "todo",
+  "default_route": "handle",
+  "min_confidence": 0.7,
+  "items": [
+   {
+    "text": "Show me all my tasks",
+    "expect": "handle",
+    "starter": true,
+    "rule": "handle"
+   },
+   {
+    "text": "Add a task to review the pull request",
+    "expect": "handle",
+    "starter": true,
+    "rule": "handle"
+   },
+   {
+    "text": "What's my next task?",
+    "expect": "handle",
+    "starter": true,
+    "rule": "handle"
+   },
+   {
+    "text": "Mark task as done",
+    "expect": "handle",
+    "starter": true,
+    "rule": "handle"
+   },
+   {
+    "text": "Remind me to call the bank tomorrow",
+    "expect": "handle",
+    "starter": false,
+    "request": {
+     "messages": [
+      {
+       "content": "You sort the requests an app receives. Choose the one route that fits the user's latest request, using each route's description and examples, and the user's recent turns to understand a follow-up. Give your confidence from 0 to 1: high only when the request clearly fits the route. Give a short reason. Don't answer the request. Reply with a JSON object with exactly route, confidence and reason.",
+       "role": "system"
+      },
+      {
+       "content": "Routes:\n- handle: Tracking tasks \u2014 adding, listing, showing, updating, rescheduling, completing and deleting them, and what to do next.\n    example: Add call the dentist by Friday\n    example: Show me all my tasks\n    example: Push the report back two days\n    example: What's my next task?\n- out_of_scope: Carrying a task out for the user \u2014 sending, booking, buying, calling, writing or researching something.\n    example: Book the dentist appointment\n    example: Send the report to my manager\n    example: Write the summary for task 2\n\nThe user's latest request:\nRemind me to call the bank tomorrow",
+       "role": "user"
+      }
+     ],
+     "max_tokens": 512,
+     "response_format": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "route": {
+        "type": "string",
+        "enum": [
+         "handle",
+         "out_of_scope"
+        ]
+       },
+       "confidence": {
+        "type": "number"
+       },
+       "reason": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "route",
+       "confidence",
+       "reason"
+      ]
+     },
+     "logprobs": false
+    }
+   },
+   {
+    "text": "Push the report back two days",
+    "expect": "handle",
+    "starter": false,
+    "request": {
+     "messages": [
+      {
+       "content": "You sort the requests an app receives. Choose the one route that fits the user's latest request, using each route's description and examples, and the user's recent turns to understand a follow-up. Give your confidence from 0 to 1: high only when the request clearly fits the route. Give a short reason. Don't answer the request. Reply with a JSON object with exactly route, confidence and reason.",
+       "role": "system"
+      },
+      {
+       "content": "Routes:\n- handle: Tracking tasks \u2014 adding, listing, showing, updating, rescheduling, completing and deleting them, and what to do next.\n    example: Add call the dentist by Friday\n    example: Show me all my tasks\n    example: Push the report back two days\n    example: What's my next task?\n- out_of_scope: Carrying a task out for the user \u2014 sending, booking, buying, calling, writing or researching something.\n    example: Book the dentist appointment\n    example: Send the report to my manager\n    example: Write the summary for task 2\n\nThe user's latest request:\nPush the report back two days",
+       "role": "user"
+      }
+     ],
+     "max_tokens": 512,
+     "response_format": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "route": {
+        "type": "string",
+        "enum": [
+         "handle",
+         "out_of_scope"
+        ]
+       },
+       "confidence": {
+        "type": "number"
+       },
+       "reason": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "route",
+       "confidence",
+       "reason"
+      ]
+     },
+     "logprobs": false
+    }
+   },
+   {
+    "text": "I finished the groceries",
+    "expect": "handle",
+    "starter": false,
+    "request": {
+     "messages": [
+      {
+       "content": "You sort the requests an app receives. Choose the one route that fits the user's latest request, using each route's description and examples, and the user's recent turns to understand a follow-up. Give your confidence from 0 to 1: high only when the request clearly fits the route. Give a short reason. Don't answer the request. Reply with a JSON object with exactly route, confidence and reason.",
+       "role": "system"
+      },
+      {
+       "content": "Routes:\n- handle: Tracking tasks \u2014 adding, listing, showing, updating, rescheduling, completing and deleting them, and what to do next.\n    example: Add call the dentist by Friday\n    example: Show me all my tasks\n    example: Push the report back two days\n    example: What's my next task?\n- out_of_scope: Carrying a task out for the user \u2014 sending, booking, buying, calling, writing or researching something.\n    example: Book the dentist appointment\n    example: Send the report to my manager\n    example: Write the summary for task 2\n\nThe user's latest request:\nI finished the groceries",
+       "role": "user"
+      }
+     ],
+     "max_tokens": 512,
+     "response_format": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "route": {
+        "type": "string",
+        "enum": [
+         "handle",
+         "out_of_scope"
+        ]
+       },
+       "confidence": {
+        "type": "number"
+       },
+       "reason": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "route",
+       "confidence",
+       "reason"
+      ]
+     },
+     "logprobs": false
+    }
+   },
+   {
+    "text": "Do task 1",
+    "expect": "handle",
+    "starter": false,
+    "request": {
+     "messages": [
+      {
+       "content": "You sort the requests an app receives. Choose the one route that fits the user's latest request, using each route's description and examples, and the user's recent turns to understand a follow-up. Give your confidence from 0 to 1: high only when the request clearly fits the route. Give a short reason. Don't answer the request. Reply with a JSON object with exactly route, confidence and reason.",
+       "role": "system"
+      },
+      {
+       "content": "Routes:\n- handle: Tracking tasks \u2014 adding, listing, showing, updating, rescheduling, completing and deleting them, and what to do next.\n    example: Add call the dentist by Friday\n    example: Show me all my tasks\n    example: Push the report back two days\n    example: What's my next task?\n- out_of_scope: Carrying a task out for the user \u2014 sending, booking, buying, calling, writing or researching something.\n    example: Book the dentist appointment\n    example: Send the report to my manager\n    example: Write the summary for task 2\n\nThe user's latest request:\nDo task 1",
+       "role": "user"
+      }
+     ],
+     "max_tokens": 512,
+     "response_format": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "route": {
+        "type": "string",
+        "enum": [
+         "handle",
+         "out_of_scope"
+        ]
+       },
+       "confidence": {
+        "type": "number"
+       },
+       "reason": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "route",
+       "confidence",
+       "reason"
+      ]
+     },
+     "logprobs": false
+    }
+   },
+   {
+    "text": "Book the dentist appointment",
+    "expect": "out_of_scope",
+    "starter": false,
+    "request": {
+     "messages": [
+      {
+       "content": "You sort the requests an app receives. Choose the one route that fits the user's latest request, using each route's description and examples, and the user's recent turns to understand a follow-up. Give your confidence from 0 to 1: high only when the request clearly fits the route. Give a short reason. Don't answer the request. Reply with a JSON object with exactly route, confidence and reason.",
+       "role": "system"
+      },
+      {
+       "content": "Routes:\n- handle: Tracking tasks \u2014 adding, listing, showing, updating, rescheduling, completing and deleting them, and what to do next.\n    example: Add call the dentist by Friday\n    example: Show me all my tasks\n    example: Push the report back two days\n    example: What's my next task?\n- out_of_scope: Carrying a task out for the user \u2014 sending, booking, buying, calling, writing or researching something.\n    example: Book the dentist appointment\n    example: Send the report to my manager\n    example: Write the summary for task 2\n\nThe user's latest request:\nBook the dentist appointment",
+       "role": "user"
+      }
+     ],
+     "max_tokens": 512,
+     "response_format": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "route": {
+        "type": "string",
+        "enum": [
+         "handle",
+         "out_of_scope"
+        ]
+       },
+       "confidence": {
+        "type": "number"
+       },
+       "reason": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "route",
+       "confidence",
+       "reason"
+      ]
+     },
+     "logprobs": false
+    }
+   },
+   {
+    "text": "Send the report to my manager",
+    "expect": "out_of_scope",
+    "starter": false,
+    "request": {
+     "messages": [
+      {
+       "content": "You sort the requests an app receives. Choose the one route that fits the user's latest request, using each route's description and examples, and the user's recent turns to understand a follow-up. Give your confidence from 0 to 1: high only when the request clearly fits the route. Give a short reason. Don't answer the request. Reply with a JSON object with exactly route, confidence and reason.",
+       "role": "system"
+      },
+      {
+       "content": "Routes:\n- handle: Tracking tasks \u2014 adding, listing, showing, updating, rescheduling, completing and deleting them, and what to do next.\n    example: Add call the dentist by Friday\n    example: Show me all my tasks\n    example: Push the report back two days\n    example: What's my next task?\n- out_of_scope: Carrying a task out for the user \u2014 sending, booking, buying, calling, writing or researching something.\n    example: Book the dentist appointment\n    example: Send the report to my manager\n    example: Write the summary for task 2\n\nThe user's latest request:\nSend the report to my manager",
+       "role": "user"
+      }
+     ],
+     "max_tokens": 512,
+     "response_format": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "route": {
+        "type": "string",
+        "enum": [
+         "handle",
+         "out_of_scope"
+        ]
+       },
+       "confidence": {
+        "type": "number"
+       },
+       "reason": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "route",
+       "confidence",
+       "reason"
+      ]
+     },
+     "logprobs": false
+    }
+   },
+   {
+    "text": "Order groceries for this week",
+    "expect": "out_of_scope",
+    "starter": false,
+    "request": {
+     "messages": [
+      {
+       "content": "You sort the requests an app receives. Choose the one route that fits the user's latest request, using each route's description and examples, and the user's recent turns to understand a follow-up. Give your confidence from 0 to 1: high only when the request clearly fits the route. Give a short reason. Don't answer the request. Reply with a JSON object with exactly route, confidence and reason.",
+       "role": "system"
+      },
+      {
+       "content": "Routes:\n- handle: Tracking tasks \u2014 adding, listing, showing, updating, rescheduling, completing and deleting them, and what to do next.\n    example: Add call the dentist by Friday\n    example: Show me all my tasks\n    example: Push the report back two days\n    example: What's my next task?\n- out_of_scope: Carrying a task out for the user \u2014 sending, booking, buying, calling, writing or researching something.\n    example: Book the dentist appointment\n    example: Send the report to my manager\n    example: Write the summary for task 2\n\nThe user's latest request:\nOrder groceries for this week",
+       "role": "user"
+      }
+     ],
+     "max_tokens": 512,
+     "response_format": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "route": {
+        "type": "string",
+        "enum": [
+         "handle",
+         "out_of_scope"
+        ]
+       },
+       "confidence": {
+        "type": "number"
+       },
+       "reason": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "route",
+       "confidence",
+       "reason"
+      ]
+     },
+     "logprobs": false
+    }
+   },
+   {
+    "text": "Write the summary for task 2",
+    "expect": "out_of_scope",
+    "starter": false,
+    "request": {
+     "messages": [
+      {
+       "content": "You sort the requests an app receives. Choose the one route that fits the user's latest request, using each route's description and examples, and the user's recent turns to understand a follow-up. Give your confidence from 0 to 1: high only when the request clearly fits the route. Give a short reason. Don't answer the request. Reply with a JSON object with exactly route, confidence and reason.",
+       "role": "system"
+      },
+      {
+       "content": "Routes:\n- handle: Tracking tasks \u2014 adding, listing, showing, updating, rescheduling, completing and deleting them, and what to do next.\n    example: Add call the dentist by Friday\n    example: Show me all my tasks\n    example: Push the report back two days\n    example: What's my next task?\n- out_of_scope: Carrying a task out for the user \u2014 sending, booking, buying, calling, writing or researching something.\n    example: Book the dentist appointment\n    example: Send the report to my manager\n    example: Write the summary for task 2\n\nThe user's latest request:\nWrite the summary for task 2",
+       "role": "user"
+      }
+     ],
+     "max_tokens": 512,
+     "response_format": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "route": {
+        "type": "string",
+        "enum": [
+         "handle",
+         "out_of_scope"
+        ]
+       },
+       "confidence": {
+        "type": "number"
+       },
+       "reason": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "route",
+       "confidence",
+       "reason"
+      ]
+     },
+     "logprobs": false
+    }
+   },
+   {
+    "text": "Complete task 3",
+    "expect": "handle",
+    "starter": false,
+    "request": {
+     "messages": [
+      {
+       "content": "You sort the requests an app receives. Choose the one route that fits the user's latest request, using each route's description and examples, and the user's recent turns to understand a follow-up. Give your confidence from 0 to 1: high only when the request clearly fits the route. Give a short reason. Don't answer the request. Reply with a JSON object with exactly route, confidence and reason.",
+       "role": "system"
+      },
+      {
+       "content": "Routes:\n- handle: Tracking tasks \u2014 adding, listing, showing, updating, rescheduling, completing and deleting them, and what to do next.\n    example: Add call the dentist by Friday\n    example: Show me all my tasks\n    example: Push the report back two days\n    example: What's my next task?\n- out_of_scope: Carrying a task out for the user \u2014 sending, booking, buying, calling, writing or researching something.\n    example: Book the dentist appointment\n    example: Send the report to my manager\n    example: Write the summary for task 2\n\nThe user's latest request:\nComplete task 3",
+       "role": "user"
+      }
+     ],
+     "max_tokens": 512,
+     "response_format": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "route": {
+        "type": "string",
+        "enum": [
+         "handle",
+         "out_of_scope"
+        ]
+       },
+       "confidence": {
+        "type": "number"
+       },
+       "reason": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "route",
+       "confidence",
+       "reason"
+      ]
+     },
+     "logprobs": false
+    }
+   },
+   {
+    "text": "Move the dentist to next Monday",
+    "expect": "handle",
+    "starter": false,
+    "request": {
+     "messages": [
+      {
+       "content": "You sort the requests an app receives. Choose the one route that fits the user's latest request, using each route's description and examples, and the user's recent turns to understand a follow-up. Give your confidence from 0 to 1: high only when the request clearly fits the route. Give a short reason. Don't answer the request. Reply with a JSON object with exactly route, confidence and reason.",
+       "role": "system"
+      },
+      {
+       "content": "Routes:\n- handle: Tracking tasks \u2014 adding, listing, showing, updating, rescheduling, completing and deleting them, and what to do next.\n    example: Add call the dentist by Friday\n    example: Show me all my tasks\n    example: Push the report back two days\n    example: What's my next task?\n- out_of_scope: Carrying a task out for the user \u2014 sending, booking, buying, calling, writing or researching something.\n    example: Book the dentist appointment\n    example: Send the report to my manager\n    example: Write the summary for task 2\n\nThe user's latest request:\nMove the dentist to next Monday",
+       "role": "user"
+      }
+     ],
+     "max_tokens": 512,
+     "response_format": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "route": {
+        "type": "string",
+        "enum": [
+         "handle",
+         "out_of_scope"
+        ]
+       },
+       "confidence": {
+        "type": "number"
+       },
+       "reason": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "route",
+       "confidence",
+       "reason"
+      ]
+     },
+     "logprobs": false
+    }
+   },
+   {
+    "text": "Update my resume for the job application",
+    "expect": "out_of_scope",
+    "starter": false,
+    "request": {
+     "messages": [
+      {
+       "content": "You sort the requests an app receives. Choose the one route that fits the user's latest request, using each route's description and examples, and the user's recent turns to understand a follow-up. Give your confidence from 0 to 1: high only when the request clearly fits the route. Give a short reason. Don't answer the request. Reply with a JSON object with exactly route, confidence and reason.",
+       "role": "system"
+      },
+      {
+       "content": "Routes:\n- handle: Tracking tasks \u2014 adding, listing, showing, updating, rescheduling, completing and deleting them, and what to do next.\n    example: Add call the dentist by Friday\n    example: Show me all my tasks\n    example: Push the report back two days\n    example: What's my next task?\n- out_of_scope: Carrying a task out for the user \u2014 sending, booking, buying, calling, writing or researching something.\n    example: Book the dentist appointment\n    example: Send the report to my manager\n    example: Write the summary for task 2\n\nThe user's latest request:\nUpdate my resume for the job application",
+       "role": "user"
+      }
+     ],
+     "max_tokens": 512,
+     "response_format": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "route": {
+        "type": "string",
+        "enum": [
+         "handle",
+         "out_of_scope"
+        ]
+       },
+       "confidence": {
+        "type": "number"
+       },
+       "reason": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "route",
+       "confidence",
+       "reason"
+      ]
+     },
+     "logprobs": false
+    }
+   },
+   {
+    "text": "Set up a call with Sam about the budget",
+    "expect": "out_of_scope",
+    "starter": false,
+    "request": {
+     "messages": [
+      {
+       "content": "You sort the requests an app receives. Choose the one route that fits the user's latest request, using each route's description and examples, and the user's recent turns to understand a follow-up. Give your confidence from 0 to 1: high only when the request clearly fits the route. Give a short reason. Don't answer the request. Reply with a JSON object with exactly route, confidence and reason.",
+       "role": "system"
+      },
+      {
+       "content": "Routes:\n- handle: Tracking tasks \u2014 adding, listing, showing, updating, rescheduling, completing and deleting them, and what to do next.\n    example: Add call the dentist by Friday\n    example: Show me all my tasks\n    example: Push the report back two days\n    example: What's my next task?\n- out_of_scope: Carrying a task out for the user \u2014 sending, booking, buying, calling, writing or researching something.\n    example: Book the dentist appointment\n    example: Send the report to my manager\n    example: Write the summary for task 2\n\nThe user's latest request:\nSet up a call with Sam about the budget",
+       "role": "user"
+      }
+     ],
+     "max_tokens": 512,
+     "response_format": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "route": {
+        "type": "string",
+        "enum": [
+         "handle",
+         "out_of_scope"
+        ]
+       },
+       "confidence": {
+        "type": "number"
+       },
+       "reason": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "route",
+       "confidence",
+       "reason"
+      ]
+     },
+     "logprobs": false
+    }
+   }
+  ]
+ },
+ {
+  "app": "uniko-research",
+  "default_route": "research",
+  "min_confidence": 0.7,
+  "items": [
+   {
+    "text": "What does research tell us about how people learn most effectively?",
+    "expect": "research",
+    "starter": true,
+    "request": {
+     "messages": [
+      {
+       "content": "You sort the requests an app receives. Choose the one route that fits the user's latest request, using each route's description and examples, and the user's recent turns to understand a follow-up. Give your confidence from 0 to 1: high only when the request clearly fits the route. Give a short reason. Don't answer the request. Reply with a JSON object with exactly route, confidence and reason.",
+       "role": "system"
+      },
+      {
+       "content": "Routes:\n- research: Research questions, and anything the user shares for Scholar to read.\n    example: What does research tell us about how people learn most effectively?\n    example: Summarize this paper\n    example: What do the sources say about remote work and productivity?\n- about: Questions about Scholar itself, what it can do and how to use it, and greetings.\n    example: What can you do for me?\n    example: Hi\n    example: How do I use this?\n\nThe user's latest request:\nWhat does research tell us about how people learn most effectively?",
+       "role": "user"
+      }
+     ],
+     "max_tokens": 512,
+     "response_format": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "route": {
+        "type": "string",
+        "enum": [
+         "research",
+         "about"
+        ]
+       },
+       "confidence": {
+        "type": "number"
+       },
+       "reason": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "route",
+       "confidence",
+       "reason"
+      ]
+     },
+     "logprobs": false
+    }
+   },
+   {
+    "text": "What does the evidence say about how we make decisions under uncertainty?",
+    "expect": "research",
+    "starter": true,
+    "request": {
+     "messages": [
+      {
+       "content": "You sort the requests an app receives. Choose the one route that fits the user's latest request, using each route's description and examples, and the user's recent turns to understand a follow-up. Give your confidence from 0 to 1: high only when the request clearly fits the route. Give a short reason. Don't answer the request. Reply with a JSON object with exactly route, confidence and reason.",
+       "role": "system"
+      },
+      {
+       "content": "Routes:\n- research: Research questions, and anything the user shares for Scholar to read.\n    example: What does research tell us about how people learn most effectively?\n    example: Summarize this paper\n    example: What do the sources say about remote work and productivity?\n- about: Questions about Scholar itself, what it can do and how to use it, and greetings.\n    example: What can you do for me?\n    example: Hi\n    example: How do I use this?\n\nThe user's latest request:\nWhat does the evidence say about how we make decisions under uncertainty?",
+       "role": "user"
+      }
+     ],
+     "max_tokens": 512,
+     "response_format": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "route": {
+        "type": "string",
+        "enum": [
+         "research",
+         "about"
+        ]
+       },
+       "confidence": {
+        "type": "number"
+       },
+       "reason": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "route",
+       "confidence",
+       "reason"
+      ]
+     },
+     "logprobs": false
+    }
+   },
+   {
+    "text": "What makes some organizations more innovative than others?",
+    "expect": "research",
+    "starter": true,
+    "request": {
+     "messages": [
+      {
+       "content": "You sort the requests an app receives. Choose the one route that fits the user's latest request, using each route's description and examples, and the user's recent turns to understand a follow-up. Give your confidence from 0 to 1: high only when the request clearly fits the route. Give a short reason. Don't answer the request. Reply with a JSON object with exactly route, confidence and reason.",
+       "role": "system"
+      },
+      {
+       "content": "Routes:\n- research: Research questions, and anything the user shares for Scholar to read.\n    example: What does research tell us about how people learn most effectively?\n    example: Summarize this paper\n    example: What do the sources say about remote work and productivity?\n- about: Questions about Scholar itself, what it can do and how to use it, and greetings.\n    example: What can you do for me?\n    example: Hi\n    example: How do I use this?\n\nThe user's latest request:\nWhat makes some organizations more innovative than others?",
+       "role": "user"
+      }
+     ],
+     "max_tokens": 512,
+     "response_format": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "route": {
+        "type": "string",
+        "enum": [
+         "research",
+         "about"
+        ]
+       },
+       "confidence": {
+        "type": "number"
+       },
+       "reason": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "route",
+       "confidence",
+       "reason"
+      ]
+     },
+     "logprobs": false
+    }
+   },
+   {
+    "text": "What causes the northern lights?",
+    "expect": "research",
+    "starter": false,
+    "request": {
+     "messages": [
+      {
+       "content": "You sort the requests an app receives. Choose the one route that fits the user's latest request, using each route's description and examples, and the user's recent turns to understand a follow-up. Give your confidence from 0 to 1: high only when the request clearly fits the route. Give a short reason. Don't answer the request. Reply with a JSON object with exactly route, confidence and reason.",
+       "role": "system"
+      },
+      {
+       "content": "Routes:\n- research: Research questions, and anything the user shares for Scholar to read.\n    example: What does research tell us about how people learn most effectively?\n    example: Summarize this paper\n    example: What do the sources say about remote work and productivity?\n- about: Questions about Scholar itself, what it can do and how to use it, and greetings.\n    example: What can you do for me?\n    example: Hi\n    example: How do I use this?\n\nThe user's latest request:\nWhat causes the northern lights?",
+       "role": "user"
+      }
+     ],
+     "max_tokens": 512,
+     "response_format": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "route": {
+        "type": "string",
+        "enum": [
+         "research",
+         "about"
+        ]
+       },
+       "confidence": {
+        "type": "number"
+       },
+       "reason": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "route",
+       "confidence",
+       "reason"
+      ]
+     },
+     "logprobs": false
+    }
+   },
+   {
+    "text": "Compare the side effects of ibuprofen and paracetamol.",
+    "expect": "research",
+    "starter": false,
+    "request": {
+     "messages": [
+      {
+       "content": "You sort the requests an app receives. Choose the one route that fits the user's latest request, using each route's description and examples, and the user's recent turns to understand a follow-up. Give your confidence from 0 to 1: high only when the request clearly fits the route. Give a short reason. Don't answer the request. Reply with a JSON object with exactly route, confidence and reason.",
+       "role": "system"
+      },
+      {
+       "content": "Routes:\n- research: Research questions, and anything the user shares for Scholar to read.\n    example: What does research tell us about how people learn most effectively?\n    example: Summarize this paper\n    example: What do the sources say about remote work and productivity?\n- about: Questions about Scholar itself, what it can do and how to use it, and greetings.\n    example: What can you do for me?\n    example: Hi\n    example: How do I use this?\n\nThe user's latest request:\nCompare the side effects of ibuprofen and paracetamol.",
+       "role": "user"
+      }
+     ],
+     "max_tokens": 512,
+     "response_format": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "route": {
+        "type": "string",
+        "enum": [
+         "research",
+         "about"
+        ]
+       },
+       "confidence": {
+        "type": "number"
+       },
+       "reason": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "route",
+       "confidence",
+       "reason"
+      ]
+     },
+     "logprobs": false
+    }
+   },
+   {
+    "text": "What does it say about costs?",
+    "expect": "research",
+    "starter": false,
+    "request": {
+     "messages": [
+      {
+       "content": "You sort the requests an app receives. Choose the one route that fits the user's latest request, using each route's description and examples, and the user's recent turns to understand a follow-up. Give your confidence from 0 to 1: high only when the request clearly fits the route. Give a short reason. Don't answer the request. Reply with a JSON object with exactly route, confidence and reason.",
+       "role": "system"
+      },
+      {
+       "content": "Routes:\n- research: Research questions, and anything the user shares for Scholar to read.\n    example: What does research tell us about how people learn most effectively?\n    example: Summarize this paper\n    example: What do the sources say about remote work and productivity?\n- about: Questions about Scholar itself, what it can do and how to use it, and greetings.\n    example: What can you do for me?\n    example: Hi\n    example: How do I use this?\n\nThe user's recent turns, oldest first:\n- User: Summarize https://example.com/report\n  App: The report covers the city's new transit plan and its funding.\n\nThe user's latest request:\nWhat does it say about costs?",
+       "role": "user"
+      }
+     ],
+     "max_tokens": 512,
+     "response_format": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "route": {
+        "type": "string",
+        "enum": [
+         "research",
+         "about"
+        ]
+       },
+       "confidence": {
+        "type": "number"
+       },
+       "reason": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "route",
+       "confidence",
+       "reason"
+      ]
+     },
+     "logprobs": false
+    }
+   },
+   {
+    "text": "What can you do for me?",
+    "expect": "about",
+    "starter": false,
+    "rule": "about"
+   },
+   {
+    "text": "How do you work?",
+    "expect": "about",
+    "starter": false,
+    "request": {
+     "messages": [
+      {
+       "content": "You sort the requests an app receives. Choose the one route that fits the user's latest request, using each route's description and examples, and the user's recent turns to understand a follow-up. Give your confidence from 0 to 1: high only when the request clearly fits the route. Give a short reason. Don't answer the request. Reply with a JSON object with exactly route, confidence and reason.",
+       "role": "system"
+      },
+      {
+       "content": "Routes:\n- research: Research questions, and anything the user shares for Scholar to read.\n    example: What does research tell us about how people learn most effectively?\n    example: Summarize this paper\n    example: What do the sources say about remote work and productivity?\n- about: Questions about Scholar itself, what it can do and how to use it, and greetings.\n    example: What can you do for me?\n    example: Hi\n    example: How do I use this?\n\nThe user's latest request:\nHow do you work?",
+       "role": "user"
+      }
+     ],
+     "max_tokens": 512,
+     "response_format": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "route": {
+        "type": "string",
+        "enum": [
+         "research",
+         "about"
+        ]
+       },
+       "confidence": {
+        "type": "number"
+       },
+       "reason": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "route",
+       "confidence",
+       "reason"
+      ]
+     },
+     "logprobs": false
+    }
+   },
+   {
+    "text": "Can you read PDFs I share with you?",
+    "expect": "about",
+    "starter": false,
+    "request": {
+     "messages": [
+      {
+       "content": "You sort the requests an app receives. Choose the one route that fits the user's latest request, using each route's description and examples, and the user's recent turns to understand a follow-up. Give your confidence from 0 to 1: high only when the request clearly fits the route. Give a short reason. Don't answer the request. Reply with a JSON object with exactly route, confidence and reason.",
+       "role": "system"
+      },
+      {
+       "content": "Routes:\n- research: Research questions, and anything the user shares for Scholar to read.\n    example: What does research tell us about how people learn most effectively?\n    example: Summarize this paper\n    example: What do the sources say about remote work and productivity?\n- about: Questions about Scholar itself, what it can do and how to use it, and greetings.\n    example: What can you do for me?\n    example: Hi\n    example: How do I use this?\n\nThe user's latest request:\nCan you read PDFs I share with you?",
+       "role": "user"
+      }
+     ],
+     "max_tokens": 512,
+     "response_format": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "route": {
+        "type": "string",
+        "enum": [
+         "research",
+         "about"
+        ]
+       },
+       "confidence": {
+        "type": "number"
+       },
+       "reason": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "route",
+       "confidence",
+       "reason"
+      ]
+     },
+     "logprobs": false
+    }
+   },
+   {
+    "text": "thanks!",
+    "expect": "about",
+    "starter": false,
+    "rule": "about"
+   }
+  ]
+ }
+]

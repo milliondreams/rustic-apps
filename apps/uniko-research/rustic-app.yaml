@@ -18,6 +18,7 @@ listing:
     A pasted passage is turned into a question about its statements.
     A failing search, model or memory now ends the question with a message that names the setting to check.
     Progress messages fold into one line above the answer.
+    Questions about Scholar itself, such as "What can you do for me?", get a direct answer without starting research.
   description: !code listing/description.md
   great_for:
     - Exploring complex topics in depth
@@ -56,6 +57,15 @@ blueprint:
 # when a need isn't bound yet.
 preferred_implementation:
   filesystem: ai.rustic.filesystem-local
+  router: ai.rustic.llm-router
+  router_llm: ai.rustic.litellm-chat
   uniko: ai.rustic.uniko-memory
   llm: ai.rustic.litellm-chat
   search: ai.rustic.browser-search
+
+# Types of needs the agent classes or plugins leave untyped, by class or
+# agent name. `forge app pack` refuses an untyped need. The Request Sorter
+# resolves its router itself (additional_dependencies).
+needs:
+  Request Sorter:
+    router: rustic_ai.router.models.Router

@@ -6,7 +6,7 @@ import unittest
 
 from jsonata import Jsonata
 
-from blueprints import blueprint_path
+from blueprints import CHAT_REQUEST, PROXY_FORWARD_ID, blueprint_path, route_decision
 
 BLUEPRINT = json.loads(
     blueprint_path("ai.rustic.llm-council").read_text()
@@ -107,7 +107,6 @@ if __name__ == "__main__":
 
 
 STEPS = SPEC["routes"]["steps"]
-CHAT_REQUEST = "rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionRequest"
 AGGREGATED = "rustic_ai.core.agents.eip.aggregating_agent.AggregatedMessages"
 
 
@@ -119,6 +118,19 @@ def step(predicate):
 
 def run(route, data):
     return Jsonata(route["transformer"]["handler"]).evaluate(data)
+
+
+DECISION = step(lambda r: (r.get("agent") or {}).get("name") == "Request Sorter")
+PROXY = {"id": "upa-rohit", "name": "rohit"}
+
+
+def decision(text, request_id, route="handle"):
+    """The Request Sorter's decision on a question the user proxy forwarded."""
+    return {
+        "payload": route_decision([{"type": "text", "text": text}], route=route, request_id=request_id,
+                                  asker="rohit", topic="COUNCIL_OPINION", confidence=0.9),
+        "origin": {"id": PROXY_FORWARD_ID, "sender": PROXY},
+    }
 
 
 def answer(text, correlation_id, query):
@@ -142,11 +154,14 @@ class LlmCouncilRequestIsolationTest(unittest.TestCase):
             self.assertNotIn("$.guild_state", handler)
 
     def test_the_question_and_its_id_travel_with_the_request(self):
-        route = step(lambda r: (r.get("agent_type") or "").endswith("UserProxyAgent"))
-        first = run(route, {"payload": {"messages": [{"content": [{"text": "ALPHA"}]}]}, "origin": {"id": 101}})
-        second = run(route, {"payload": {"messages": [{"content": [{"text": "BETA"}]}]}, "origin": {"id": 202}})
+        proxy = step(lambda r: (r.get("agent_type") or "").endswith("UserProxyAgent"))
+        self.assertEqual(proxy["destination"]["topics"], "SCOPE")
+        first = run(DECISION, decision("ALPHA", 101))
+        second = run(DECISION, decision("BETA", 202))
+        self.assertEqual(first["topics"], "COUNCIL_OPINION")
         self.assertEqual(first["context"], {"council_query": "ALPHA", "council_correlation_id": "101"})
         self.assertEqual(second["context"]["council_correlation_id"], "202")
+        self.assertEqual(first["forward_header"], {"origin_message_id": PROXY_FORWARD_ID, "on_behalf_of": PROXY})
 
     def test_each_answer_is_aggregated_under_its_own_question(self):
         route = step(
@@ -194,6 +209,43 @@ class LlmCouncilRequestIsolationTest(unittest.TestCase):
         self.assertIn("Original Query: ALPHA", text)
         self.assertIn("ALPHA answer 3", text)
         self.assertNotIn("BETA", text)
+
+
+class LlmCouncilCaveatTest(unittest.TestCase):
+    """A question that needs current facts reaches the Chair with the caveat; any other doesn't."""
+
+    def chair_prompt(self, route):
+        opinion = run(DECISION, decision("Who won last night's game?", 101, route))
+        member = step(
+            lambda r: (r.get("origin_filter") or {}).get("origin_topic") == "COUNCIL_OPINION"
+            and "AGGREGATE_OPINIONS" in r["transformer"]["handler"]
+        )
+        answered = run(member, {"payload": {"choices": [{"message": {"content": "A"}}]}, "context": opinion["context"]})
+        to_review = step(
+            lambda r: (r.get("agent") or {}).get("name") == "Opinion Aggregator" and r.get("message_format") == AGGREGATED
+        )
+        review = run(to_review, {"payload": {"correlation_id": "101", "messages": [{"data": answered["payload"]}] * 3}})
+        reviewed = step(
+            lambda r: (r.get("origin_filter") or {}).get("origin_topic") == "COUNCIL_REVIEW"
+            and "AGGREGATE_REVIEWS" in r["transformer"]["handler"]
+        )
+        one = run(reviewed, {"payload": {"choices": [{"message": {"content": "1."}}]}, "context": review["context"]})
+        to_chair = step(
+            lambda r: (r.get("agent") or {}).get("name") == "Review Aggregator" and r.get("message_format") == AGGREGATED
+        )
+        prompt = run(to_chair, {"payload": {"correlation_id": "101", "messages": [{"data": one["payload"]}] * 3}})
+        return opinion, prompt["payload"]["messages"][0]["content"][0]["text"]
+
+    def test_a_question_that_needs_current_facts_carries_the_caveat_to_the_chair(self):
+        opinion, text = self.chair_prompt("needs_current_facts")
+        self.assertEqual(opinion["topics"], "COUNCIL_OPINION")
+        self.assertTrue(opinion["context"]["council_caveat"])
+        self.assertTrue(text.endswith("Say in your answer that it is not checked against current sources."))
+
+    def test_any_other_question_reaches_the_chair_without_it(self):
+        opinion, text = self.chair_prompt("handle")
+        self.assertNotIn("council_caveat", opinion["context"])
+        self.assertNotIn("current sources", text)
 
 
 class LlmCouncilStepsTest(unittest.TestCase):

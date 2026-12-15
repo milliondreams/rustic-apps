@@ -1,0 +1,42 @@
+id: request_sorter
+name: Request Sorter
+description: Decides how Scholar handles each message.
+class_name: rustic_ai.router.agent.ScopeAgent
+additional_topics:
+  - SCOPE
+  - user_message_broadcast
+listen_to_default_topic: false
+# The router decides when no rule does. Bound like any other dependency;
+# rustic-app.yaml states its type and the implementation Scholar prefers.
+additional_dependencies:
+  - router
+properties:
+  routes:
+    # First, so a file or a link is read even when the message also asks
+    # what Scholar can do.
+    - name: research
+      description: Research questions, and anything the user shares for Scholar to read.
+      examples:
+        - What does research tell us about how people learn most effectively?
+        - Summarize this paper
+        - What do the sources say about remote work and productivity?
+      # Scholar's decision route sorts research itself (routes/00-...); the
+      # topic is where a plain forward would send it.
+      topic: question_context
+      rules:
+        - has_attachment: true
+        - has_link: true
+    - name: about
+      description: Questions about Scholar itself, what it can do and how to use it, and greetings.
+      examples:
+        - What can you do for me?
+        - Hi
+        - How do I use this?
+      reply: !code ../../prompts/about-reply.md
+      rules:
+        - regex: '^\s*(hi|hello|hey|thanks|thank you)\s*[!.]*\s*$'
+        - regex: '^\s*what can you do( for me)?\s*\??\s*$'
+  default_route: research
+  min_confidence: 0.7
+  history_turns: 3
+  timeout_seconds: 20
