@@ -122,6 +122,12 @@ properties:
     default: !code ../prompts/chairman-system-prompt.md
     x-rustic-field:
       multiline: true
+  research_guild_id:
+    type: string
+    title: Research
+    default: ''
+    x-rustic-service:
+      app: ai.rustic.uniko-research
 required:
   - council_member_1_name
   - council_member_2_name

@@ -10,4 +10,5 @@ properties:
     - rustic_ai.showcase.uniko_research.ResearchRequest
   output_formats:
     - rustic_ai.showcase.uniko_research.ResearchResults
+    - rustic_ai.core.guild.agent_ext.mixins.health.AgentActivity
   returned_formats: []

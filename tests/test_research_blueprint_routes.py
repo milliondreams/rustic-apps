@@ -410,7 +410,9 @@ class EvidenceRecoveryStateMachineTest(unittest.TestCase):
         gateway = next(a for a in BLUEPRINT["spec"]["agents"] if a["name"] == "Research Gateway")
         self.assertIn("outbound", gateway["additional_topics"])
         self.assertEqual(gateway["properties"]["input_formats"], [RESEARCH_REQUEST])
-        self.assertEqual(gateway["properties"]["output_formats"], [RESEARCH_RESULTS])
+        # Its agents' activity on the request goes back the same way (service-activity.md).
+        self.assertEqual(gateway["properties"]["output_formats"],
+                         [RESEARCH_RESULTS, "rustic_ai.core.guild.agent_ext.mixins.health.AgentActivity"])
         context = research_context(workflow_kind="gateway_research", correlation_id="external-1",
                                    request_id="external-1", research_phase="evidence_review",
                                    max_search_attempts=1)

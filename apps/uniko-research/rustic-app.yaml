@@ -2,7 +2,7 @@
 # folder into a .rustic package.
 schema: 2
 id: ai.rustic.uniko-research
-version: 14.1.1
+version: 14.2.0
 publisher: Rustic AI
 created: 2026-07-21
 listing:
@@ -10,17 +10,7 @@ listing:
   tagline: Build on what you learn.
   short_description: "Scholar gathers evidence, cites its sources and saves what it reads in the chat, so each question builds on the last."
   release_notes: |
-    Choose what kind of research a chat does when you start it: research a topic, review the literature, find sources for your writing, or map a debate.
-    Answers cite the page or file each claim comes from.
-    Each search reads up to three pages, PDFs included, and answers draw on four times as much saved evidence.
-    When evidence runs short, you get what it does establish and what it doesn't, instead of only a list of findings.
-    Shared links are answered, a question with a link in it is researched after the link is read, and several files can be shared at once.
-    A pasted passage is turned into a question about its statements.
-    A failing search, model or memory now ends the question with a message that names the setting to check.
-    Progress messages fold into one line above the answer.
-    Questions about Scholar itself, such as "What can you do for me?", get a direct answer without starting research.
-    Left unchanged, Memory and Search provider now use your organization's default memory and search provider, or the local memory with no key and the local browser search when there are none, instead of always those two. Neither has to be set to launch.
-    The app no longer suggests an implementation for the Request Sorter's model (router_llm) when it isn't bound.
+    When another chat asks your Scholar service to research a question, that chat shows which of Scholar's agents are working on it.
   description: !code listing/description.md
   great_for:
     - Exploring complex topics in depth

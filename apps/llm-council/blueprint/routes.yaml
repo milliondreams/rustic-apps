@@ -176,3 +176,40 @@ steps:
       expression_type: jsonata
       handler: !code routes/07-llmagent-chatcompletionerror.jsonata
     process_status: error
+  - agent:
+      name: Request Sorter
+    message_format: rustic_ai.router.models.RouteDecision
+    route_times: 1
+    transformer:
+      style: content_based_router
+      expression_type: jsonata
+      handler: !code routes/09-request-sorter-routedecision-research.jsonata
+    reason: Send a question that needs current facts to the chat's research service first
+  - agent:
+      name: Request Sorter
+    message_format: rustic_ai.router.models.RouteDecision
+    route_times: 1
+    transformer:
+      style: content_based_router
+      expression_type: jsonata
+      handler: !code routes/10-request-sorter-routedecision-research-step.jsonata
+    presentation: step
+    reason: Say that research was requested
+  - agent:
+      name: Research Gateway
+    message_format: rustic_ai.showcase.uniko_research.ResearchResults
+    route_times: 1
+    transformer:
+      style: content_based_router
+      expression_type: jsonata
+      handler: !code routes/11-research-gateway-researchresults.jsonata
+    reason: Send the question to the members with the research results
+  - agent:
+      name: Research Gateway
+    message_format: rustic_ai.core.guild.agent_ext.mixins.health.AgentActivity
+    route_times: -1
+    transformer:
+      style: content_based_router
+      expression_type: jsonata
+      handler: !code routes/12-research-gateway-agentactivity.jsonata
+    reason: Show the research service's agents at work in this chat

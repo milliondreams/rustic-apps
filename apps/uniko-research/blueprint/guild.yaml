@@ -21,4 +21,5 @@ agents:
   - !include agents/research-completion-barrier.yaml
   - !include agents/gateway-agent.yaml
   - !include agents/retry-relay.yaml
+  - !include agents/activity-wiring.yaml
 routes: !include routes.yaml

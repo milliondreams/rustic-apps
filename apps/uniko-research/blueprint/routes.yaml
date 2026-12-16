@@ -450,3 +450,15 @@ steps:
     transformer:
       style: content_based_router
       handler: !code routes/32-retry-relay-chatcompletionrequest.jsonata
+  - agent:
+      name: Activity Wiring
+    message_format: rustic_ai.core.guild.agent_ext.mixins.health.AgentActivity
+    route_times: -1
+    destination:
+      topics: outbound
+      recipient_list: []
+      priority: null
+    transformer:
+      style: content_based_router
+      handler: !code routes/37-activity-wiring-agentactivity.jsonata
+    reason: Send the agents' activity on another chat's request back to that chat

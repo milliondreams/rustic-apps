@@ -116,11 +116,16 @@ def step(predicate):
     return matches[0]
 
 
-def run(route, data):
-    return Jsonata(route["transformer"]["handler"]).evaluate(data)
+def run(route, data, research_guild_id=""):
+    """Evaluates a route as a launch renders it: with the chat's research service, none by default."""
+    handler = route["transformer"]["handler"].replace("{{research_guild_id}}", research_guild_id)
+    return Jsonata(handler).evaluate(data)
 
 
-DECISION = step(lambda r: (r.get("agent") or {}).get("name") == "Request Sorter")
+DECISION = step(
+    lambda r: (r.get("agent") or {}).get("name") == "Request Sorter"
+    and (r.get("reason") or "").startswith("Stage 1")
+)
 PROXY = {"id": "upa-rohit", "name": "rohit"}
 
 
@@ -241,6 +246,12 @@ class LlmCouncilCaveatTest(unittest.TestCase):
         self.assertEqual(opinion["topics"], "COUNCIL_OPINION")
         self.assertTrue(opinion["context"]["council_caveat"])
         self.assertTrue(text.endswith("Say in your answer that it is not checked against current sources."))
+
+    def test_with_a_research_service_a_question_that_needs_current_facts_waits_for_it(self):
+        waiting = run(DECISION, decision("Who won last night's game?", 101, "needs_current_facts"), "svc-1")
+        self.assertIsNone(waiting)
+        now = run(DECISION, decision("Which is better?", 102), "svc-1")
+        self.assertEqual(now["topics"], "COUNCIL_OPINION")
 
     def test_any_other_question_reaches_the_chair_without_it(self):
         opinion, text = self.chair_prompt("handle")

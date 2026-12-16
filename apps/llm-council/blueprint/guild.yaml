@@ -11,6 +11,7 @@ configuration:
   council_member_2_system_prompt: !code ../prompts/council-member-2-system-prompt.md
   council_member_3_system_prompt: !code ../prompts/council-member-3-system-prompt.md
   chairman_system_prompt: !code ../prompts/chairman-system-prompt.md
+  research_guild_id: ''
 agents:
   - !include agents/request-sorter.yaml
   - !include agents/council-member-1.yaml
@@ -19,5 +20,7 @@ agents:
   - !include agents/opinion-aggregator.yaml
   - !include agents/review-aggregator.yaml
   - !include agents/chairman.yaml
+  - !include agents/research-envoy.yaml
+  - !include agents/research-gateway.yaml
 routes: !include routes.yaml
 gateway: null

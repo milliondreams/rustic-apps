@@ -1,0 +1,20 @@
+# Takes the research service's results, and its agents' activity on the
+# request, back into the chat. It restores the turn's context that the envoy
+# saved when it sent the request.
+id: research_gateway
+name: Research Gateway
+description: Takes research results back from the chat's research service.
+class_name: rustic_ai.core.guild.g2g.gateway_agent.GatewayAgent
+additional_topics:
+  - research_inbound
+listen_to_default_topic: false
+properties:
+  input_formats: []
+  output_formats: []
+  returned_formats:
+    - rustic_ai.showcase.uniko_research.ResearchResults
+    - rustic_ai.core.guild.agent_ext.mixins.health.AgentActivity
+  # The service's agents' activity on the request: the turn's context is
+  # restored for it and kept for the results.
+  progress_formats:
+    - rustic_ai.core.guild.agent_ext.mixins.health.AgentActivity

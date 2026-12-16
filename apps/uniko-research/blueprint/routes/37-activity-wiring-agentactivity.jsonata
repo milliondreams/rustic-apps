@@ -1,0 +1,5 @@
+/* Sends an agent's activity on another chat's request back to that chat, by
+   way of the gateway, naming the agent. The manager's map and anything else on
+   the activity topic stay here. */
+(($.format = "rustic_ai.core.guild.agent_ext.mixins.health.AgentActivity" and $.payload.origin_guild_id) ?
+ {"payload": $merge([$.payload, {"agent": {"id": $.origin.sender.id, "name": $.origin.sender.name}}])} : null)
