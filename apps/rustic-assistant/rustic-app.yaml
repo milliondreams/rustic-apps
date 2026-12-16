@@ -2,7 +2,7 @@
 # folder into a .rustic package.
 schema: 2
 id: ai.rustic.rustic-assistant
-version: 5.1.1
+version: 5.1.2
 publisher: Rustic AI
 created: 2026-01-06
 listing:
@@ -19,6 +19,7 @@ listing:
     Errors say what went wrong and what to try, including when a file can't be read. A page that can't be read no longer ends the answer.
     You can attach Word, PowerPoint, Excel, OpenDocument and RTF files as well as PDFs and text. Answers show their formatting, and appear under Rustic Assistant instead of your name.
     Memory is chosen at launch and needs no API key by default.
+    Left unchanged, Memory now uses your organization's default memory, or the local memory with no key when there is none, instead of always the local memory.
   great_for:
     - Everyday questions
     - Brainstorming and developing ideas

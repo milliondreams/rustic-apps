@@ -1,0 +1,52 @@
+# A dependency implementation: the resolver class, its package and ready-made
+# profiles (presets). Each preset id is the profile key launch forms name.
+id: ai.rustic.llm-router
+version: 1.0.1
+display_name: LLM router
+publisher: Rustic AI
+description: Decides which of an app's routes a request takes by asking a language model, for a scope agent.
+class_name: rustic_ai.llm_agent.router.LLMRouterResolver
+provided_type: rustic_ai.router.models.Router
+package: rusticai-llm-agent==1.7.0
+capabilities:
+- routing
+# Forge 0.11.0 or later reads a preset's default.
+engines:
+  forge: '>=0.11.0'
+properties_schema:
+  type: object
+  title: LLM router settings
+  additionalProperties: false
+  properties:
+    llm_key:
+      type: string
+      title: Model key
+      description: The dependency key of the model the router asks. It is bound like any other dependency.
+      minLength: 1
+      default: router_llm
+    instructions:
+      type: [string, 'null']
+      title: Instructions
+      description: The model's instructions for sorting requests. Null uses the router's own.
+      default: null
+    max_tokens:
+      type: integer
+      title: Most tokens in an answer
+      minimum: 64
+      default: 512
+      # A count of model tokens, not a credential.
+      x-rustic-not-credential: true
+  required: []
+# The model the router asks: a dependency of its own, under the key llm_key
+# names.
+needs:
+- key_from_property: llm_key
+  type: rustic_ai.core.guild.agent_ext.depends.llm.llm.LLM
+presets:
+- id: llm_router
+  default: true
+  display_name: LLM router
+  provider: rustic
+  capabilities:
+  - routing
+  properties: {}

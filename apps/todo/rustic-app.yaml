@@ -2,7 +2,7 @@
 # folder into a .rustic package.
 schema: 2
 id: ai.rustic.todo
-version: 12.2.0
+version: 12.2.1
 publisher: Rustic AI
 created: 2026-03-23
 listing:
@@ -12,6 +12,7 @@ listing:
   description: !code listing/description.md
   release_notes: |
     A request to carry a task out, such as "Book the dentist appointment", gets a reply saying what Agenda can do, instead of no useful answer.
+    The app no longer suggests an implementation for the Request Sorter's model (router_llm) when it isn't bound.
   great_for:
     - Personal to-do lists
     - Deadlines
@@ -40,7 +41,6 @@ blueprint:
 preferred_implementation:
   llm: ai.rustic.litellm-chat
   router: ai.rustic.llm-router
-  router_llm: ai.rustic.litellm-chat
 
 # Types of needs the agent classes or plugins leave untyped, by class or
 # agent name. `forge app pack` refuses an untyped need. The Request Sorter

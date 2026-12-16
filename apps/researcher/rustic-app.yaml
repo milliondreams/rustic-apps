@@ -2,7 +2,7 @@
 # folder into a .rustic package.
 schema: 2
 id: ai.rustic.researcher
-version: 6.2.0
+version: 6.2.1
 publisher: Rustic AI
 created: 2025-04-25
 listing:
@@ -15,7 +15,9 @@ listing:
     pages work. Scout shows what it is searching for, how many pages it read, and when the search needs you to solve
     a CAPTCHA; one unreadable page no longer shows as a failure. You can choose the Researcher's model when you start
     a chat. Answers show their formatting and links. Its search and reading updates fold into one line above
-    the answer.
+    the answer. Left unchanged, the search provider is now your organization's default search provider, or the local
+    browser search when there is none, instead of always the local browser search, and it no longer has to be set to
+    launch.
   short_description: "Ask a question and get a quick, sourced answer: Scout searches the web, reads the best sources and sums them up."
   description: !code listing/description.md
   great_for:

@@ -150,7 +150,7 @@ class ResearchBlueprintContractTest(unittest.TestCase):
     def test_blueprint_version_configuration_and_all_expressions_validate(self):
         from rustic_ai.core.guild.dsl import GuildSpec
         properties = RAW_BLUEPRINT["spec"]["configuration_schema"]["properties"]
-        self.assertEqual(properties["memory_agent_uniko"]["default"], "uniko_local")
+        self.assertNotIn("default", properties["memory_agent_uniko"])
         retry = RAW_BLUEPRINT["spec"]["configuration_schema"]["properties"]["max_research_attempts"]
         self.assertEqual((retry["default"], retry["minimum"], retry["maximum"]), (3, 1, 5))
         self.assertNotIn("x-rustic-profile", retry)

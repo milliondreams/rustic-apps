@@ -8,6 +8,4 @@ agents:
   - !include agents/serp-agent.yaml
   - !include agents/playwright-agent.yaml
 routes: !include routes.yaml
-configuration:
-  serp_agent_search: search
 configuration_schema: !include launch-form.yaml

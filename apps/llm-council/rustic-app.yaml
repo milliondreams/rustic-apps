@@ -2,7 +2,7 @@
 # folder into a .rustic package.
 schema: 2
 id: ai.rustic.llm-council
-version: 8.2.0
+version: 8.2.1
 publisher: Rustic AI
 created: 2026-01-31
 listing:
@@ -28,6 +28,7 @@ listing:
     answer. Each review opens by naming the member behind each response.
     When a question depends on recent or live information, the Chair says
     its answer isn't checked against current sources.
+    The app no longer suggests an implementation for the Request Sorter's model (router_llm) when it isn't bound.
 engines:
   forge: ">=0.11.0"
 
@@ -47,7 +48,6 @@ blueprint:
 preferred_implementation:
   llm: ai.rustic.litellm-chat
   router: ai.rustic.llm-router
-  router_llm: ai.rustic.litellm-chat
 
 # Types of needs the agent classes or plugins leave untyped, by class or
 # agent name. `forge app pack` refuses an untyped need. The Request Sorter

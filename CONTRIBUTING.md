@@ -558,16 +558,19 @@ A dependency implementation is a resolver class with its pinned package,
 the type it provides, the needs it injects itself, and ready-made profiles
 (presets). Studio binds an app's needs to profiles of these. Each file in
 `implementations/` is one version of one, named `<id>-<version>.yaml`
-(`ai.rustic.uniko-memory-1.1.0.yaml`):
+(`ai.rustic.uniko-memory-1.1.3.yaml`):
 
 ```yaml
 id: ai.rustic.uniko-memory
-version: 1.1.0
+version: 1.1.3
 display_name: Uniko cognitive memory
 publisher: Rustic AI
 class_name: rustic_ai.uniko_agent.resolver.UnikoResolver
-provided_type: uniko._uniko.Agent
-package: rusticai-uniko-agent==0.1.1
+provided_type: uniko.Agent
+package: rusticai-uniko-agent==0.1.2
+# Forge 0.11.0 or later reads a preset's default.
+engines:
+  forge: '>=0.11.0'
 properties_schema:
   type: object
   additionalProperties: false
@@ -584,6 +587,7 @@ needs:
     type: fsspec.implementations.dirfs.DirFileSystem
 presets:
   - id: uniko_local
+    default: true
     display_name: Uniko memory (no LLM)
     properties:
       storage_path: ./memory
@@ -593,7 +597,22 @@ presets:
 does an app's, and lists the signer's name for a file that names none.
 
 A preset's `id` is the profile id Studio creates from it (`llm_openai`,
-`uniko_local`), which a launch field may name as its default. Credentials go under `requirements`, never in properties.
+`uniko_local`). A launch field never names one as its default: `forge app
+validate` refuses it, and a field left unchanged follows the app's and
+organization's defaults. Credentials go under `requirements`, never in
+properties.
+
+`default: true` on one preset makes it the system default for the
+implementation's `provided_type`: the profile a need of that type gets when
+no app or organization default covers it (`filesystem_sync`, `search`,
+`uniko_local`). One preset per implementation may carry it. Models,
+embeddings and key-value stores carry none; the host's Forge configuration
+supplies those. `per_key: true` on an implementation says the objects its
+resolver makes keep their storage by organization, guild and agent, not by
+key (the local filesystem, the vector store, every key-value store), so a
+type or system default serves only one key of that type per agent. An
+implementation using either sets `engines.forge` to `'>=0.11.0'`; Forge's
+parser refuses fields it doesn't know.
 
 `properties_schema` is the JSON schema (draft 2020-12, written as YAML) of a
 profile's properties: the resolver's constructor arguments, with a type,

@@ -1,0 +1,48 @@
+# A dependency implementation: the resolver class, its package and ready-made
+# profiles (presets). Each preset id is the profile key launch forms name.
+id: ai.rustic.upload-reader-http
+version: 1.1.3
+display_name: Chat uploads
+publisher: Rustic AI
+description: Lets agents read files people upload in the chat.
+class_name: rustic_ai.showcase.paper_banana_sources.HttpUploadSourceResolver
+provided_type: rustic_ai.showcase.paper_banana_sources.HttpUploadSourceReader
+package: rusticai-showcase==1.5.2
+capabilities:
+- uploads
+# Forge 0.11.0 or later reads a preset's default.
+engines:
+  forge: '>=0.11.0'
+properties_schema:
+  type: object
+  title: Chat upload settings
+  additionalProperties: false
+  properties:
+    allowed_origins:
+      type: [array, 'null']
+      title: Allowed origins
+      description: Origins uploads may be downloaded from over HTTP. Files staged in the chat's filesystem need none.
+      items:
+        type: string
+        pattern: ^https?://
+      default: []
+    headers:
+      type: [object, 'null']
+      title: Headers
+      description: Headers sent with each HTTP download. Not for credentials, which are requirements.
+      additionalProperties:
+        type: string
+      default: null
+  required: []
+presets:
+- id: upload_reader
+  default: true
+  display_name: Chat uploads
+  description: Reads files attached in the chat
+  provider: builtin
+  capabilities:
+  - uploads
+  aliases:
+  - chat-uploads
+  properties:
+    allowed_origins: []

@@ -64,7 +64,7 @@ class ResearcherErrorRoutes(unittest.TestCase):
         schema = BLUEPRINT["spec"]["configuration_schema"]["properties"]
         for field in ("vector_agent_vectorstore", "vector_agent_filesystem", "vector_agent_textsplitter"):
             self.assertNotIn(field, schema)
-            self.assertNotIn(field, BLUEPRINT["spec"]["configuration"])
+            self.assertNotIn(field, BLUEPRINT["spec"].get("configuration", {}))
 
     def test_the_researchers_reply_completes_the_request(self):
         # The Researcher answers only with its final text (an answer or "No
@@ -328,7 +328,7 @@ class ResearcherLaunchForm(unittest.TestCase):
             profile["target"], {"kind": "agent_dependency", "agent_id": "research_manager", "dependency_key": "llm"}
         )
         self.assertNotIn("research_manager_llm", self.SCHEMA.get("required", []))
-        self.assertNotIn("research_manager_llm", BLUEPRINT["spec"]["configuration"])
+        self.assertNotIn("research_manager_llm", BLUEPRINT["spec"].get("configuration", {}))
 
     def test_the_researcher_section_comes_first(self):
         layout = self.SCHEMA["x-rustic-layout"]
