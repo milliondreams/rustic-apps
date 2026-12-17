@@ -367,7 +367,7 @@ class RegistryEntries(unittest.TestCase):
                         "label": "Google Fact Check API Key", "optional": True,
                     }])
 
-    def test_vertex_agents_ask_for_credentials_and_take_their_project_from_the_launch(self):
+    def test_vertex_agents_take_their_project_from_a_dependency_not_the_launch(self):
         vertex = {"rustic_ai.vertexai.agents.image_generation.VertexAiImagenAgent",
                   "rustic_ai.vertexai.agents.content_moderation.ContentModerationAgent"}
         found = 0
@@ -377,9 +377,10 @@ class RegistryEntries(unittest.TestCase):
                     continue
                 found += 1
                 with self.subTest(app=app, entry=entry["class_name"]):
-                    secrets = {s["key"]: s for s in (entry.get("requirements") or {}).get("secrets") or []}
-                    self.assertIn("GOOGLE_APPLICATION_CREDENTIALS", secrets)
-                    self.assertFalse(secrets["GOOGLE_APPLICATION_CREDENTIALS"]["optional"])
+                    # The key belongs to the Vertex AI project profile, so the
+                    # agent asks for none of its own.
+                    self.assertNotIn("requirements", entry)
+                    self.assertEqual(entry["package"], "rusticai-vertexai==1.6.0")
         self.assertEqual(found, 2)
         for app_id in app_ids():
             spec = load_blueprint(app_id)["spec"]
@@ -387,9 +388,20 @@ class RegistryEntries(unittest.TestCase):
                 if agent["class_name"] not in vertex:
                     continue
                 with self.subTest(app=app_id, agent=agent["name"]):
-                    self.assertEqual(agent["properties"]["project_id"], "{{vertex_project_id}}")
-                    self.assertEqual(agent["properties"]["location"], "{{vertex_location}}")
-                    self.assertIn("vertex_project_id", spec["configuration_schema"]["required"])
+                    self.assertNotIn("project_id", agent["properties"])
+                    self.assertNotIn("location", agent["properties"])
+                    # An entry would bind the need, and preflight would never ask for it.
+                    self.assertNotIn("vertex_project", agent.get("dependency_map") or {})
+                    self.assertFalse(
+                        [field for field in spec["configuration_schema"]["properties"] if field.startswith("vertex_")]
+                    )
+
+    def test_the_vertex_project_implementation_holds_the_key_content(self):
+        impl = load_yaml(ROOT / "implementations" / "ai.rustic.vertex-project-1.0.0.yaml")
+        self.assertEqual(impl["provided_type"], "rustic_ai.vertexai.agent_ext.project.VertexAIProject")
+        self.assertEqual(impl["package"], "rusticai-vertexai==1.6.0")
+        self.assertEqual([slot["env"] for slot in impl["credential_slots"]], ["GOOGLE_CLOUD_SERVICE_ACCOUNT_KEY"])
+        self.assertEqual(impl["properties_schema"]["required"], ["project_id"])
 
     def test_the_notion_agent_takes_its_token_from_a_credential_requirement(self):
         spec = load_blueprint("ai.rustic.personal-workspace")["spec"]

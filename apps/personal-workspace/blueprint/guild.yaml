@@ -3,8 +3,7 @@ name: Clipper
 description: Captures web pages into organized Notion pages and works with your Notion notes and tasks.
 properties: {}
 configuration_schema: !include launch-form.yaml
-configuration:
-  vertex_location: us-central1
+configuration: {}
 agents:
   - !include agents/notion-mcp-agent.yaml
   - !include agents/playwright-mcp-agent.yaml

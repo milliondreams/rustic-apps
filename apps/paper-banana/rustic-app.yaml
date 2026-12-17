@@ -2,7 +2,7 @@
 # folder into a .rustic package.
 schema: 2
 id: ai.rustic.paper-banana
-version: 5.0.2
+version: 5.1.0
 publisher: Rustic AI
 created: 2026-02-15
 listing:
@@ -10,7 +10,7 @@ listing:
   tagline: Publication-ready figures from your paper.
   short_description: Turns your paper or a description into polished, publication-ready academic illustrations.
   release_notes: |
-    A long answer the model finished is no longer cut short, and a model provider's error is reported with its cause.
+    The Google Cloud project is set up once, as a Vertex AI project, instead of on every launch.
   description: !code listing/description.md
   great_for:
     - Method diagrams
