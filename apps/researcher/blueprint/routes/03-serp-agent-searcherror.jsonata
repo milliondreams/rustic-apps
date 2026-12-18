@@ -1,1 +1,25 @@
-($code := $exists($.payload.response.code) ? $string($.payload.response.code) : ""; $text := $code = "captcha" ? "The search engine asked for a CAPTCHA that was not solved. Solve it in the browser window or try again." : $code in ["timeout", "search_timeout"] ? "The web search timed out. Try again." : $code = "search_unavailable" ? "The search provider could not be reached. Check the connection and try again." : "The web search could not be completed. Try again, or choose another search provider."; {"topics":"user_message_broadcast","format":"rustic_ai.core.ui_protocol.types.TextFormat","payload":{"text":$text}})
+/* A failed web search, told to the user. rusticai-serpapi 1.6.1 adds `waited` (whether a wait for the user happened)
+   and `headless` to the response, so a CAPTCHA or consent block gets the text for its case. A wait that happened and
+   still failed timed out, and the window is minimized again. No `waited` key is an older serpapi: today's text. */
+(
+  $response := $.payload.response;
+  $code := $exists($response.code) ? $string($response.code) : "";
+  $known := $code in ["captcha", "consent"] and $exists($response.waited);
+  $waited := $known and $response.waited = true;
+  $headless := $known and $not($waited) and $response.headless = true;
+  $visible := $known and $not($waited) and $response.headless = false;
+  $text := $code = "captcha"
+    ? (
+      $waited ? "The search engine's CAPTCHA wasn't solved in time. Try again, and solve it in the Chrome window when it appears."
+      : $headless ? "The search engine asked for a CAPTCHA, which a headless search can't show. Try again later, or choose another search provider."
+      : $visible ? "The search engine asked for a CAPTCHA. Try again, or choose another search provider."
+      : "The search engine asked for a CAPTCHA that was not solved. Solve it in the browser window or try again."
+    )
+    : $code = "consent" and $waited ? "The search engine's cookie choices weren't accepted in time. Try again, and accept them in the Chrome window when it appears."
+    : $code = "consent" and $headless ? "The search engine asked you to accept its cookie choices, which a headless search can't show. Try again later, or choose another search provider."
+    : $code = "consent" and $visible ? "The search engine asked you to accept its cookie choices. Try again, or choose another search provider."
+    : $code in ["timeout", "search_timeout"] ? "The web search timed out. Try again."
+    : $code = "search_unavailable" ? "The search provider could not be reached. Check the connection and try again."
+    : "The web search could not be completed. Try again, or choose another search provider.";
+  {"topics": "user_message_broadcast", "format": "rustic_ai.core.ui_protocol.types.TextFormat", "payload": {"text": $text}}
+)

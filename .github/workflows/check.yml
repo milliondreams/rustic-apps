@@ -3,9 +3,17 @@
 #
 #   - an app or dependency implementation that changed since a release
 #     published its version, without a version bump (a published version
-#     must never change);
-#   - an implementation that changed without a new version, compared with
-#     the branch a pull request targets (Studio copies them from here);
+#     must never change), or a published implementation version that
+#     implementations/ no longer keeps;
+#   - an implementation version that changed without a new version, compared
+#     with the branch a pull request targets (Studio copies them from here);
+#   - an effect (what a resolver or agent does outside the chat window)
+#     changed without a new version compared with the branch a pull request
+#     targets, or declared by an implementation version but not, as broadly,
+#     by its newest (Forge refuses that);
+#   - an app version the next release publishes that pins a package newer
+#     than an older implementation version does, without requiring Forge
+#     0.11.0 (the first that chooses the implementation version per launch);
 #   - an implementation without a properties_schema, or with a preset whose
 #     properties don't fit it (Forge refuses such a profile when it's saved);
 #   - an agent class or key the store's data (store/_data/) doesn't describe;
@@ -95,6 +103,11 @@ jobs:
       - name: Check that every implementation's presets fit its properties schema
         run: uv run --no-project --python 3.13 --with 'pyyaml==6.0.4' --with 'jsonschema==4.26.0' make check-properties PYTHON=python
 
+      - name: Check that effects keep their version and aren't dropped
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: uv run --no-project --python 3.13 --with 'pyyaml==6.0.4' make check-effects BASE="$BASE" PYTHON=python
+
       - name: Check that the apps' copies of shared agent entries match
         run: uv run --no-project --python 3.13 --with 'pyyaml==6.0.4' make check-registries PYTHON=python
 
@@ -111,10 +124,17 @@ jobs:
           make pack
           make pack-deps
 
+      # After pack, so it reads the apps' locks too.
+      - name: Check that apps pinning past an older implementation version require Forge 0.11.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: uv run --no-project --python 3.13 --with 'pyyaml==6.0.4' make check-floors PYTHON=python
+
       - name: Run the blueprint route tests and the app checks
         run: |
           make blueprints
-          uv run --no-project --python 3.13 --with 'jsonata-python==0.7.2' --with 'rusticai-core==1.5.6' --with 'rusticai-llm-agent==1.6.0' make route-tests app-tests PYTHON=python
+          uv run --no-project --python 3.13 --with 'jsonata-python==0.7.2' --with 'rusticai-core==1.5.7' --with 'rusticai-llm-agent==1.7.0' --with 'rusticai-router==0.1.0' make route-tests app-tests PYTHON=python
 
       - name: Run the Todo flow's contract tests with a scripted model
-        run: uv run --no-project --python 3.13 --with 'rusticai-core==1.5.6' --with 'rusticai-llm-agent==1.6.0' --with 'pytest==8.4.2' make todo-tests PYTHON=python
+        run: uv run --no-project --python 3.13 --with 'rusticai-core==1.5.7' --with 'rusticai-llm-agent==1.7.0' --with 'rusticai-router==0.1.0' --with 'pytest==8.4.2' make todo-tests PYTHON=python

@@ -1,0 +1,12 @@
+# Sends this guild's activity for another chat's request back to that chat
+# (service-activity.md). Its agents put such reports on the activity topic;
+# a route sends each on through the gateway, which returns it to the chat
+# that asked.
+id: activity_wiring
+name: Activity Wiring
+description: Sends the agents' activity on another chat's request back to that chat.
+class_name: rustic_ai.core.agents.eip.basic_wiring_agent.BasicWiringAgent
+additional_topics:
+  - guild_activity_topic
+listen_to_default_topic: false
+properties: {}

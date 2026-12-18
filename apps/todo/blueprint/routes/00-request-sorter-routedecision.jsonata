@@ -1,0 +1,11 @@
+/* Acts on the Request Sorter's decision: a route with a reply sends it to
+   the user; any other forwards the request to the route's topic, marked as
+   made on the user's behalf, so the orchestrator takes it as the user's. */
+($d := $.payload;
+ $d.reply
+   ? {"topics": "user_message_broadcast",
+      "format": "rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionResponse",
+      "payload": {"choices": [{"message": {"role": "assistant", "content": $d.reply}, "finish_reason": "stop"}]},
+      "process_status": "completed"}
+   : {"topics": $d.topic, "format": $d.request_format, "payload": $d.request,
+      "forward_header": {"origin_message_id": $.origin.id, "on_behalf_of": $.origin.sender}})

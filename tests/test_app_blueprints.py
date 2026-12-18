@@ -12,10 +12,11 @@ scripts/credential-catalog.test.cjs) and now run against the apps here:
   handled once;
 - registry entries: structured credential requirements, and the LLMAgent and
   WebSearchAgent pins;
-- dependency choices: model launch fields that are optional and name no
-  profile, the defaults Multi-LLM and Uniko Research launch with,
-  keyless search by default, and preferred implementations that exist here
-  and can satisfy the capabilities an app asks for.
+- dependency choices: launch fields that name no profile, model launch
+  fields that are optional, the defaults Multi-LLM and Uniko Research launch
+  with, keyless search and memory as the system defaults, one default preset
+  per implementation, and preferred implementations that exist here and can
+  satisfy the capabilities an app asks for.
 
 They read build/blueprints and build/packages (make pack blueprints), and
 the YAML files here (host/, implementations/, apps/*/registry.yaml).
@@ -34,6 +35,7 @@ REQUIRED_MODEL_FIELDS = {("ai.rustic.multi-llm", "model_1"), ("ai.rustic.multi-l
 LLM_AGENT = "rustic_ai.llm_agent.llm_agent.LLMAgent"
 REACT_AGENT = "rustic_ai.llm_agent.react.react_agent.ReActAgent"
 WEB_SEARCH_AGENT = "rustic_ai.serpapi.search.WebSearchAgent"
+SEARCH_PROVIDER = "rustic_ai.serpapi.search.SearchProvider"
 PLATFORM_PREFIXES = ("rustic_ai.core.", "rustic_ai.forge.")
 SHARED_SCOPES = {"guild", "org"}
 
@@ -70,7 +72,15 @@ def app_registries():
 
 
 def implementations():
-    return {impl["id"]: impl for impl in (load_yaml(p) for p in sorted((ROOT / "implementations").glob("*.yaml")))}
+    """The newest version of each implementation, by id. implementations/ keeps
+    every released version, one file each; Forge offers the newest, and chooses
+    an older one for a launch only when the newest doesn't fit the agent's lock."""
+    newest = {}
+    for impl in (load_yaml(p) for p in sorted((ROOT / "implementations").glob("*.yaml"))):
+        current = newest.get(impl["id"])
+        if current is None or version_tuple(str(impl["version"])) > version_tuple(str(current["version"])):
+            newest[impl["id"]] = impl
+    return newest
 
 
 def class_needs(app_id, class_name, host):
@@ -221,6 +231,10 @@ class Routes(unittest.TestCase):
                 destination = (route.get("destination") or {}).get("topics")
                 targets += destination if isinstance(destination, list) else [destination] if destination else []
                 for topic in targets:
+                    # A message for the chat is for the user proxies; an agent that also hears the chat (a
+                    # scope agent, to record answers) is not meant to get it back.
+                    if topic == "user_message_broadcast":
+                        continue
                     with self.subTest(app=app_id, route=index):
                         self.assertNotIn(topic, own, f"route {index} from {source.get('id')} sends to its own topic {topic}")
 
@@ -278,6 +292,26 @@ class Routes(unittest.TestCase):
                             "on message.topic_published_to",
                         )
 
+    def test_agents_behind_a_scope_agent_do_not_hear_the_default_topic(self):
+        # The user proxy sends every user message to the default topic too. An
+        # agent behind a scope agent's route that heard it would act on the
+        # message before the scope agent decided, and act on a replied one.
+        scope_agent = "rustic_ai.router.agent.ScopeAgent"
+        for app_id in app_ids():
+            agents = load_blueprint(app_id)["spec"].get("agents") or []
+            for sorter in (a for a in agents if a.get("class_name") == scope_agent):
+                with self.subTest(app=app_id, agent=sorter.get("id")):
+                    self.assertFalse(sorter.get("listen_to_default_topic", True))
+                topics = {r["topic"] for r in sorter["properties"]["routes"] if r.get("topic")}
+                for agent in agents:
+                    if agent is sorter or not topics & set(agent.get("additional_topics") or []):
+                        continue
+                    with self.subTest(app=app_id, agent=agent.get("id")):
+                        self.assertFalse(
+                            agent.get("listen_to_default_topic", True),
+                            f"{agent.get('id')} is behind {sorter.get('id')} and also hears the default topic",
+                        )
+
 
 def check_requirements(test, owner, requirements):
     if requirements is None:
@@ -333,7 +367,7 @@ class RegistryEntries(unittest.TestCase):
                         "label": "Google Fact Check API Key", "optional": True,
                     }])
 
-    def test_vertex_agents_ask_for_credentials_and_take_their_project_from_the_launch(self):
+    def test_vertex_agents_take_their_project_from_a_dependency_not_the_launch(self):
         vertex = {"rustic_ai.vertexai.agents.image_generation.VertexAiImagenAgent",
                   "rustic_ai.vertexai.agents.content_moderation.ContentModerationAgent"}
         found = 0
@@ -343,9 +377,10 @@ class RegistryEntries(unittest.TestCase):
                     continue
                 found += 1
                 with self.subTest(app=app, entry=entry["class_name"]):
-                    secrets = {s["key"]: s for s in (entry.get("requirements") or {}).get("secrets") or []}
-                    self.assertIn("GOOGLE_APPLICATION_CREDENTIALS", secrets)
-                    self.assertFalse(secrets["GOOGLE_APPLICATION_CREDENTIALS"]["optional"])
+                    # The key belongs to the Vertex AI project profile, so the
+                    # agent asks for none of its own.
+                    self.assertNotIn("requirements", entry)
+                    self.assertEqual(entry["package"], "rusticai-vertexai==1.6.0")
         self.assertEqual(found, 2)
         for app_id in app_ids():
             spec = load_blueprint(app_id)["spec"]
@@ -353,9 +388,20 @@ class RegistryEntries(unittest.TestCase):
                 if agent["class_name"] not in vertex:
                     continue
                 with self.subTest(app=app_id, agent=agent["name"]):
-                    self.assertEqual(agent["properties"]["project_id"], "{{vertex_project_id}}")
-                    self.assertEqual(agent["properties"]["location"], "{{vertex_location}}")
-                    self.assertIn("vertex_project_id", spec["configuration_schema"]["required"])
+                    self.assertNotIn("project_id", agent["properties"])
+                    self.assertNotIn("location", agent["properties"])
+                    # An entry would bind the need, and preflight would never ask for it.
+                    self.assertNotIn("vertex_project", agent.get("dependency_map") or {})
+                    self.assertFalse(
+                        [field for field in spec["configuration_schema"]["properties"] if field.startswith("vertex_")]
+                    )
+
+    def test_the_vertex_project_implementation_holds_the_key_content(self):
+        impl = load_yaml(ROOT / "implementations" / "ai.rustic.vertex-project-1.0.0.yaml")
+        self.assertEqual(impl["provided_type"], "rustic_ai.vertexai.agent_ext.project.VertexAIProject")
+        self.assertEqual(impl["package"], "rusticai-vertexai==1.6.0")
+        self.assertEqual([slot["env"] for slot in impl["credential_slots"]], ["GOOGLE_CLOUD_SERVICE_ACCOUNT_KEY"])
+        self.assertEqual(impl["properties_schema"]["required"], ["project_id"])
 
     def test_the_notion_agent_takes_its_token_from_a_credential_requirement(self):
         spec = load_blueprint("ai.rustic.personal-workspace")["spec"]
@@ -394,6 +440,31 @@ class RegistryEntries(unittest.TestCase):
                     self.assertEqual(extras, "[local]")
         self.assertGreater(found, 0)
 
+    def test_web_search_agents_and_search_implementations_pin_one_serpapi(self):
+        # Forge installs a bound implementation's package into the agent's locked environment on top of the
+        # agent's own pins (dependencies/bindings.go). Two exact pins of rusticai-serpapi don't fit, and the launch
+        # fails with ErrResolversDontFit (lockedenv/lockedenv.go). Forge 0.11.0 and later choose the stored version
+        # that fits; so the newest version of every search implementation a WebSearchAgent can be bound to pins
+        # the version every app's WebSearchAgent pins, and they are released together.
+        providers = {
+            impl_id: pinned(re.sub(r"\[[^\]]*\]", "", impl["package"]), "rusticai-serpapi")[0]
+            for impl_id, impl in implementations().items()
+            if impl.get("provided_type") == SEARCH_PROVIDER
+        }
+        self.assertGreater(len(providers), 0)
+        agents = {
+            app: pinned(entry["package"], "rusticai-serpapi")[0]
+            for app, entries in app_registries().items()
+            for entry in entries
+            if entry["class_name"] == WEB_SEARCH_AGENT
+        }
+        self.assertGreater(len(agents), 0)
+        for impl_id, version in providers.items():
+            for app, agent_version in agents.items():
+                with self.subTest(implementation=impl_id, app=app):
+                    self.assertIsNotNone(version, f"{impl_id} is not an exact rusticai-serpapi pin")
+                    self.assertEqual(version, agent_version)
+
 
 class DependencyChoices(unittest.TestCase):
     def test_model_launch_fields_are_optional_and_name_no_profile(self):
@@ -422,6 +493,41 @@ class DependencyChoices(unittest.TestCase):
                     self.assertNotIn(field, configuration)
         self.assertGreater(found, 0)
 
+    def test_launch_fields_name_no_profile(self):
+        # A field left unchanged follows the app's and organization's
+        # defaults, then the system default. A default naming a profile id
+        # binds the need at launch instead, and Forge refuses it. Forge lets a
+        # launch leave out a field that binds an agent's need even when the
+        # schema requires it, but Studio's form marks a required field and
+        # won't submit it empty: only a field the app means to be chosen at
+        # every launch may be required.
+        for app_id in app_ids():
+            spec = load_blueprint(app_id)["spec"]
+            schema = spec.get("configuration_schema") or {}
+            required = set(schema.get("required") or [])
+            configuration = spec.get("configuration") or {}
+            for field, prop in launch_fields({"spec": spec}):
+                if "x-rustic-profile" not in prop:
+                    continue
+                with self.subTest(app=app_id, field=field):
+                    self.assertNotIn("default", prop)
+                    self.assertNotIn(field, configuration)
+                    # Model Explorer's two pickers are the exception (see
+                    # REQUIRED_MODEL_FIELDS): the comparison needs both.
+                    kind = (profile_target(prop) or {}).get("kind")
+                    if kind == "agent_dependency" and (app_id, field) not in REQUIRED_MODEL_FIELDS:
+                        self.assertNotIn(field, required)
+
+    def test_implementations_mark_one_default_preset_and_require_the_forge_that_reads_it(self):
+        for path in sorted((ROOT / "implementations").glob("*.yaml")):
+            impl = load_yaml(path)
+            marked = [p["id"] for p in impl.get("presets") or [] if p.get("default")]
+            with self.subTest(implementation=path.name):
+                self.assertLessEqual(len(marked), 1, f"more than one default preset: {marked}")
+                if marked or impl.get("per_key"):
+                    floor = str((impl.get("engines") or {}).get("forge", "")).lstrip(">=^~ ")
+                    self.assertGreaterEqual(version_tuple(floor), (0, 11, 0))
+
     def test_apps_with_a_model_prefer_the_litellm_implementation(self):
         for app_id in app_ids():
             spec = load_blueprint(app_id)["spec"]
@@ -431,6 +537,14 @@ class DependencyChoices(unittest.TestCase):
             with self.subTest(app=app_id):
                 preferred = load_package_file(app_id, "manifest.json").get("preferred_implementation") or {}
                 self.assertEqual(preferred.get("llm"), "ai.rustic.litellm-chat")
+
+    def test_apps_suggest_no_implementation_for_the_router_model(self):
+        # router_llm follows the defaults like any model; the apps' release
+        # notes say they no longer suggest an implementation for it.
+        for app_id in app_ids():
+            with self.subTest(app=app_id):
+                preferred = load_package_file(app_id, "manifest.json").get("preferred_implementation") or {}
+                self.assertNotIn("router_llm", preferred)
 
     def test_multi_llm_launches_with_its_responders_from_the_bindings(self):
         spec = load_blueprint("ai.rustic.multi-llm")["spec"]
@@ -493,19 +607,27 @@ class DependencyChoices(unittest.TestCase):
         for removed in ("memory_answer", "memory_observe", "ObserveTurnRequest", "ObserveResult", "AnswerResponse"):
             self.assertNotIn(removed, text, removed)
 
-    def test_uniko_research_launches_with_keyless_memory(self):
+    def test_uniko_research_memory_follows_the_defaults_which_are_keyless(self):
+        # The field names no profile: the need takes the organization's
+        # default, else the system default, the preset uniko-memory marks.
         spec = load_blueprint("ai.rustic.uniko-research")["spec"]
-        default = spec["configuration_schema"]["properties"]["memory_agent_uniko"]["default"]
-        self.assertEqual(spec["configuration"]["memory_agent_uniko"], default)
-        preset = next(p for p in implementations()["ai.rustic.uniko-memory"]["presets"] if p["id"] == default)
-        self.assertIsNone(preset.get("requirements"))
+        self.assertNotIn("default", spec["configuration_schema"]["properties"]["memory_agent_uniko"])
+        self.assertNotIn("memory_agent_uniko", spec["configuration"])
+        marked = [p for p in implementations()["ai.rustic.uniko-memory"]["presets"] if p.get("default")]
+        self.assertEqual([p["id"] for p in marked], ["uniko_local"])
+        self.assertIsNone(marked[0].get("requirements"))
         self.assertEqual(load_package_file("ai.rustic.uniko-research", "manifest.json")
                          ["preferred_implementation"]["uniko"], "ai.rustic.uniko-memory")
 
     def test_research_apps_choose_their_search_provider_at_launch_without_a_key_by_default(self):
+        # The field names no profile: the need takes the organization's
+        # default, else the system default, the keyless preset browser
+        # search marks.
         impls = implementations()
-        keyless = next(p for p in impls["ai.rustic.browser-search"]["presets"] if p["id"] == "search")
-        self.assertIsNone(keyless.get("requirements"))
+        marked = [p for p in impls["ai.rustic.browser-search"]["presets"] if p.get("default")]
+        self.assertEqual([p["id"] for p in marked], ["search"])
+        self.assertIsNone(marked[0].get("requirements"))
+        self.assertFalse(any(p.get("default") for p in impls["ai.rustic.serpapi-search"]["presets"]))
         serpapi = next(p for p in impls["ai.rustic.serpapi-search"]["presets"] if p["id"] == "search_serpapi")
         self.assertEqual(serpapi["requirements"]["secrets"][0]["key"], "SERP_API_KEY")
         for app_id in ("ai.rustic.researcher", "ai.rustic.uniko-research"):
@@ -514,7 +636,8 @@ class DependencyChoices(unittest.TestCase):
                 agent = next(a for a in spec["agents"] if a.get("id") == "serp_agent")
                 self.assertEqual(agent["class_name"], WEB_SEARCH_AGENT)
                 field = spec["configuration_schema"]["properties"]["serp_agent_search"]
-                self.assertEqual(field["default"], "search")
+                self.assertNotIn("default", field)
+                self.assertNotIn("serp_agent_search", spec.get("configuration") or {})
                 self.assertEqual(field["x-rustic-profile"]["target"],
                                  {"kind": "agent_dependency", "agent_id": "serp_agent", "dependency_key": "search"})
 

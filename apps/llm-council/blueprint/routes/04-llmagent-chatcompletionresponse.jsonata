@@ -1,1 +1,1 @@
-({"topics": "AGGREGATE_REVIEWS", "payload": $merge([$.payload, {"correlation_id": $.context.council_correlation_id, "council_query": $.context.council_query, "council_opinions": $.context.council_opinions}])})
+({"topics": "AGGREGATE_REVIEWS", "payload": $merge([$.payload, {"correlation_id": $.context.council_correlation_id, "council_query": $.context.council_query, "council_caveat": $.context.council_caveat, "council_opinions": $.context.council_opinions}])})

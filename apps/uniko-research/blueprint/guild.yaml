@@ -4,13 +4,12 @@ description: "Scholar gathers evidence from the web and from what you share, cit
 properties:
   state_manager: rustic_ai.core.state.manager.diskcache_state_manager.DiskCacheStateManager
 configuration:
-  memory_agent_uniko: uniko_local
   max_research_attempts: 3
-  serp_agent_search: search
   search_focus: ""
   answer_focus: ""
 configuration_schema: !include launch-form.yaml
 agents:
+  - !include agents/request-sorter.yaml
   - !include agents/question-context-agent.yaml
   - !include agents/memory-agent.yaml
   - !include agents/serp-agent.yaml
@@ -22,4 +21,5 @@ agents:
   - !include agents/research-completion-barrier.yaml
   - !include agents/gateway-agent.yaml
   - !include agents/retry-relay.yaml
+  - !include agents/activity-wiring.yaml
 routes: !include routes.yaml

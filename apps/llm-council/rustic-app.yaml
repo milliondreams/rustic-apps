@@ -2,7 +2,7 @@
 # folder into a .rustic package.
 schema: 2
 id: ai.rustic.llm-council
-version: 8.1.0
+version: 8.4.0
 publisher: Rustic AI
 created: 2026-01-31
 listing:
@@ -24,13 +24,12 @@ listing:
     - decision support
     - multi-model
   release_notes: |
-    Start a chat from a preset: get a balanced view, weigh a business or
-    personal decision, review a draft, or stress-test an idea. The launch form
-    is grouped by member, with each member's instructions beside its model,
-    and the Chair's answer follows its instructions instead of a long summary.
-    Members' replies are limited to 2,048 tokens and the Chair's to 3,072.
+    When a question depends on recent or live information, the council asks
+    your Scholar service to research it first, and the members answer with
+    what it found. Choose the service under Research in Customize.
+    While the service researches, the chat shows which of its agents are working.
 engines:
-  forge: ">=0.10.1"
+  forge: ">=0.11.0"
 
 blueprint:
   entry: blueprint/guild.yaml
@@ -47,3 +46,11 @@ blueprint:
 # when a need isn't bound yet. A launch field may pick another model.
 preferred_implementation:
   llm: ai.rustic.litellm-chat
+  router: ai.rustic.llm-router
+
+# Types of needs the agent classes or plugins leave untyped, by class or
+# agent name. `forge app pack` refuses an untyped need. The Request Sorter
+# resolves its router itself (additional_dependencies).
+needs:
+  Request Sorter:
+    router: rustic_ai.router.models.Router

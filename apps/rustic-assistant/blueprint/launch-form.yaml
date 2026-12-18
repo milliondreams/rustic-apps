@@ -28,12 +28,8 @@ properties:
     type: string
     title: Memory
     description: Where the assistant keeps what you share, and the documents you attach.
-    # A preset of ai.rustic.uniko-memory, the implementation rustic-app.yaml
-    # prefers: memory with no language model or key. Studio leaves the field
-    # empty when no profile has this key. One field binds both stores, the
-    # Assistant's and Reference Memory's: two stores for one chat is never
-    # what a user wants.
-    default: uniko_local
+    # One field binds both stores, the Assistant's and Reference Memory's:
+    # two stores for one chat is never what a user wants.
     x-rustic-field:
       agent: memory_assistant
     x-rustic-profile:

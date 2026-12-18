@@ -2,7 +2,7 @@
 # folder into a .rustic package.
 schema: 2
 id: ai.rustic.personal-workspace
-version: 4.0.1
+version: 4.1.0
 publisher: Rustic AI
 created: 2026-01-21
 listing:
@@ -10,7 +10,7 @@ listing:
   tagline: Save the web to Notion.
   short_description: Captures web pages into organized Notion pages and works with your Notion notes and tasks.
   release_notes: |
-    A long answer the model finished is no longer cut short, and a model provider's error is reported with its cause.
+    The Google Cloud project is set up once, as a Vertex AI project, instead of on every launch.
   description: !code listing/description.md
   great_for:
     - Saving articles

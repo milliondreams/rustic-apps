@@ -1,0 +1,1 @@
+I keep your task list: I can add, show, update, reschedule, complete and delete tasks, with start dates and deadlines. I can't carry a task out for you, such as booking, sending or buying something. To track it instead, tell me what to add, for example "Add call the bank tomorrow".

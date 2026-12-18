@@ -1,0 +1,39 @@
+id: request_sorter
+name: Request Sorter
+description: Decides how Agenda handles each message.
+class_name: rustic_ai.router.agent.ScopeAgent
+additional_topics:
+  - SCOPE
+  - user_message_broadcast
+listen_to_default_topic: false
+# The router decides when no rule does. Bound like any other dependency;
+# rustic-app.yaml states its type and the implementation Agenda prefers.
+additional_dependencies:
+  - router
+properties:
+  routes:
+    - name: handle
+      description: Tracking tasks — adding, listing, showing, updating, rescheduling, completing and deleting them, and what to do next.
+      examples:
+        - Add call the dentist by Friday
+        - Show me all my tasks
+        - Push the report back two days
+        - What's my next task?
+      topic: ORCHESTRATE
+      rules:
+        # Only words that start a task command whatever follows; "complete",
+        # "update" or "set up" can also ask for a task to be carried out,
+        # so the router decides those.
+        - regex: '^\s*(add|list|show|delete|remove|mark|rename)\b'
+        - regex: '^\s*what(''s| is) (my )?next\b'
+    - name: out_of_scope
+      description: Carrying a task out for the user — sending, booking, buying, calling, writing or researching something.
+      examples:
+        - Book the dentist appointment
+        - Send the report to my manager
+        - Write the summary for task 2
+      reply: !code ../../prompts/out-of-scope-reply.md
+  default_route: handle
+  min_confidence: 0.7
+  history_turns: 3
+  timeout_seconds: 20

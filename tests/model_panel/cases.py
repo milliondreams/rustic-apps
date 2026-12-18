@@ -1001,6 +1001,49 @@ def clipper_cases() -> list[Case]:
     ]
 
 
+# ---------------------------------------------------------------- Request Sorter (the scope agent's LLM router)
+
+
+ROUTING = json.loads((Path(__file__).resolve().parent / "fixtures" / "routing.json").read_text())
+ROUTING_APPS = {"uniko-research": ("Scholar", True), "llm-council": ("Council", True), "todo": ("Agenda", False)}
+
+
+def routing_decision(reply, routes: set[str], default: str, min_confidence: float) -> str:
+    """The route the scope agent takes on the router's reply. LLMRouter reads a reply it can't parse, or one naming
+    no route, as confidence 0, and the agent takes the default below min_confidence."""
+    try:
+        answer = json.loads(reply.content)
+        route, confidence = answer["route"], float(answer["confidence"])
+    except (ValueError, KeyError, TypeError):
+        return default
+    return route if route in routes and confidence >= min_confidence else default
+
+
+def routing_case(labelled: dict, item: dict):
+    def run(client: Client, r: Run):
+        schema = item["request"]["response_format"]
+        routes = set(schema["properties"]["route"]["enum"])
+        reply = client.chat(r, item["request"] | {"response_format": json_schema_format(schema)})
+        # LLMRouter doesn't read finish_reason: a reply cut off at max_tokens doesn't parse, so it takes the default.
+        decided = routing_decision(reply, routes, labelled["default_route"], labelled["min_confidence"])
+        if decided != item["expect"]:
+            raise CaseError(f"took {decided!r}, the set wants {item['expect']!r}: {reply.content[:200]!r}")
+
+    return run
+
+
+def routing_cases() -> list[Case]:
+    """Each adopter's labelled set (routing/<app>.json, built by gen_routing.py). Items a rule decides never reach
+    the router and are not cases."""
+    out = []
+    for labelled in ROUTING:
+        app, released = ROUTING_APPS[labelled["app"]]
+        for n, item in enumerate(i for i in labelled["items"] if "request" in i):
+            kind = "starter" if item["starter"] else item["expect"]
+            out.append(Case(app, "request_sorter", f"route_{kind}_{n + 1}", routing_case(labelled, item), released))
+    return out
+
+
 def all_cases() -> list[Case]:
     return (scholar_cases() + assistant_cases() + scout_cases() + debate_cases() + council_cases()
-            + explorer_cases() + data_desk_cases() + clipper_cases())
+            + explorer_cases() + data_desk_cases() + clipper_cases() + routing_cases())

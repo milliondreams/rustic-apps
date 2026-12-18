@@ -5,19 +5,24 @@ steps:
     origin_filter: null
     message_format: rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionRequest
     destination:
-      topics: COUNCIL_OPINION
+      topics: SCOPE
       recipient_list: []
       priority: null
     mark_forwarded: false
     route_times: 1
-    transformer:
-      style: content_based_router
-      handler: '({"context": {"council_query": $.payload.messages[0].content[0].text, "council_correlation_id":
-        $string($.origin.id)}})'
     agent_state_update: null
     process_status: null
-    reason: 'Stage 1: Send user query to all council members for initial opinions'
+    reason: 'Send the question to the Request Sorter'
     guild_state_update: null
+  - agent:
+      name: Request Sorter
+    message_format: rustic_ai.router.models.RouteDecision
+    route_times: 1
+    transformer:
+      style: content_based_router
+      expression_type: jsonata
+      handler: !code routes/00-request-sorter-routedecision.jsonata
+    reason: 'Stage 1: Send user query to all council members for initial opinions'
   - agent: null
     agent_type: rustic_ai.llm_agent.llm_agent.LLMAgent
     method_name: null
@@ -57,6 +62,7 @@ steps:
     agent_state_update: null
     guild_state_update: null
     process_status: null
+    presentation: step
     reason: Display individual council member opinions to user
   - agent:
       id: null
@@ -99,6 +105,27 @@ steps:
     guild_state_update: null
     process_status: null
     reason: Route review responses to Review Aggregator
+  - agent: null
+    agent_type: rustic_ai.llm_agent.llm_agent.LLMAgent
+    method_name: null
+    origin_filter:
+      origin_topic: COUNCIL_REVIEW
+    message_format: rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionResponse
+    destination:
+      topics: user_message_broadcast
+      recipient_list: []
+      priority: null
+    mark_forwarded: false
+    route_times: 3
+    transformer:
+      style: content_based_router
+      expression_type: jsonata
+      handler: !code routes/08-llmagent-chatcompletionresponse.jsonata
+    agent_state_update: null
+    guild_state_update: null
+    process_status: null
+    presentation: step
+    reason: Display each council member's review to user, naming the member behind each response
   - agent:
       id: null
       name: Review Aggregator
@@ -149,3 +176,40 @@ steps:
       expression_type: jsonata
       handler: !code routes/07-llmagent-chatcompletionerror.jsonata
     process_status: error
+  - agent:
+      name: Request Sorter
+    message_format: rustic_ai.router.models.RouteDecision
+    route_times: 1
+    transformer:
+      style: content_based_router
+      expression_type: jsonata
+      handler: !code routes/09-request-sorter-routedecision-research.jsonata
+    reason: Send a question that needs current facts to the chat's research service first
+  - agent:
+      name: Request Sorter
+    message_format: rustic_ai.router.models.RouteDecision
+    route_times: 1
+    transformer:
+      style: content_based_router
+      expression_type: jsonata
+      handler: !code routes/10-request-sorter-routedecision-research-step.jsonata
+    presentation: step
+    reason: Say that research was requested
+  - agent:
+      name: Research Gateway
+    message_format: rustic_ai.showcase.uniko_research.ResearchResults
+    route_times: 1
+    transformer:
+      style: content_based_router
+      expression_type: jsonata
+      handler: !code routes/11-research-gateway-researchresults.jsonata
+    reason: Send the question to the members with the research results
+  - agent:
+      name: Research Gateway
+    message_format: rustic_ai.core.guild.agent_ext.mixins.health.AgentActivity
+    route_times: -1
+    transformer:
+      style: content_based_router
+      expression_type: jsonata
+      handler: !code routes/12-research-gateway-agentactivity.jsonata
+    reason: Show the research service's agents at work in this chat

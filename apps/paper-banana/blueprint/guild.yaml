@@ -11,5 +11,4 @@ agents:
   - !include agents/critic-agent.yaml
 routes: !include routes.yaml
 configuration_schema: !include launch-form.yaml
-configuration:
-  vertex_location: us-central1
+configuration: {}

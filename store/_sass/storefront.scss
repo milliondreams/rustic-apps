@@ -94,23 +94,18 @@ a:hover { color: var(--sf-muted); }
 .sf-nav a:hover { text-decoration-line: underline; text-decoration-color: var(--sf-border-hover); color: var(--sf-text); }
 .sf-nav a[aria-current="page"] { text-decoration-line: underline; text-decoration-color: var(--sf-orange); color: var(--sf-text); }
 .sf-header-cta { margin-left: auto; flex-shrink: 0; }
-// On a phone: a smaller name, then only the icon, and the button says "Get
-// Studio". The name is still read out.
+// On a phone the bar has two rows: the name and the button, then the links
+// under them, so nothing is clipped or hidden at any width. The button says
+// "Get Studio" there.
 @media (max-width: 640px) {
-  .sf-header-row { gap: 16px; padding-block: 12px; }
-  .sf-brand { font-size: 16px; }
-  .sf-nav { gap: 16px; }
+  .sf-header-row { flex-wrap: wrap; gap: 10px 16px; padding-block: 12px 0; }
+  .sf-brand { font-size: 16px; flex: 1 1 0; min-width: 0; } // shortens before the button wraps
+  .sf-brand span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .sf-button.small.sf-header-cta { min-height: 36px; padding: 0 14px; font-size: 14px; }
   .sf-wide-only { display: none; }
-}
-@media (max-width: 440px) {
-  .sf-brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-}
-@media (max-width: 359px) {
-  .sf-header-row { gap: 12px; }
-  .sf-nav { gap: 12px; }
-  .sf-nav a { font-size: 14px; }
-  .sf-button.small.sf-header-cta { padding: 0 12px; font-size: 13px; }
+  .sf-nav { order: 3; flex-basis: 100%; gap: 24px; }
+  // Tall enough to tap, with the current page's underline on the bar's edge.
+  .sf-nav a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 12px; }
 }
 
 // Footer: a white band under a border, so it reads as the page's end.

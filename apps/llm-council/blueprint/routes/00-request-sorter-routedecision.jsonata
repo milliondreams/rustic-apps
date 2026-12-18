@@ -1,0 +1,15 @@
+/* Acts on the Request Sorter's decision. Every question goes to the
+   members, with the question and its request id in the context, forwarded
+   on the user's behalf. A question that needs current facts waits for the
+   chat's research service when it has one (routes 09 and 11 send it on with
+   the research); without one it goes now and sets council_caveat, which
+   routes 01 to 05 carry to the Chair's request. */
+($d := $.payload;
+ $content := $d.request.messages[0].content;
+ $waits := $d.route = "needs_current_facts" and "{{research_guild_id}}" != "";
+ $waits ? null :
+ {"topics": $d.topic, "format": $d.request_format, "payload": $d.request,
+  "context": {"council_query": $type($content) = "string" ? $content : $content[0].text,
+              "council_correlation_id": $string($d.request_id),
+              "council_caveat": $d.route = "needs_current_facts" ? true},
+  "forward_header": {"origin_message_id": $.origin.id, "on_behalf_of": $.origin.sender}})

@@ -9,7 +9,7 @@ import unittest
 
 from jsonata import Jsonata
 
-from blueprints import blueprint_path, load_package_file
+from blueprints import CHAT_REQUEST, PROXY_FORWARD_ID, blueprint_path, load_package_file, route_decision
 
 os.environ["LITELLM_LOCAL_MODEL_COST_MAP"] = "True"
 
@@ -73,10 +73,21 @@ def update_state(route, routed, state):
         merge_patch(state, Jsonata(route["guild_state_update"]["state_update"]).evaluate(data))
 
 
+# Every message goes to the Request Sorter, and its decision's route does what the user proxy's did.
+DECISION = route_for("Request Sorter", ".RouteDecision")
+PROXY = {"id": "upa-alice", "name": "alice"}
+
+
+def decision(text, user="user_socket:alice", attachments=None, message_id=123456, route="research", reply=None):
+    return route_decision([{"type": "text", "text": text}] + (attachments or []), route=route,
+                          request_id=message_id, asker=user.removeprefix("user_socket:"), reply=reply,
+                          topic=None if reply else "question_context", source="rule" if reply else "router")
+
+
 def intake(text, state=None, user="user_socket:alice", attachments=None, message_id=123456):
-    content = [{"type": "text", "text": text}] + (attachments or [])
-    return evaluate(ROUTES[0], {"messages": [{"role": "user", "content": content}]}, state=state,
-                    origin={"id": message_id, "sender": {"id": user}})
+    """The research branch of the decision route, for a request the user proxy forwarded (id 999)."""
+    return evaluate(DECISION, decision(text, user, attachments, message_id), state=state,
+                    origin={"id": PROXY_FORWARD_ID, "sender": PROXY, "format": CHAT_REQUEST})
 
 
 def relayed(routed):
@@ -139,7 +150,7 @@ class ResearchBlueprintContractTest(unittest.TestCase):
     def test_blueprint_version_configuration_and_all_expressions_validate(self):
         from rustic_ai.core.guild.dsl import GuildSpec
         properties = RAW_BLUEPRINT["spec"]["configuration_schema"]["properties"]
-        self.assertEqual(properties["memory_agent_uniko"]["default"], "uniko_local")
+        self.assertNotIn("default", properties["memory_agent_uniko"])
         retry = RAW_BLUEPRINT["spec"]["configuration_schema"]["properties"]["max_research_attempts"]
         self.assertEqual((retry["default"], retry["minimum"], retry["maximum"]), (3, 1, 5))
         self.assertNotIn("x-rustic-profile", retry)
@@ -399,7 +410,9 @@ class EvidenceRecoveryStateMachineTest(unittest.TestCase):
         gateway = next(a for a in BLUEPRINT["spec"]["agents"] if a["name"] == "Research Gateway")
         self.assertIn("outbound", gateway["additional_topics"])
         self.assertEqual(gateway["properties"]["input_formats"], [RESEARCH_REQUEST])
-        self.assertEqual(gateway["properties"]["output_formats"], [RESEARCH_RESULTS])
+        # Its agents' activity on the request goes back the same way (service-activity.md).
+        self.assertEqual(gateway["properties"]["output_formats"],
+                         [RESEARCH_RESULTS, "rustic_ai.core.guild.agent_ext.mixins.health.AgentActivity"])
         context = research_context(workflow_kind="gateway_research", correlation_id="external-1",
                                    request_id="external-1", research_phase="evidence_review",
                                    max_search_attempts=1)
@@ -749,7 +762,7 @@ class EvidenceRecoveryStateMachineTest(unittest.TestCase):
 class ConversationHistoryTest(unittest.TestCase):
     def record_answer(self, state, question, answer, message_id):
         request = intake(question, state, message_id=message_id)
-        update_state(ROUTES[0], request, state)
+        update_state(DECISION, request, state)
         context = {**request["context"], "research_phase": "evidence_review"}
         route = route_for("Research Analyst", ".ChatCompletionResponse", "$Exhausted")
         routed = evaluate(route, chat_payload(synthesis_result(answer=answer)), context, state)
@@ -1020,7 +1033,7 @@ class SourceTurnTest(unittest.TestCase):
         self.assertEqual((routed["topics"], routed["process_status"]), ("user_message_broadcast", "error"))
         self.assertIn("couldn't read that source", routed["payload"]["choices"][0]["message"]["content"])
         state = {}
-        update_state(ROUTES[0], request, state)
+        update_state(DECISION, request, state)
         update_state(route_for("Research Coordinator", ".AggregatedMessages"), routed, state)
         self.assertIn("123456", state["terminal_request_ids"])
         turn = state["conversation_history"]["user_socket:alice"]["123456"]
@@ -1091,7 +1104,7 @@ class SourceTurnTest(unittest.TestCase):
     def test_source_turns_are_in_the_conversation_history(self):
         state = {}
         request = intake("Summarize https://example.com/article", state)
-        update_state(ROUTES[0], request, state)
+        update_state(DECISION, request, state)
         followup = intake("What does it say about costs?", state, message_id=123457)
         self.assertIn("https://example.com/article", followup["payload"]["messages"][0]["content"])
 
@@ -1244,7 +1257,7 @@ class ConcurrentTurnsTest(unittest.TestCase):
         stale = copy.deepcopy(state)
         first, second = intake("First?", stale, message_id=1001), intake("Second?", stale, message_id=1002)
         for request in [first, second]:
-            update_state(ROUTES[0], request, state)
+            update_state(DECISION, request, state)
         stale = copy.deepcopy(state)
         for request, text in [(first, "One."), (second, "Two.")]:
             route, routed = self.answer(request, text, stale)
@@ -1261,7 +1274,7 @@ class ConcurrentTurnsTest(unittest.TestCase):
         self.assertEqual(request["payload"]["messages"][:2], [{"role": "user", "content": "Old question?"},
                                                              {"role": "assistant", "content": "Old answer."}])
         self.assertEqual(request["context"]["current_id"], 5)
-        update_state(ROUTES[0], request, state)
+        update_state(DECISION, request, state)
         route, routed = self.answer(request, "New answer.", state)
         update_state(route, routed, state)
         history = state["conversation_history"]["user_socket:alice"]
@@ -1414,6 +1427,33 @@ class FollowUpSuggestionsTest(unittest.TestCase):
                          {"kind": "agent_dependency", "agent_id": "follow_up_agent", "dependency_key": "llm"})
         agents = {agent["id"]: agent for agent in BLUEPRINT["spec"]["agents"]}
         self.assertIn("follow_up_agent", agents["follow_up_agent"]["additional_topics"])
+
+
+
+class RequestSorter(unittest.TestCase):
+    def test_every_user_message_goes_to_the_request_sorter(self):
+        [proxy] = [r for r in ROUTES if r.get("agent_type", "").endswith("UserProxyAgent")
+                   and r.get("method_name") == "unwrap_and_forward_message"]
+        self.assertEqual(proxy["destination"]["topics"], "SCOPE")
+        self.assertIsNone(proxy.get("transformer"))
+
+    def test_a_reply_goes_to_the_user_and_starts_no_research(self):
+        state = {}
+        routed = evaluate(DECISION, decision("What can you do for me?", reply="I'm Scholar."), state=state,
+                          origin={"id": PROXY_FORWARD_ID, "sender": PROXY, "format": CHAT_REQUEST})
+        self.assertEqual(routed["topics"], "user_message_broadcast")
+        self.assertEqual(routed["payload"]["choices"][0]["message"]["content"], "I'm Scholar.")
+        self.assertEqual(routed["process_status"], "completed")
+        self.assertNotIn("forward_header", routed)
+        update_state(DECISION, routed, state)
+        self.assertNotIn("conversation_history", state)
+
+    def test_a_research_request_is_forwarded_on_the_users_behalf(self):
+        routed = intake("What is quantum entanglement?")
+        self.assertEqual(routed["topics"], "question_context")
+        self.assertEqual(routed["forward_header"], {"origin_message_id": PROXY_FORWARD_ID, "on_behalf_of": PROXY})
+        self.assertEqual(routed["context"]["conversation_user"], "user_socket:alice")
+        self.assertEqual(routed["context"]["request_id"], "123456")
 
 
 if __name__ == "__main__":

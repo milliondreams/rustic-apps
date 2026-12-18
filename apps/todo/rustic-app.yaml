@@ -2,7 +2,7 @@
 # folder into a .rustic package.
 schema: 2
 id: ai.rustic.todo
-version: 12.1.0
+version: 12.2.1
 publisher: Rustic AI
 created: 2026-03-23
 listing:
@@ -11,7 +11,8 @@ listing:
   short_description: Manage your tasks by just saying what you need, with everyday dates and a live board.
   description: !code listing/description.md
   release_notes: |
-    The orchestrator sees the lookups it made and their results as its own tool calls, and a repeated message, such as a second "yes", is no longer dropped.
+    A request to carry a task out, such as "Book the dentist appointment", gets a reply saying what Agenda can do, instead of no useful answer.
+    The app no longer suggests an implementation for the Request Sorter's model (router_llm) when it isn't bound.
   great_for:
     - Personal to-do lists
     - Deadlines
@@ -39,3 +40,11 @@ blueprint:
 # when a need isn't bound yet. A launch field may pick another model.
 preferred_implementation:
   llm: ai.rustic.litellm-chat
+  router: ai.rustic.llm-router
+
+# Types of needs the agent classes or plugins leave untyped, by class or
+# agent name. `forge app pack` refuses an untyped need. The Request Sorter
+# resolves its router itself (additional_dependencies).
+needs:
+  Request Sorter:
+    router: rustic_ai.router.models.Router

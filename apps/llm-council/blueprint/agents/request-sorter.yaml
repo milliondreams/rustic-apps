@@ -1,0 +1,34 @@
+id: request_sorter
+name: Request Sorter
+description: Decides how the council handles each question.
+class_name: rustic_ai.router.agent.ScopeAgent
+additional_topics:
+  - SCOPE
+  - user_message_broadcast
+listen_to_default_topic: false
+# The router decides. Bound like any other dependency; rustic-app.yaml
+# states its type and the implementation Council prefers.
+additional_dependencies:
+  - router
+properties:
+  routes:
+    - name: handle
+      description: Questions the council can reason about from what it knows — judgment, trade-offs, ideas, principles and explanations.
+      examples:
+        - Is it better to pursue something you're passionate about or something you're good at?
+        - When making an important decision, is it better to trust experience, data, or intuition?
+        - What are the trade-offs between renting and buying a home?
+      topic: COUNCIL_OPINION
+    - name: needs_current_facts
+      description: Questions whose answer depends on recent or live information — today's news, prices, scores, weather, schedules, the latest releases or who currently holds a role.
+      examples:
+        - What's the weather in Paris today?
+        - Who won last night's game?
+        - What is the current price of gold?
+      # The members still answer; the Chair says the answer isn't checked
+      # against current sources (council_caveat, routes/05-...).
+      topic: COUNCIL_OPINION
+  default_route: handle
+  min_confidence: 0.7
+  history_turns: 3
+  timeout_seconds: 20

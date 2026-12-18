@@ -51,3 +51,15 @@ def load_yaml(path):
     import yaml
 
     return yaml.safe_load(Path(path).read_text())
+
+
+CHAT_REQUEST = "rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionRequest"
+PROXY_FORWARD_ID = 999
+"""The id the route tests give the user proxy's forward of a request."""
+
+
+def route_decision(content, *, route, request_id, asker, topic=None, reply=None, source="router", confidence=1.0):
+    """A Request Sorter's RouteDecision payload on a request whose last user message has `content`."""
+    return {"route": route, "router_route": None, "confidence": confidence, "source": source, "reply": reply,
+            "topic": topic, "asker": asker, "request_id": request_id,
+            "request": {"messages": [{"role": "user", "content": content}]}, "request_format": CHAT_REQUEST}

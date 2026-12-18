@@ -26,7 +26,6 @@ properties:
     type: string
     title: Search provider
     description: How the guild searches the web. The local browser search needs no API key; it opens Chrome, and may ask you to solve a CAPTCHA.
-    default: search
     x-rustic-profile:
       selection: single
       required_type: rustic_ai.serpapi.search.SearchProvider
@@ -38,5 +37,3 @@ properties:
         agent_id: serp_agent
         dependency_key: search
 additionalProperties: false
-required:
-  - serp_agent_search

@@ -1,0 +1,17 @@
+/* Research came back: the members get the question with it. Research that
+   found nothing sends the question as it was, with council_caveat, as a
+   chat without a research service would. */
+($c := $.context;
+ $found := $.payload.success = true and $.payload.answer != "";
+ $text := $c.council_query &
+   "\n\nResearch from current sources on this question:\n\n" & $.payload.answer &
+   "\n\nUse this research in your answer and cite its sources as it cites them.";
+ $request := $found
+   ? $merge([$c.council_request, {"messages": [$map($c.council_request.messages, function($m, $i) {
+       $i = 0 ? $merge([$m, {"content": $text}]) : $m })]}])
+   : $c.council_request;
+ {"topics": $c.council_topic, "format": $c.council_request_format, "payload": $request,
+  "context": {"council_query": $c.council_query,
+              "council_correlation_id": $c.council_correlation_id,
+              "council_caveat": $found ? null : true},
+  "forward_header": {"origin_message_id": $c.council_origin_id, "on_behalf_of": $c.council_origin_sender}})

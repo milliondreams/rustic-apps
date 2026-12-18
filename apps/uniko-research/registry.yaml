@@ -7,19 +7,24 @@ entries:
   class_name: rustic_ai.llm_agent.llm_agent.LLMAgent
   description: Generic LLM Interaction Agent (supports OpenAI, Anthropic, Gemini, o3, etc.)
   runtime: uvx
-  package: rusticai-llm-agent==1.6.0
+  package: rusticai-llm-agent==1.7.0
 - id: PlaywrightScraperAgent
   class_name: rustic_ai.playwright.agent.PlaywrightScraperAgent
   description: Headless browser scraping agent
   runtime: uvx
-  package: rusticai-playwright==1.6.0
+  package: rusticai-playwright==1.6.1
 - id: WebSearchAgent
   class_name: rustic_ai.serpapi.search.WebSearchAgent
   description: Web search through the selected search provider
   runtime: uvx
-  package: rusticai-serpapi[local]==1.6.0
+  package: rusticai-serpapi[local]==1.6.1
 - id: MemoryAgent
   class_name: rustic_ai.uniko_agent.agent.MemoryAgent
   description: Memory and knowledge management agent
   runtime: uvx
   package: rusticai-uniko-agent==0.1.2
+- id: ScopeAgent
+  class_name: rustic_ai.router.agent.ScopeAgent
+  description: Decides how an app handles each request, with the maker's rules and a pluggable router
+  runtime: uvx
+  package: rusticai-router==0.1.0

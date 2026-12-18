@@ -1,0 +1,4 @@
+/* The research service's agents' activity on this chat's request goes on the
+   chat's activity channel, which Studio shows beside the chat's own agents. */
+({"topics": "guild_activity_topic", "payload": $.payload,
+  "format": "rustic_ai.core.guild.agent_ext.mixins.health.AgentActivity"})

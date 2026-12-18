@@ -41,11 +41,27 @@ TEST_IMPL = "test.rustic-e2e.echo-llm"
 TEST_IMPL_ALT = "test.rustic-e2e.echo-llm-alt"
 APPS = ["apps/todo", "apps/multi-llm"]
 # The implementations the store publishes for the apps' needs.
-DEPS = [
-    "implementations/ai.rustic.litellm-chat.yaml",
-    "implementations/ai.rustic.filesystem-local.yaml",
-    "implementations/ai.rustic.kvstore-memory.yaml",
-]
+DEP_IDS = ["ai.rustic.litellm-chat", "ai.rustic.filesystem-local", "ai.rustic.kvstore-memory", "ai.rustic.llm-router"]
+ROUTER = "rustic_ai.router.models.Router"
+
+
+def newest_implementation(impl_id: str) -> str:
+    """implementations/ keeps every released version as <id>-<version>.yaml;
+    the newest one's file, relative to the repository."""
+    def key(path: Path):
+        version = path.name[len(impl_id) + 1 : -len(".yaml")]
+        return tuple(int(part) for part in version.split(".") if part.isdigit())
+
+    files = [
+        path
+        for path in (REPO / "implementations").glob(f"{impl_id}-*.yaml")
+        if path.name[len(impl_id) + 1 : len(impl_id) + 2].isdigit()
+    ]
+    assert files, f"no version of {impl_id} in implementations/"
+    return str(max(files, key=key).relative_to(REPO))
+
+
+DEPS = [newest_implementation(impl_id) for impl_id in DEP_IDS]
 # The organization defaults Studio offers from its built-in presets
 # (PRESET_DEFAULTS in rustic-ui src/electron-dependencies.ts). With no local
 # model there is none for llm.
@@ -334,11 +350,13 @@ def test_store_lists_the_signed_apps_and_implementations(world: World):
     apps = {app["app_id"]: app for app in world.forge.get("/catalog/app-stores/apps", params=world.forge.org())}
     assert {TODO, MULTI_LLM} <= set(apps)
     todo = apps[TODO]["stores"][0]["versions"][0]
-    assert {need["key"] for need in todo["requires"]["needs"]} == {"llm", "filesystem"}
+    assert {need["key"] for need in todo["requires"]["needs"]} == {"llm", "filesystem", "router"}
     assert todo["signed_by"][0]["type"] == "ed25519"
 
     implementations = world.forge.get("/catalog/app-stores/dependencies", params=world.forge.org())
-    assert {"ai.rustic.litellm-chat", "ai.rustic.filesystem-local"} <= {i["id"] for i in implementations}
+    assert {"ai.rustic.litellm-chat", "ai.rustic.filesystem-local", "ai.rustic.llm-router"} <= {
+        i["id"] for i in implementations
+    }
     assert all(i["signed_by"] and i["signed_by"][0]["type"] == "ed25519" for i in implementations)
 
 
@@ -392,6 +410,15 @@ def test_preflight_reports_a_dependency_requirement_for_an_unbound_need(world: W
     # nothing binds on a fresh Studio is one with no org default yet. Todo's
     # shared filesystem has Studio's default, so remove it for this check.
     world.profile("e2e_model_a", TEST_IMPL, MODEL_A, "E2E model A")
+    # The Request Sorter's router, and the router's own model. The fake model's
+    # answers aren't routes, so every request takes the default: the orchestrator.
+    world.forge.put(
+        "/catalog/dependency-profiles/e2e_router",
+        {"implementation_id": "ai.rustic.llm-router", "display_name": "E2E router", "properties": {}},
+        params=world.forge.org(),
+    )
+    world.bind("router", ROUTER, "e2e_router")
+    world.bind("router_llm", LLM, "e2e_model_a")
     world.unbind("filesystem", FS)
     try:
         preflight = world.forge.preflight(

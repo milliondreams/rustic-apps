@@ -1,0 +1,14 @@
+# Sends a question that needs current facts to the research service chosen
+# at launch (research_guild_id). Forge fills that field with the guild id of
+# one of the launching person's services of the app it names.
+id: research_envoy
+name: Research Envoy
+description: Sends questions that need current facts to the chat's research service.
+class_name: rustic_ai.core.guild.g2g.envoy_agent.EnvoyAgent
+additional_topics:
+  - research_requests
+listen_to_default_topic: false
+properties:
+  target_guild: '{{research_guild_id}}'
+  formats_to_forward:
+    - rustic_ai.showcase.uniko_research.ResearchRequest

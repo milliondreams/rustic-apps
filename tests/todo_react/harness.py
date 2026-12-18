@@ -34,6 +34,7 @@ from rustic_ai.core.guild.metastore.database import Metastore
 from rustic_ai.core.messaging import Message, Priority
 from rustic_ai.core.utils.basic_class_utils import get_qualified_class_name
 from rustic_ai.llm_agent.memories.history_memories_store import HistoryBasedMemoriesStore
+from rustic_ai.router.models import Router, RouteInput, RouterResult
 
 # Written by `make pack blueprints` at the root of rustic-apps.
 BLUEPRINT = Path(__file__).resolve().parents[2] / "build/blueprints/ai.rustic.todo.json"
@@ -538,6 +539,20 @@ class RecordingLLM(LLM):
 class RecordingLLMResolver(DependencyResolver[LLM]):
     def resolve(self, org_id, guild_id, agent_id):
         return RecordingLLM()
+
+
+class _NoRoute(Router):
+    def route(self, request: RouteInput) -> RouterResult:
+        return RouterResult(route="", confidence=0.0, reason="the eval leaves routing to the rules and the default")
+
+
+class NoRouteResolver(DependencyResolver[Router]):
+    """The Request Sorter's router for the eval: it never picks a route, so a message takes the route a rule names,
+    or the default (the orchestrator). The eval tests the orchestrator; routing has its labelled set in the model
+    panel."""
+
+    def resolve(self, org_id, guild_id, agent_id):
+        return _NoRoute()
 
 
 class LocalFiles(DependencyResolver):

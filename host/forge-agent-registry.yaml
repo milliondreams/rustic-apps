@@ -1,5 +1,27 @@
-# The platform's agents: rustic_ai.core and rustic_ai.forge. Studio ships this
-# file; every other agent class comes in the app package that uses it.
+# Studio's platform agents: every class in rusticai-core and rusticai-forge
+# that Forge runs. This file holds platform entries only; app agents come
+# from their packages, and Studio's overrides from agent-overrides.yaml.
+# needs: are read from each class (forge app pack's introspection) and are
+# bound by Studio, never by a package.
+#
+# The effects of known app-packaged classes whose installed packages predate
+# rustic_effects (effect-consent.md). An app's registry entry for one of these
+# classes that carries no effects gets these, so an existing install is asked
+# at its next launch without an app release; an entry with effects uses its
+# own. Keep each in step with the class's rustic_effects.
+class_effects:
+  rustic_ai.playwright.agent.PlaywrightScraperAgent:
+    - id: opens-window
+      where: desktop
+      when: {headless: false}
+      summary: Opens a Chrome window on this computer to read web pages.
+    - id: browser-profile
+      where: desktop
+      summary: Reads web pages in its own browser on this computer, which keeps cookies between chats and accepts cookie banners for you.
+    - id: browser-profile
+      where: hosted
+      summary: Reads web pages in a browser on the server that runs this chat, which keeps cookies between chats, shared with other chats on that server, and accepts cookie banners for you.
+
 entries:
   - id: TestEchoAgent
     class_name: rustic_ai.core.agents.testutils.echo_agent.EchoAgent
@@ -17,17 +39,17 @@ entries:
     package: rusticai-core
   - id: SplitterAgent
     class_name: rustic_ai.core.agents.eip.splitter_agent.SplitterAgent
-    description: Testing Agent for splitters
+    description: Splits a message into parts
     runtime: uvx
     package: rusticai-core
   - id: AggregatingAgent
     class_name: rustic_ai.core.agents.eip.aggregating_agent.AggregatingAgent
-    description: Auto-added from static agents snapshot
+    description: Aggregates related messages
     runtime: uvx
     package: rusticai-core
   - id: VectorAgent
     class_name: rustic_ai.core.agents.indexing.vector_agent.VectorAgent
-    description: Auto-added from static agents snapshot
+    description: Indexes documents into a vector store and searches them
     runtime: uvx
     package: rusticai-core
     needs:
@@ -42,7 +64,7 @@ entries:
         scopes: [guild]
   - id: SimpleLLMAgent
     class_name: rustic_ai.core.agents.llm.simple_llm_agent.SimpleLLMAgent
-    description: Auto-added from static agents snapshot
+    description: Answers chat messages with an LLM
     runtime: uvx
     package: rusticai-core
     needs:
@@ -51,41 +73,41 @@ entries:
         scopes: [agent]
   - id: TodoListAgent
     class_name: rustic_ai.core.agents.planners.todolist_agent.TodoListAgent
-    description: Auto-added from static agents snapshot
+    description: Keeps a plan as a to-do list
     runtime: uvx
     package: rusticai-core
   - id: EssentialProbeAgent
     class_name: rustic_ai.core.agents.testutils.probe_agent.EssentialProbeAgent
-    description: Auto-added from static agents snapshot
+    description: Records messages, essential topics included, for tests
     runtime: uvx
     package: rusticai-core
   - id: ProbeAgent
     class_name: rustic_ai.core.agents.testutils.probe_agent.ProbeAgent
-    description: Auto-added from static agents snapshot
+    description: Records messages for tests
     runtime: uvx
     package: rusticai-core
   - id: UiComponentAgent
     class_name: rustic_ai.core.agents.testutils.ui_component_agent.UiComponentAgent
-    description: Auto-added from static agents snapshot
+    description: Sends UI components for tests
     runtime: uvx
     package: rusticai-core
   - id: UserProxyAgent
     class_name: rustic_ai.core.agents.utils.user_proxy_agent.UserProxyAgent
-    description: Auto-added from static agents snapshot
+    description: Represents a user in a guild
     runtime: uvx
     package: rusticai-core
   - id: BoundaryAgent
     class_name: rustic_ai.core.guild.g2g.boundary_agent.BoundaryAgent
-    description: Auto-added from static agents snapshot
+    description: Guild-to-guild boundary
     runtime: uvx
     package: rusticai-core
   - id: EnvoyAgent
     class_name: rustic_ai.core.guild.g2g.envoy_agent.EnvoyAgent
-    description: Auto-added from static agents snapshot
+    description: Sends messages to another guild
     runtime: uvx
     package: rusticai-core
   - id: GatewayAgent
     class_name: rustic_ai.core.guild.g2g.gateway_agent.GatewayAgent
-    description: Auto-added from static agents snapshot
+    description: Receives messages from other guilds
     runtime: uvx
     package: rusticai-core

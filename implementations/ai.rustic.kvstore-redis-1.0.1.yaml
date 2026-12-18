@@ -1,0 +1,41 @@
+# A dependency implementation: the resolver class, its package and ready-made
+# profiles (presets). Each preset id is the profile key launch forms name.
+id: ai.rustic.kvstore-redis
+version: 1.0.1
+display_name: Redis KV store
+publisher: Rustic AI
+description: A key-value store kept in Redis. Values outlive the chat.
+class_name: rustic_ai.redis.agent_ext.kvstore.RedisKVStoreResolver
+provided_type: rustic_ai.core.guild.agent_ext.depends.kvstore.base.BaseKVStore
+package: rusticai-redis==1.5.1
+capabilities:
+- kvstore
+# Forge 0.11.0 or later reads per_key.
+engines:
+  forge: '>=0.11.0'
+# The objects the resolver makes keep their storage by organization, guild
+# and agent, not by key, so two keys of one agent must not share a profile.
+per_key: true
+properties_schema:
+  type: object
+  title: Redis settings
+  additionalProperties: false
+  properties:
+    host:
+      type: string
+      title: Host
+      default: localhost
+    port:
+      type: integer
+      title: Port
+      default: 6379
+  required: [host, port]
+presets:
+- id: kvstore_redis
+  display_name: Redis KV Store (local)
+  provider: redis
+  capabilities:
+  - kvstore
+  properties:
+    host: localhost
+    port: 6379

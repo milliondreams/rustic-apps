@@ -1,0 +1,48 @@
+# A dependency implementation: the resolver class, its package and ready-made
+# profiles (presets). Each preset id is the profile key launch forms name.
+id: ai.rustic.vertex-project
+version: 1.0.0
+display_name: Vertex AI project
+publisher: Rustic AI
+description: A Google Cloud project with the Vertex AI API enabled, for agents that moderate content or generate images with Vertex AI.
+class_name: rustic_ai.vertexai.agent_ext.project.VertexAIProjectResolver
+provided_type: rustic_ai.vertexai.agent_ext.project.VertexAIProject
+package: rusticai-vertexai==1.6.0
+# Forge 0.11.0 or later reads credential slots.
+engines:
+  forge: '>=0.11.0'
+# The service account key's content (its JSON), not a path: a path names a
+# file on one machine.
+credential_slots:
+- env: GOOGLE_CLOUD_SERVICE_ACCOUNT_KEY
+  label: Google Cloud service account key (JSON)
+requirements:
+  secrets:
+  - key: GOOGLE_CLOUD_SERVICE_ACCOUNT_KEY
+    env: GOOGLE_CLOUD_SERVICE_ACCOUNT_KEY
+    label: Google Cloud service account key (JSON)
+    optional: false
+properties_schema:
+  type: object
+  title: Vertex AI project settings
+  description: The key itself is a credential requirement (GOOGLE_CLOUD_SERVICE_ACCOUNT_KEY), never a property.
+  additionalProperties: false
+  properties:
+    project_id:
+      type: string
+      title: Google Cloud project
+      description: The project ID, with the Vertex AI API enabled.
+      minLength: 1
+      maxLength: 30
+      pattern: ^[a-z][a-z0-9-]*[a-z0-9]$
+    location:
+      type: string
+      title: Vertex AI region
+      description: The region Vertex AI is called in, such as us-central1.
+      default: us-central1
+      minLength: 1
+      pattern: ^[a-z0-9-]+$
+  required:
+  - project_id
+# No ready-made profile: the project is the organization's own.
+presets: []

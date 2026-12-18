@@ -117,9 +117,9 @@ class ErrorSentences(unittest.TestCase):
 
 
 class Launch(unittest.TestCase):
-    def test_one_memory_field_binds_both_stores_keyless_by_default(self):
+    def test_one_memory_field_binds_both_stores_and_follows_the_defaults(self):
         field = FIELDS["memory_uniko"]
-        self.assertEqual(field["default"], "uniko_local")
+        self.assertNotIn("default", field)
         self.assertEqual(field["title"], "Memory")
         self.assertEqual(field["x-rustic-field"], {"agent": "memory_assistant"})
         self.assertEqual(

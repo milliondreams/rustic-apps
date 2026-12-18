@@ -64,7 +64,7 @@ class ResearcherErrorRoutes(unittest.TestCase):
         schema = BLUEPRINT["spec"]["configuration_schema"]["properties"]
         for field in ("vector_agent_vectorstore", "vector_agent_filesystem", "vector_agent_textsplitter"):
             self.assertNotIn(field, schema)
-            self.assertNotIn(field, BLUEPRINT["spec"]["configuration"])
+            self.assertNotIn(field, BLUEPRINT["spec"].get("configuration", {}))
 
     def test_the_researchers_reply_completes_the_request(self):
         # The Researcher answers only with its final text (an answer or "No
@@ -95,6 +95,51 @@ class ResearcherErrorRoutes(unittest.TestCase):
             out = evaluate(rule, {"id": "q1", "response": {"provider": "x", "code": code}}, "Web Search")
             self.assertEqual((out["topics"], out["format"]), ("user_message_broadcast", TEXT), code)
             self.assertIn(expected, out["payload"]["text"], code)
+
+    def test_a_blocked_search_gets_the_text_for_its_case(self):
+        # Step 8b: serpapi 1.6.1 says whether the search waited for the user and whether the browser was headless.
+        rule = route(SEARCH_ERROR)
+        cases = [
+            ("captcha", {"waited": False, "headless": True},
+             "The search engine asked for a CAPTCHA, which a headless search can't show. Try again later, or choose "
+             "another search provider."),
+            ("captcha", {"waited": False, "headless": False},
+             "The search engine asked for a CAPTCHA. Try again, or choose another search provider."),
+            ("captcha", {"waited": True, "headless": False},
+             "The search engine's CAPTCHA wasn't solved in time. Try again, and solve it in the Chrome window when it "
+             "appears."),
+            ("consent", {"waited": False, "headless": True},
+             "The search engine asked you to accept its cookie choices, which a headless search can't show. Try again "
+             "later, or choose another search provider."),
+            ("consent", {"waited": False, "headless": False},
+             "The search engine asked you to accept its cookie choices. Try again, or choose another search provider."),
+            ("consent", {"waited": True, "headless": False},
+             "The search engine's cookie choices weren't accepted in time. Try again, and accept them in the Chrome "
+             "window when it appears."),
+            # An older serpapi sends no `waited`: today's texts.
+            ("captcha", {},
+             "The search engine asked for a CAPTCHA that was not solved. Solve it in the browser window or try again."),
+            ("consent", {},
+             "The web search could not be completed. Try again, or choose another search provider."),
+        ]
+        for code, keys, expected in cases:
+            response = {"status": "Error", "provider": "local_browser", "code": code, "reason": code} | keys
+            out = evaluate(rule, {"id": "q1", "response": response}, "Web Search")
+            self.assertEqual((out["topics"], out["format"]), ("user_message_broadcast", TEXT), (code, keys))
+            self.assertEqual(out["payload"]["text"], expected, (code, keys))
+
+    def test_the_other_search_failures_keep_their_texts_whatever_the_new_keys_say(self):
+        rule = route(SEARCH_ERROR)
+        cases = {
+            "timeout": "The web search timed out. Try again.",
+            "search_timeout": "The web search timed out. Try again.",
+            "search_unavailable": "The search provider could not be reached. Check the connection and try again.",
+            "browser_error": "The web search could not be completed. Try again, or choose another search provider.",
+        }
+        for code, expected in cases.items():
+            for keys in ({}, {"waited": False, "headless": True}, {"waited": False, "headless": False}):
+                out = evaluate(rule, {"id": "q1", "response": {"code": code} | keys}, "Web Search")
+                self.assertEqual(out["payload"]["text"], expected, (code, keys))
 
     def test_agent_failures_are_told_to_the_user(self):
         agents = [agent["name"] for agent in BLUEPRINT["spec"]["agents"]]
@@ -171,18 +216,11 @@ class ResearcherProgressAndPerPageErrors(unittest.TestCase):
                 evaluate(rule, {"id": "q1", "query": "q", "update": update, "visible": False}, "Researcher"), update
             )
 
-    def test_a_captcha_wait_is_told_in_the_chat(self):
-        # Scout fix 6: the search browser's window may open behind Studio.
-        rule = route(SEARCH_UPDATE, "Web Search")
-        self.assertEqual((rule["route_times"], rule["process_status"]), (-1, "running"))
-        payload = {"id": "q1", "engine": "Google", "reason": "captcha", "wait_s": 120}
-        out = evaluate(rule, payload, "Web Search")
-        self.assertEqual((out["topics"], out["format"]), ("user_message_broadcast", TEXT))
-        self.assertEqual(
-            out["payload"]["text"], "Google wants to check you're not a robot. Solve it in the Chrome window to continue."
-        )
-        consent = evaluate(rule, payload | {"reason": "consent"}, "Web Search")
-        self.assertIn("accept its cookie choices", consent["payload"]["text"])
+    def test_a_search_wait_has_no_route(self):
+        # Step 8b: serpapi 1.6.1 reports a CAPTCHA or consent wait as the agent's waiting state, which Studio's
+        # progress line shows, so the chat doesn't repeat it (route 12 is gone).
+        self.assertEqual([r for r in ROUTES if r["message_format"] == SEARCH_UPDATE], [])
+        self.assertNotIn("12-serp-agent-searchupdate", json.dumps(BLUEPRINT))
 
     def test_the_page_count_reaches_the_chat_beside_the_route_to_the_web_reader(self):
         rules = [r for r in ROUTES if r["message_format"] == SERP_RESULTS]
@@ -290,7 +328,7 @@ class ResearcherLaunchForm(unittest.TestCase):
             profile["target"], {"kind": "agent_dependency", "agent_id": "research_manager", "dependency_key": "llm"}
         )
         self.assertNotIn("research_manager_llm", self.SCHEMA.get("required", []))
-        self.assertNotIn("research_manager_llm", BLUEPRINT["spec"]["configuration"])
+        self.assertNotIn("research_manager_llm", BLUEPRINT["spec"].get("configuration", {}))
 
     def test_the_researcher_section_comes_first(self):
         layout = self.SCHEMA["x-rustic-layout"]

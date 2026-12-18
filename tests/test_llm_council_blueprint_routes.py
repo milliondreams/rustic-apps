@@ -6,7 +6,7 @@ import unittest
 
 from jsonata import Jsonata
 
-from blueprints import blueprint_path
+from blueprints import CHAT_REQUEST, PROXY_FORWARD_ID, blueprint_path, route_decision
 
 BLUEPRINT = json.loads(
     blueprint_path("ai.rustic.llm-council").read_text()
@@ -107,7 +107,6 @@ if __name__ == "__main__":
 
 
 STEPS = SPEC["routes"]["steps"]
-CHAT_REQUEST = "rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionRequest"
 AGGREGATED = "rustic_ai.core.agents.eip.aggregating_agent.AggregatedMessages"
 
 
@@ -117,8 +116,26 @@ def step(predicate):
     return matches[0]
 
 
-def run(route, data):
-    return Jsonata(route["transformer"]["handler"]).evaluate(data)
+def run(route, data, research_guild_id=""):
+    """Evaluates a route as a launch renders it: with the chat's research service, none by default."""
+    handler = route["transformer"]["handler"].replace("{{research_guild_id}}", research_guild_id)
+    return Jsonata(handler).evaluate(data)
+
+
+DECISION = step(
+    lambda r: (r.get("agent") or {}).get("name") == "Request Sorter"
+    and (r.get("reason") or "").startswith("Stage 1")
+)
+PROXY = {"id": "upa-rohit", "name": "rohit"}
+
+
+def decision(text, request_id, route="handle"):
+    """The Request Sorter's decision on a question the user proxy forwarded."""
+    return {
+        "payload": route_decision([{"type": "text", "text": text}], route=route, request_id=request_id,
+                                  asker="rohit", topic="COUNCIL_OPINION", confidence=0.9),
+        "origin": {"id": PROXY_FORWARD_ID, "sender": PROXY},
+    }
 
 
 def answer(text, correlation_id, query):
@@ -142,11 +159,14 @@ class LlmCouncilRequestIsolationTest(unittest.TestCase):
             self.assertNotIn("$.guild_state", handler)
 
     def test_the_question_and_its_id_travel_with_the_request(self):
-        route = step(lambda r: (r.get("agent_type") or "").endswith("UserProxyAgent"))
-        first = run(route, {"payload": {"messages": [{"content": [{"text": "ALPHA"}]}]}, "origin": {"id": 101}})
-        second = run(route, {"payload": {"messages": [{"content": [{"text": "BETA"}]}]}, "origin": {"id": 202}})
+        proxy = step(lambda r: (r.get("agent_type") or "").endswith("UserProxyAgent"))
+        self.assertEqual(proxy["destination"]["topics"], "SCOPE")
+        first = run(DECISION, decision("ALPHA", 101))
+        second = run(DECISION, decision("BETA", 202))
+        self.assertEqual(first["topics"], "COUNCIL_OPINION")
         self.assertEqual(first["context"], {"council_query": "ALPHA", "council_correlation_id": "101"})
         self.assertEqual(second["context"]["council_correlation_id"], "202")
+        self.assertEqual(first["forward_header"], {"origin_message_id": PROXY_FORWARD_ID, "on_behalf_of": PROXY})
 
     def test_each_answer_is_aggregated_under_its_own_question(self):
         route = step(
@@ -176,6 +196,7 @@ class LlmCouncilRequestIsolationTest(unittest.TestCase):
 
         reviewed = step(
             lambda r: (r.get("origin_filter") or {}).get("origin_topic") == "COUNCIL_REVIEW"
+            and "AGGREGATE_REVIEWS" in r["transformer"]["handler"]
         )
         one_review = run(
             reviewed,
@@ -193,6 +214,82 @@ class LlmCouncilRequestIsolationTest(unittest.TestCase):
         self.assertIn("Original Query: ALPHA", text)
         self.assertIn("ALPHA answer 3", text)
         self.assertNotIn("BETA", text)
+
+
+class LlmCouncilCaveatTest(unittest.TestCase):
+    """A question that needs current facts reaches the Chair with the caveat; any other doesn't."""
+
+    def chair_prompt(self, route):
+        opinion = run(DECISION, decision("Who won last night's game?", 101, route))
+        member = step(
+            lambda r: (r.get("origin_filter") or {}).get("origin_topic") == "COUNCIL_OPINION"
+            and "AGGREGATE_OPINIONS" in r["transformer"]["handler"]
+        )
+        answered = run(member, {"payload": {"choices": [{"message": {"content": "A"}}]}, "context": opinion["context"]})
+        to_review = step(
+            lambda r: (r.get("agent") or {}).get("name") == "Opinion Aggregator" and r.get("message_format") == AGGREGATED
+        )
+        review = run(to_review, {"payload": {"correlation_id": "101", "messages": [{"data": answered["payload"]}] * 3}})
+        reviewed = step(
+            lambda r: (r.get("origin_filter") or {}).get("origin_topic") == "COUNCIL_REVIEW"
+            and "AGGREGATE_REVIEWS" in r["transformer"]["handler"]
+        )
+        one = run(reviewed, {"payload": {"choices": [{"message": {"content": "1."}}]}, "context": review["context"]})
+        to_chair = step(
+            lambda r: (r.get("agent") or {}).get("name") == "Review Aggregator" and r.get("message_format") == AGGREGATED
+        )
+        prompt = run(to_chair, {"payload": {"correlation_id": "101", "messages": [{"data": one["payload"]}] * 3}})
+        return opinion, prompt["payload"]["messages"][0]["content"][0]["text"]
+
+    def test_a_question_that_needs_current_facts_carries_the_caveat_to_the_chair(self):
+        opinion, text = self.chair_prompt("needs_current_facts")
+        self.assertEqual(opinion["topics"], "COUNCIL_OPINION")
+        self.assertTrue(opinion["context"]["council_caveat"])
+        self.assertTrue(text.endswith("Say in your answer that it is not checked against current sources."))
+
+    def test_with_a_research_service_a_question_that_needs_current_facts_waits_for_it(self):
+        waiting = run(DECISION, decision("Who won last night's game?", 101, "needs_current_facts"), "svc-1")
+        self.assertIsNone(waiting)
+        now = run(DECISION, decision("Which is better?", 102), "svc-1")
+        self.assertEqual(now["topics"], "COUNCIL_OPINION")
+
+    def test_any_other_question_reaches_the_chair_without_it(self):
+        opinion, text = self.chair_prompt("handle")
+        self.assertNotIn("council_caveat", opinion["context"])
+        self.assertNotIn("current sources", text)
+
+
+class LlmCouncilStepsTest(unittest.TestCase):
+    """Members' answers and reviews reach the user as steps, and each review names
+    the member behind each numbered response, from the senders the aggregator kept."""
+
+    def test_answers_and_reviews_reach_the_user_as_steps(self):
+        to_user = [
+            route for route in STEPS
+            if (route.get("destination") or {}).get("topics") == "user_message_broadcast"
+        ]
+        steps = {(r.get("origin_filter") or {}).get("origin_topic") for r in to_user if r.get("presentation") == "step"}
+        self.assertEqual(steps, {"COUNCIL_OPINION", "COUNCIL_REVIEW"})
+        chair = [r for r in to_user if (r.get("agent") or {}).get("name") == "The Chair"]
+        self.assertEqual([r.get("presentation") for r in chair], [None])
+
+    def test_a_review_opens_with_the_member_behind_each_response(self):
+        route = step(
+            lambda r: (r.get("origin_filter") or {}).get("origin_topic") == "COUNCIL_REVIEW"
+            and r.get("presentation") == "step"
+        )
+        opinions = [
+            {"type": CHAT_RESPONSE, "data": {}, "sender": {"id": f"council_member_{n}", "name": name}}
+            for n, name in enumerate(("Analyst", "Devil's Advocate", "Explorer"), 1)
+        ]
+        result = run(
+            route,
+            {"payload": {"choices": [{"message": {"content": "1. Response_2"}}]}, "context": {"council_opinions": opinions}},
+        )
+        self.assertEqual(
+            result["payload"]["choices"][0]["message"]["content"],
+            "Response 1: Analyst · Response 2: Devil's Advocate · Response 3: Explorer\n\n1. Response_2",
+        )
 
 
 ROOT = Path(__file__).resolve().parents[1]

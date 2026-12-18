@@ -20,6 +20,7 @@ panel: they are read from `apps/` when the panel runs, so a changed prompt is te
 | Starter Chat | no | chat | 2 | Plain chat |
 | Data Desk (`data-analyst`) | no | ReAct analyst, enrichment | 3 | Data tool calls with valid arguments, after at most one retry on an `invalid_arguments` error as `ReActAgent` allows; enrichment JSON |
 | Clipper (`personal-workspace`) | no | planner | 2 | The next API tool call in a workflow |
+| Scholar, Council, Agenda | as above | Request Sorter (LLM router) | one per labelled item | The route its labelled set wants, read as the scope agent reads it: a reply it can't parse, or one below the app's `min_confidence`, takes the default route |
 | Agenda (`todo`) | no | task orchestrator | `--agenda` | Runs the existing guild-level eval in `tests/todo_react/` and folds its results in |
 
 A reply the app would reject fails the case. That includes an empty reply, a reply with
@@ -63,6 +64,15 @@ uv run --no-project --python 3.13 --with pytest python -m pytest tests/model_pan
 
 These catch drift between the panel and the apps (a renamed prompt file, a changed response
 format, a missing tool) and test the checks on known good and bad replies.
+
+## Labelled routing sets
+
+Each app with a scope agent has a set in `routing/<app>.json`: its starter prompts, which must go to the route
+the set names, and cases the maker labelled with the route they want. `fixtures/routing.json` holds the request
+the LLM router sends for each item, built from the app's packed blueprint by rustic-ai's own `LLMRouter`; an item
+one of the app's rules decides never reaches the router and is not a case. Regenerate it when a set, an app's
+routes or the router change; the command is in `gen_routing.py`. A configuration that sends one of its own
+starter prompts elsewhere shouldn't ship.
 
 ## Tool schemas
 

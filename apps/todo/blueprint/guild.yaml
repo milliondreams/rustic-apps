@@ -2,6 +2,7 @@
 name: Agenda
 description: Manage your tasks by just saying what you need, with everyday dates and a live board.
 agents:
+  - !include agents/request-sorter.yaml
   - !include agents/task-orchestrator.yaml
   - !include agents/todo-agent.yaml
   - !include agents/gateway.yaml

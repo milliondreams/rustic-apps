@@ -20,10 +20,6 @@ properties:
     description: Where Scholar saves what it reads, and which embedding model it uses.
     x-rustic-field:
       section: research
-    # A preset of ai.rustic.uniko-memory, the implementation rustic-app.yaml
-    # prefers: memory with no language model or key. Studio leaves the field
-    # empty when no profile has this key.
-    default: uniko_local
     x-rustic-profile:
       selection: single
       required_type: uniko.Agent
@@ -122,7 +118,6 @@ properties:
     description: How Scholar searches the web. Shown when more than one is installed. The local browser needs no API key; it opens Chrome on this computer and may ask you to solve a CAPTCHA in that window.
     x-rustic-field:
       section: research
-    default: search
     x-rustic-profile:
       selection: single
       required_type: rustic_ai.serpapi.search.SearchProvider
@@ -135,6 +130,4 @@ properties:
         dependency_key: search
 additionalProperties: false
 required:
-  - memory_agent_uniko
   - max_research_attempts
-  - serp_agent_search

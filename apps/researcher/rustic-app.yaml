@@ -2,7 +2,7 @@
 # folder into a .rustic package.
 schema: 2
 id: ai.rustic.researcher
-version: 6.1.0
+version: 6.2.1
 publisher: Rustic AI
 created: 2025-04-25
 listing:
@@ -14,7 +14,10 @@ listing:
     questions and answers. Answers cite their pages with numbered links, and pages are read as text, so non-English
     pages work. Scout shows what it is searching for, how many pages it read, and when the search needs you to solve
     a CAPTCHA; one unreadable page no longer shows as a failure. You can choose the Researcher's model when you start
-    a chat. Answers show their formatting and links.
+    a chat. Answers show their formatting and links. Its search and reading updates fold into one line above
+    the answer. Left unchanged, the search provider is now your organization's default search provider, or the local
+    browser search when there is none, instead of always the local browser search, and it no longer has to be set to
+    launch.
   short_description: "Ask a question and get a quick, sourced answer: Scout searches the web, reads the best sources and sums them up."
   description: !code listing/description.md
   great_for:
@@ -32,7 +35,11 @@ listing:
 engines:
   # The Knowledge Base runs core's VectorAgent, which the platform supplies: Forge
   # 0.10.1 is the first to require rusticai-core 1.5.6 (VectorSearchQuery.metadata_filter).
-  forge: ">=0.10.1"
+  # Forge 0.11.0 is the first to choose, per launch, the stored implementation
+  # version that fits an agent's lock. This version pins rusticai-serpapi newer
+  # than an older search implementation version does (make check-floors), so it
+  # needs that Forge. Set by hand: pack doesn't raise the floor for this.
+  forge: ">=0.11.0"
 
 blueprint:
   entry: blueprint/guild.yaml
