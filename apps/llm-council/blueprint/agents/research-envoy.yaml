@@ -12,3 +12,7 @@ properties:
   target_guild: '{{research_guild_id}}'
   formats_to_forward:
     - rustic_ai.showcase.uniko_research.ResearchRequest
+  # A research request expects an answer: if the service isn't running,
+  # Forge answers it with RemoteRequestFailed (route 13).
+  request_formats:
+    - rustic_ai.showcase.uniko_research.ResearchRequest

@@ -2,7 +2,7 @@
 # folder into a .rustic package.
 schema: 2
 id: ai.rustic.llm-council
-version: 8.4.0
+version: 8.5.0
 publisher: Rustic AI
 created: 2026-01-31
 listing:
@@ -24,12 +24,20 @@ listing:
     - decision support
     - multi-model
   release_notes: |
-    When a question depends on recent or live information, the council asks
-    your Scholar service to research it first, and the members answer with
-    what it found. Choose the service under Research in Customize.
-    While the service researches, the chat shows which of its agents are working.
+    When your Scholar service isn't running, the council answers without its
+    research and says its answer isn't checked against current sources.
+    Research needs Scholar 14.2 or later; if Research isn't offered, update
+    Scholar.
 engines:
   forge: ">=0.11.0"
+
+# Apps this one uses. Scholar researches questions that need current facts;
+# without it the council answers with a caveat, so it isn't required.
+requires:
+  apps:
+    - id: ai.rustic.uniko-research
+      version: ">=14.2.0 <15.0.0"
+      required: false
 
 blueprint:
   entry: blueprint/guild.yaml

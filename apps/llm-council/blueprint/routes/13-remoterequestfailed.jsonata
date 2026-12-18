@@ -1,0 +1,9 @@
+/* The research service didn't answer: it isn't running, so Forge answered
+   for it, or it took longer than a deadline. The members get the question as it was, with
+   council_caveat, as a chat without a research service would. */
+($c := $.context;
+ {"topics": $c.council_topic, "format": $c.council_request_format, "payload": $c.council_request,
+  "context": {"council_query": $c.council_query,
+              "council_correlation_id": $c.council_correlation_id,
+              "council_caveat": true},
+  "forward_header": {"origin_message_id": $c.council_origin_id, "on_behalf_of": $c.council_origin_sender}})
