@@ -29,7 +29,7 @@ listing:
     Research needs Scholar 14.2 or later; if Research isn't offered, update
     Scholar.
 engines:
-  forge: ">=0.11.0"
+  forge: ">=0.12.0"
 
 # Apps this one uses. Scholar researches questions that need current facts;
 # without it the council answers with a caveat, so it isn't required.
