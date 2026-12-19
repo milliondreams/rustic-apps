@@ -213,3 +213,12 @@ steps:
       expression_type: jsonata
       handler: !code routes/12-research-gateway-agentactivity.jsonata
     reason: Show the research service's agents at work in this chat
+  - agent:
+      name: Research Gateway
+    message_format: rustic_ai.core.guild.g2g.models.RemoteRequestFailed
+    route_times: 1
+    transformer:
+      style: content_based_router
+      expression_type: jsonata
+      handler: !code routes/13-remoterequestfailed.jsonata
+    reason: Send the question to the members without research when the research service doesn't answer

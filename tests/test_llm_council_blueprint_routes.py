@@ -253,6 +253,19 @@ class LlmCouncilCaveatTest(unittest.TestCase):
         now = run(DECISION, decision("Which is better?", 102), "svc-1")
         self.assertEqual(now["topics"], "COUNCIL_OPINION")
 
+    def test_a_research_request_the_service_never_answers_goes_on_with_the_caveat(self):
+        sent = run(
+            step(lambda r: r.get("message_format") == "rustic_ai.router.models.RouteDecision"
+                 and (r.get("reason") or "").startswith("Send a question that needs current facts")),
+            decision("Who won last night's game?", 101, "needs_current_facts"), "svc-1")
+        failed = step(lambda r: r.get("message_format") == "rustic_ai.core.guild.g2g.models.RemoteRequestFailed")
+        self.assertEqual(failed["agent"]["name"], "Research Gateway")
+        members = run(failed, {"payload": {"reason": "target_down", "target_guild": "svc-1"}, "context": sent["context"]})
+        self.assertEqual(members["topics"], "COUNCIL_OPINION")
+        self.assertTrue(members["context"]["council_caveat"])
+        self.assertEqual(members["context"]["council_correlation_id"], "101")
+        self.assertEqual(members["forward_header"]["origin_message_id"], PROXY_FORWARD_ID)
+
     def test_any_other_question_reaches_the_chair_without_it(self):
         opinion, text = self.chair_prompt("handle")
         self.assertNotIn("council_caveat", opinion["context"])
