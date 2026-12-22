@@ -118,7 +118,6 @@ def return_route(show_call: bool, max_round_trips: int, history: int) -> dict[st
         ")"
     )
     return {
-        "description": RETURN_ROUTE_DESCRIPTION,
         "agent": {"name": "Todo Agent"},
         "origin_filter": {"origin_sender": {"name": ORCHESTRATOR}},
         "destination": {"topics": "ORCHESTRATE"},
@@ -175,7 +174,6 @@ def confirm_route() -> dict[str, Any]:
         ")"
     )
     return {
-        "description": CONFIRM_ROUTE_DESCRIPTION,
         "agent": {"name": "Todo Agent"},
         "origin_filter": {"origin_sender": {"name": ORCHESTRATOR}},
         "message_format": TODO + "TaskChangedResponse",
@@ -314,10 +312,23 @@ class CallAwareHistoryStore(HistoryBasedMemoriesStore):
     memory_type: str = "history_based_with_calls"  # type: ignore[assignment]
 
 
-RETURN_ROUTE_DESCRIPTION = "Todo Agent reply to an orchestrator call -> back to the orchestrator"
-CONFIRM_ROUTE_DESCRIPTION = "Todo Agent change made for the orchestrator -> confirmation in the chat"
-ADDED_ROUTES = {RETURN_ROUTE_DESCRIPTION, CONFIRM_ROUTE_DESCRIPTION}
 STORE_KINDS = {get_qualified_class_name(HistoryBasedMemoriesStore), get_qualified_class_name(CallAwareHistoryStore)}
+
+
+def answers_the_orchestrator(route: dict[str, Any]) -> bool:
+    """Whether a route carries what the Todo Agent did for the orchestrator: the return or the confirm route."""
+    sender = ((route.get("origin_filter") or {}).get("origin_sender") or {}).get("name")
+    return (route.get("agent") or {}).get("name") == "Todo Agent" and sender == ORCHESTRATOR
+
+
+def the_return_route(spec: dict[str, Any]) -> dict[str, Any]:
+    """The route that takes the Todo Agent's reply back to the orchestrator."""
+    [route] = [
+        r
+        for r in spec["routes"]["steps"]
+        if answers_the_orchestrator(r) and (r.get("destination") or {}).get("topics") == "ORCHESTRATE"
+    ]
+    return route
 
 
 def shipped_spec() -> dict[str, Any]:
@@ -327,7 +338,7 @@ def shipped_spec() -> dict[str, Any]:
 def one_way_spec() -> dict[str, Any]:
     """The bundled blueprint with the return path taken out, so variants start from one-way tool calls."""
     spec = shipped_spec()
-    spec["routes"]["steps"] = [r for r in spec["routes"]["steps"] if r.get("description") not in ADDED_ROUTES]
+    spec["routes"]["steps"] = [r for r in spec["routes"]["steps"] if not answers_the_orchestrator(r)]
     props = next(a for a in spec["agents"] if a["name"] == ORCHESTRATOR)["properties"]
     props["llm_request_wrappers"] = [w for w in props["llm_request_wrappers"] if w.get("kind") not in STORE_KINDS]
     # Take the task list out: route 0's transformer, the board route's state update, its prompt lines.
@@ -364,7 +375,7 @@ def variant_spec(name: str, max_round_trips: int = 6, history: int = 16) -> dict
         return shipped_spec()
     if name == "tool_messages":
         spec = shipped_spec()
-        route = next(r for r in spec["routes"]["steps"] if r.get("description") == RETURN_ROUTE_DESCRIPTION)
+        route = the_return_route(spec)
         route["transformer"]["handler"] = tool_message_handler(history)
         route["route_times"] = max_round_trips
         return spec

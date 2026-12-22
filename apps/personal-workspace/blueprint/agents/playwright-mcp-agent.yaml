@@ -7,7 +7,6 @@ additional_topics:
   - PLAYWRIGHT
 properties:
   server:
-    name: playwright
     type: stdio
     command: npx
     args:

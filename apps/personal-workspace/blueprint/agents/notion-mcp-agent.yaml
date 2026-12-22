@@ -6,7 +6,6 @@ additional_topics:
   - NOTION
 properties:
   server:
-    name: notion
     type: stdio
     command: npx
     args:

@@ -166,8 +166,8 @@ steps:
       expression_type: jsonata
       handler: !code routes/21-llmagent-chatcompletionerror.jsonata
     process_status: error
-  - description: Todo Agent reply to an orchestrator call -> back to the orchestrator
-    agent:
+  # Todo Agent reply to an orchestrator call -> back to the orchestrator
+  - agent:
       name: Todo Agent
     origin_filter:
       origin_sender:
@@ -178,8 +178,8 @@ steps:
     transformer:
       style: content_based_router
       handler: !code routes/22-todo-agent.jsonata
-  - description: Todo Agent change made for the orchestrator -> confirmation in the chat
-    agent:
+  # Todo Agent change made for the orchestrator -> confirmation in the chat
+  - agent:
       name: Todo Agent
     origin_filter:
       origin_sender:
@@ -194,8 +194,8 @@ steps:
       handler: !code routes/23-todo-agent-taskchangedresponse.jsonata
   # Answers to requests another guild sent through the Gateway go back to the
   # gateway's topic, and from there to that guild.
-  - description: Todo Agent change made for another guild -> back through the Gateway
-    agent:
+  # Todo Agent change made for another guild -> back through the Gateway
+  - agent:
       name: Todo Agent
     origin_filter:
       origin_sender:
@@ -204,8 +204,8 @@ steps:
     destination:
       topics: outbound
     route_times: -1
-  - description: Todo Agent task list asked for by another guild -> back through the Gateway
-    agent:
+  # Todo Agent task list asked for by another guild -> back through the Gateway
+  - agent:
       name: Todo Agent
     origin_filter:
       origin_sender:
@@ -214,8 +214,8 @@ steps:
     destination:
       topics: outbound
     route_times: -1
-  - description: Todo Agent task asked for by another guild -> back through the Gateway
-    agent:
+  # Todo Agent task asked for by another guild -> back through the Gateway
+  - agent:
       name: Todo Agent
     origin_filter:
       origin_sender:
@@ -224,8 +224,8 @@ steps:
     destination:
       topics: outbound
     route_times: -1
-  - description: Todo Agent failed request from another guild -> back through the Gateway
-    agent:
+  # Todo Agent failed request from another guild -> back through the Gateway
+  - agent:
       name: Todo Agent
     origin_filter:
       origin_sender:

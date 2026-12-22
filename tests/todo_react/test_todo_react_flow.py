@@ -14,10 +14,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from harness import (  # noqa: E402
     ORCHESTRATOR,
-    RETURN_ROUTE_DESCRIPTION,
     Scripted,
     Session,
     default_board,
+    the_return_route,
     variant_spec,
 )
 
@@ -154,7 +154,7 @@ def test_tool_only_replies_never_reach_the_chat(variant):
 @pytest.mark.parametrize("variant", CANDIDATES)
 def test_round_trips_are_capped(variant):
     spec = variant_spec(variant, max_round_trips=3)
-    cap = next(r["route_times"] for r in spec["routes"]["steps"] if r.get("description") == RETURN_ROUTE_DESCRIPTION)
+    cap = the_return_route(spec)["route_times"]
     with Session(spec) as session:
         session.seed(default_board())
         turn = session.turn(

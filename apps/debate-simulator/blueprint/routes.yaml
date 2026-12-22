@@ -18,7 +18,7 @@ steps:
     message_format: rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionResponse
     destination: null
     transformer:
-      style: simple
+      style: content_based_router
       handler: !code routes/01-actor-1-chatcompletionresponse.jsonata
     route_times: 5
   - agent:
@@ -49,7 +49,7 @@ steps:
     message_format: rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionResponse
     destination: null
     transformer:
-      style: simple
+      style: content_based_router
       handler: !code routes/01-actor-1-chatcompletionresponse.jsonata
     route_times: 5
   - agent:

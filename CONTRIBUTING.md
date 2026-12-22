@@ -388,6 +388,14 @@ environment it resolves the agent's packages with uv and writes
 SBOM as provided by the host and left out of the locks. Forge then installs
 exactly the locked packages, with hashes checked, when the app launches.
 
+Pack also checks the blueprint for mistakes, and checks more than
+`forge app validate`, which never runs Python. It refuses a setting nothing
+reads (such as `route_time` for `route_times`), a broken expression, and a
+route for an agent or a method that doesn't exist. Keep notes in YAML
+comments, not in made-up keys. This needs a Forge newer than 0.12.0 and a
+`rusticai-core` newer than 1.5.8. With an older core, pack warns that the
+blueprint wasn't checked.
+
 Locks are not kept in the repository. They are written into each package
 every time it is packed, so to regenerate them, pack again:
 

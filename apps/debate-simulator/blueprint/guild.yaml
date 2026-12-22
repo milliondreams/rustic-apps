@@ -8,8 +8,6 @@ configuration:
   actor_2: Philosopher
   actor_1_profile: Explore emerging possibilities and challenge conventional thinking. Consider how science, technology, innovation, and societal change could reshape the future. Look beyond current limitations while acknowledging risks, trade-offs, and unintended consequences. Remain open to compelling counterarguments.
   actor_2_profile: Question fundamental assumptions and examine ideas through logic, ethics, and human experience. Explore deeper implications, competing values, and apparent contradictions. Challenge conventional wisdom without dismissing new possibilities. Remain open to compelling counterarguments.
-guild_state:
-  claims: []
 agents:
   - !include agents/actor-1-agent.yaml
   - !include agents/actor-2-agent.yaml
