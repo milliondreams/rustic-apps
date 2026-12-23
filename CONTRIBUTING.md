@@ -438,9 +438,9 @@ make pack             # every app packs, with locks
 make pack-deps        # every implementation version packs (Forge 0.10.0 or later)
 make check-floors     # an app pinning past an older implementation version requires Forge 0.11.0? (PyYAML)
 make blueprints       # the packed blueprints, manifests and catalogs, for the tests
-uv run --no-project --python 3.13 --with jsonata-python==0.7.2 --with rusticai-core==1.5.4 --with rusticai-llm-agent==1.5.2 \
+uv run --no-project --python 3.13 --with jsonata-python==0.7.2 --with rusticai-core==1.5.7 --with rusticai-llm-agent==1.7.0 --with rusticai-router==0.1.0 \
   make route-tests app-tests PYTHON=python
-uv run --no-project --python 3.13 --with rusticai-core==1.5.4 --with rusticai-llm-agent==1.5.2 \
+uv run --no-project --python 3.13 --with rusticai-core==1.5.7 --with rusticai-llm-agent==1.7.0 --with rusticai-router==0.1.0 \
   --with pytest==8.4.2 make todo-tests PYTHON=python
 ```
 
@@ -509,7 +509,7 @@ release.
    make pack APPS=apps/my-app
    ```
 
-2. In Rustic Studio, open the App Store, click **Install App** and pick
+2. In Rustic Studio, open the App Store, click **Install from file…** and pick
    `dist/<id>-<version>.rustic`. Or install it into a running Forge from the
    command line:
 
