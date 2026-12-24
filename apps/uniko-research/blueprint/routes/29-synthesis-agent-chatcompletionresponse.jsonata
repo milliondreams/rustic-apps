@@ -18,8 +18,13 @@
   $shape := $count($keys($result))=4 and $.payload.choices[0].finish_reason="stop" and $length($result.answer)<=16000 and $count($findings)<=5 and $count($gaps)<=5 and $count($findings[$length($)<=500])=$count($findings) and $count($gaps[$length($)<=500])=$count($gaps);
   $answered := $shape and $result.status="answered" and $length($trim($result.answer))>0 and $count($findings)=0 and $count($gaps)=0;
   $insufficient := $shape and $result.status="insufficient_evidence" and $count($gaps)>0;
-  $draft := ($insufficient and $length($trim($result.answer))>0) ? $result.answer : $.context.draft_answer;
-  $all_findings := $append($.context.supported_findings,$findings);
+  /* [2] becomes a link to source 2, or a file's name. A number that isn't a source is dropped. */
+  $sources := $.context.evidence_sources;
+  $cite := function($text){ $exists($sources) ? $replace($text, / ?\[\d+(?:\s*,\s*\d+)*\](?!\()/, function($m){(
+    $links := [$match($m.match, /\d+/).match.($n := $; $source := $number($n) > 0 ? $sources[$number($n)-1]; $exists($source) ? ($match($source, /^https?:/) ? "[[" & $n & "]](" & $replace($replace($source, "(", "%28"), ")", "%29") & ")" : "[" & $replace($source, /^file:/, "") & "]"))];
+    $count($links) > 0 ? " " & $join($links, ", ") : "" )}) : $text };
+  $draft := ($insufficient and $length($trim($result.answer))>0) ? $cite($result.answer) : $.context.draft_answer;
+  $all_findings := $append($.context.supported_findings,[$findings.$cite($)]);
   $kept_findings := $append([],$filter($all_findings,function($v,$i){$i >= $count($all_findings)-10}));
   $next := $.context.search_attempt+1;
   $totals := $.context.research_totals;
@@ -33,14 +38,14 @@
   $terminal ? null
   : $not($interactive)
     ? ($structured
-      ? ($answered ? $Say($result.answer)
+      ? ($answered ? $Say($cite($result.answer))
         : $insufficient
           ? (($.context.workflow_kind="gateway_research" and $.context.search_attempt=0) ? $Plan(1, 1)
             : $exists($draft) ? $Say($Draft())
             : $Say($.context.workflow_kind="direct_source" ? "The supplied source did not contain enough relevant information to answer the request." : "I couldn't find enough reliable evidence to answer this request."))
           : ($attempt=0 ? $Correction() : $Invalid()))
       : {"topics":"user_message_broadcast","payload":$.payload,"process_status":"completed","context":$cleanContext})
-    : ($answered ? $Say($result.answer)
+    : ($answered ? $Say($cite($result.answer))
       : $insufficient ? ($.context.search_attempt < $.context.max_search_attempts ? $Plan($next, $.context.max_search_attempts) : $Exhausted())
       : ($attempt=0 ? $Correction() : $Invalid()))
 )

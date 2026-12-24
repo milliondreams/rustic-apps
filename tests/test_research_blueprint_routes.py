@@ -134,7 +134,7 @@ def research_context(**overrides):
 
 def recall_items(*contents, score=0.9):
     return [{"node_id": i + 1, "kind": "Chunk", "score": score, "content": content,
-             "sources": [{"url": f"https://example.com/{i}"}]} for i, content in enumerate(contents)]
+             "source_id": f"https://example.com/{i}"} for i, content in enumerate(contents)]
 
 
 def synthesis_result(status="answered", answer="Supported answer.", findings=None, gaps=None):
@@ -288,12 +288,54 @@ class EvidenceRecoveryStateMachineTest(unittest.TestCase):
             "Research Analyst", ".ChatCompletionResponse", chat_payload(result, finish),
             context or research_context(research_phase="evidence_review"), state or {}, origin)]
 
+    def test_evidence_numbers_each_source_and_leaves_out_internal_ids(self):
+        page, paper = "https://example.com/page", "https://example.com/paper"
+        items = [{**item, "node_id": 726, "revision_id": "b2fbc55e", "source_id": source}
+                 for item, source in zip(recall_items("One", "Two", "Three"), [page, paper, page])]
+        for context in [research_context(), research_context(research_phase="post_research", search_attempt=1),
+                        research_context(workflow_kind="gateway_research"),
+                        research_context(workflow_kind="direct_source")]:
+            [request] = [r for r in self.recall_outputs(items, context) if r["topics"] == "synthesis_agent"]
+            prompt = request["payload"]["messages"][0]["content"]
+            evidence, _ = json.JSONDecoder().raw_decode(prompt, prompt.index("["))
+            self.assertEqual(evidence, [{"source": 1, "source_id": page, "content": "One"},
+                                        {"source": 2, "source_id": paper, "content": "Two"},
+                                        {"source": 1, "source_id": page, "content": "Three"}])
+            self.assertEqual(request["context"]["evidence_sources"], [page, paper])
+        [request] = self.recall_outputs(items[:1])
+        self.assertEqual(request["context"]["evidence_sources"], [page])
+
+    def test_citation_numbers_become_links_to_their_sources(self):
+        sources = ["https://example.com/a_(b)", "https://example.org/c", "file:report.pdf"]
+        cited = "One [1]. Both [1, 2]. File [3]. Stray [9]. Mixed [2, 13657408]."
+        linked = ("One [[1]](https://example.com/a_%28b%29). Both [[1]](https://example.com/a_%28b%29), "
+                  "[[2]](https://example.org/c). File [report.pdf]. Stray. Mixed [[2]](https://example.org/c).")
+        for workflow in ["interactive_research", "direct_source"]:
+            context = research_context(workflow_kind=workflow, research_phase="evidence_review",
+                                       evidence_sources=sources)
+            answers = [r["payload"]["choices"][0]["message"]["content"]
+                       for r in self.synthesis_outputs(synthesis_result(answer=cited), context)
+                       if r["topics"] == "user_message_broadcast"]
+            self.assertEqual(answers, [linked])
+        [result] = [r for r in self.synthesis_outputs(synthesis_result(answer=cited), research_context(
+            workflow_kind="gateway_research", research_phase="evidence_review", correlation_id="c",
+            evidence_sources=sources)) if r["format"] == RESEARCH_RESULTS]
+        self.assertEqual(result["payload"]["answer"], linked)
+
+    def test_a_draft_and_its_findings_keep_their_links_through_the_next_search(self):
+        context = research_context(research_phase="evidence_review", evidence_sources=["https://example.com/a"])
+        [query] = [r for r in self.synthesis_outputs(synthesis_result(
+            "insufficient_evidence", "Draft [1].", ["Finding [1]."], ["A gap."]), context)
+            if r["topics"] == "query_agent"]
+        self.assertEqual(query["context"]["draft_answer"], "Draft [[1]](https://example.com/a).")
+        self.assertEqual(query["context"]["supported_findings"], ["Finding [[1]](https://example.com/a)."])
+
     def test_initial_candidates_go_to_evidence_review_without_terminal_state(self):
         results = self.recall_outputs(recall_items("First fact", "Second fact"))
         self.assertEqual(len(results), 1)
         self.assertEqual(results[0]["topics"], "synthesis_agent")
         prompt = results[0]["payload"]["messages"][0]["content"]
-        for text in ["First fact", "Second fact", "sources", "Original Question"]:
+        for text in ["First fact", "Second fact", "source_id", "Original Question"]:
             self.assertIn(text, prompt)
         self.assertEqual(results[0]["context"]["research_phase"], "evidence_review")
         self.assertEqual(results[0]["context"]["synthesis_attempt"], 0)
@@ -1333,7 +1375,7 @@ class LaunchPresetsTest(unittest.TestCase):
 
     def test_prompts_cite_sources_and_resolve_pasted_passages(self):
         agents = {a["id"]: a for a in RAW_BLUEPRINT["spec"]["agents"]}
-        self.assertIn("Cite each claim with the source_id", agents["synthesis_agent"]["properties"]["default_system_prompt"])
+        self.assertIn("Cite each claim with the source number", agents["synthesis_agent"]["properties"]["default_system_prompt"])
         self.assertIn("pasted material", agents["question_context_agent"]["properties"]["default_system_prompt"])
 
 
