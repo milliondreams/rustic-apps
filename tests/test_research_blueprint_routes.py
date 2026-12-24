@@ -307,9 +307,12 @@ class EvidenceRecoveryStateMachineTest(unittest.TestCase):
 
     def test_citation_numbers_become_links_to_their_sources(self):
         sources = ["https://example.com/a_(b)", "https://example.org/c", "file:report.pdf"]
-        cited = "One [1]. Both [1, 2]. File [3]. Stray [9]. Mixed [2, 13657408]."
+        cited = ("One [1]. Both [1, 2]. File [3]. Stray [9]. Mixed [2, 13657408]. "
+                 "Nested [[1]] and [[1], [2]]. Linked [[2]](https://example.org/c).")
         linked = ("One [[1]](https://example.com/a_%28b%29). Both [[1]](https://example.com/a_%28b%29), "
-                  "[[2]](https://example.org/c). File [report.pdf]. Stray. Mixed [[2]](https://example.org/c).")
+                  "[[2]](https://example.org/c). File [report.pdf]. Stray. Mixed [[2]](https://example.org/c). "
+                  "Nested [[1]](https://example.com/a_%28b%29) and [[1]](https://example.com/a_%28b%29), "
+                  "[[2]](https://example.org/c). Linked [[2]](https://example.org/c).")
         for workflow in ["interactive_research", "direct_source"]:
             context = research_context(workflow_kind=workflow, research_phase="evidence_review",
                                        evidence_sources=sources)
