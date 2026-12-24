@@ -2,15 +2,15 @@
 # folder into a .rustic package.
 schema: 2
 id: ai.rustic.uniko-research
-version: 14.2.1
+version: 14.2.2
 publisher: Rustic AI
 created: 2026-07-21
 listing:
   name: Scholar
   tagline: Build on what you learn.
   short_description: "Scholar gathers evidence, cites its sources and saves what it reads in the chat, so each question builds on the last."
-  release_notes: |
-    Fixed: citations were numbers that led nowhere. They now link to their sources.
+  release_notes: >
+    Fixed: some citation links had extra brackets around them, and the search browser's window now stays minimized unless a search engine needs you. Update Local browser search too.
   description: !code listing/description.md
   great_for:
     - Exploring complex topics in depth

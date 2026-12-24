@@ -31,4 +31,4 @@ entries:
   # browser was headless (route 03). It requires the core that reports the
   # waiting state, and must be the version the bound search implementation
   # pins: two pins of rusticai-serpapi don't fit in one agent environment.
-  package: rusticai-serpapi[local]==1.6.1
+  package: rusticai-serpapi[local]==1.6.2

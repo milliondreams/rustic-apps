@@ -20,7 +20,7 @@
   $insufficient := $shape and $result.status="insufficient_evidence" and $count($gaps)>0;
   /* [2] becomes a link to source 2, or a file's name. A number that isn't a source is dropped. */
   $sources := $.context.evidence_sources;
-  $cite := function($text){ $exists($sources) ? $replace($text, / ?\[\d+(?:\s*,\s*\d+)*\](?!\()/, function($m){(
+  $cite := function($text){ $exists($sources) ? $replace($text, / ?\[+\d+\]*(?:\s*,\s*\[*\d+\]*)*\](?!\]|\()/, function($m){(
     $links := [$match($m.match, /\d+/).match.($n := $; $source := $number($n) > 0 ? $sources[$number($n)-1]; $exists($source) ? ($match($source, /^https?:/) ? "[[" & $n & "]](" & $replace($replace($source, "(", "%28"), ")", "%29") & ")" : "[" & $replace($source, /^file:/, "") & "]"))];
     $count($links) > 0 ? " " & $join($links, ", ") : "" )}) : $text };
   $draft := ($insufficient and $length($trim($result.answer))>0) ? $cite($result.answer) : $.context.draft_answer;

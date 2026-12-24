@@ -2,22 +2,14 @@
 # folder into a .rustic package.
 schema: 2
 id: ai.rustic.researcher
-version: 6.2.1
+version: 6.2.2
 publisher: Rustic AI
 created: 2025-04-25
 listing:
   name: Scout
   tagline: Quick, sourced answers from the web.
   release_notes: >
-    Scout answers from pages it has already read when they cover the question, and searches the web when they don't,
-    instead of answering every question from the first one's pages. Follow-up questions build on your last few
-    questions and answers. Answers cite their pages with numbered links, and pages are read as text, so non-English
-    pages work. Scout shows what it is searching for, how many pages it read, and when the search needs you to solve
-    a CAPTCHA; one unreadable page no longer shows as a failure. You can choose the Researcher's model when you start
-    a chat. Answers show their formatting and links. Its search and reading updates fold into one line above
-    the answer. Left unchanged, the search provider is now your organization's default search provider, or the local
-    browser search when there is none, instead of always the local browser search, and it no longer has to be set to
-    launch.
+    Fixed: the search browser's window now stays minimized unless a search engine needs you. Update Local browser search too.
   short_description: "Ask a question and get a quick, sourced answer: Scout searches the web, reads the best sources and sums them up."
   description: !code listing/description.md
   great_for:
