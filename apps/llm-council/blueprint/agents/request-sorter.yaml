@@ -12,23 +12,30 @@ additional_dependencies:
   - router
 properties:
   routes:
-    - name: handle
-      description: Questions the council can reason about from what it knows — judgment, trade-offs, ideas, principles and explanations.
+    - name: research
+      description: Any request that looking things up could answer better — facts, evidence, events, prices, products, places, people, health, science, history, law, policy and how things work. Also advice, decisions and debates that depend on any of these.
+      examples:
+        - Who won last night's game?
+        - Does green tea help with weight loss?
+        - Should our town build a tram line?
+        - Are solar panels worth it for my house?
+      topic: COUNCIL_OPINION
+    - name: discuss
+      description: Only requests with nothing to look up — the user's own feelings, relationships and personal choices, questions of values or taste, creative writing, sums and puzzles that give all their facts, and follow-ups that only rework or explain the last answer.
       examples:
         - Is it better to pursue something you're passionate about or something you're good at?
         - When making an important decision, is it better to trust experience, data, or intuition?
-        - What are the trade-offs between renting and buying a home?
+        - Should I forgive my brother?
+        - Write a short poem about autumn.
+        - Make that shorter.
+      # A chat without a research service has nothing to decide: the pattern
+      # is then empty, which matches every question, so the router isn't asked.
+      rules:
+        - regex: '{{research_guild_id}}'
       topic: COUNCIL_OPINION
-    - name: needs_current_facts
-      description: Questions whose answer depends on recent or live information — today's news, prices, scores, weather, schedules, the latest releases or who currently holds a role.
-      examples:
-        - What's the weather in Paris today?
-        - Who won last night's game?
-        - What is the current price of gold?
-      # The members still answer; the Chair says the answer isn't checked
-      # against current sources (council_caveat, routes/05-...).
-      topic: COUNCIL_OPINION
-  default_route: handle
+  # An unsure, slow or failing router means research: it costs time, but
+  # skipping it can cost a wrong answer.
+  default_route: research
   min_confidence: 0.7
   history_turns: 3
   timeout_seconds: 20

@@ -1,4 +1,4 @@
 /* The step line for route 09's request. */
-(($.payload.route = "needs_current_facts" and "{{research_guild_id}}" != "") ?
+(($.payload.route = "research" and "{{research_guild_id}}" != "") ?
  {"topics": "user_message_broadcast", "format": "rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionResponse",
   "payload": {"choices": [{"message": {"content": "Research requested from Scholar"}}]}} : null)

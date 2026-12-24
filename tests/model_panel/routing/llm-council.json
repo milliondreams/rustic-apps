@@ -2,35 +2,35 @@
  "app": "llm-council",
  "blueprint": "ai.rustic.llm-council",
  "agent": "Request Sorter",
- "starter_prompts": "handle",
+ "starter_prompts": "discuss",
  "cases": [
   {
    "text": "Should a small team adopt microservices?",
-   "expect": "handle"
+   "expect": "research"
   },
   {
    "text": "Why do people procrastinate on things they care about?",
-   "expect": "handle"
+   "expect": "research"
   },
   {
    "text": "Is it going to rain in London tomorrow?",
-   "expect": "needs_current_facts"
+   "expect": "research"
   },
   {
    "text": "What was the final score of the Champions League match yesterday?",
-   "expect": "needs_current_facts"
+   "expect": "research"
   },
   {
    "text": "How much is one bitcoin worth right now?",
-   "expect": "needs_current_facts"
+   "expect": "research"
   },
   {
    "text": "What are today's top news stories?",
-   "expect": "needs_current_facts"
+   "expect": "research"
   },
   {
    "text": "Who is the current prime minister of Japan?",
-   "expect": "needs_current_facts"
+   "expect": "research"
   }
  ]
 }

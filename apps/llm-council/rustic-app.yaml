@@ -2,7 +2,7 @@
 # folder into a .rustic package.
 schema: 2
 id: ai.rustic.llm-council
-version: 8.5.0
+version: 8.5.1
 publisher: Rustic AI
 created: 2026-01-31
 listing:
@@ -24,14 +24,13 @@ listing:
     - decision support
     - multi-model
   release_notes: |
-    When your Scholar service isn't running, the council answers without its
-    research and says its answer isn't checked against current sources.
-    Research needs Scholar 14.2 or later; if Research isn't offered, update
-    Scholar.
+    When you connect your Scholar service, the council now researches every
+    question that looking things up could improve, and its final answer links
+    to the sources it cites.
 engines:
   forge: ">=0.12.0"
 
-# Apps this one uses. Scholar researches questions that need current facts;
+# Apps this one uses. Scholar researches the questions that looking things up can answer better;
 # without it the council answers with a caveat, so it isn't required.
 requires:
   apps:

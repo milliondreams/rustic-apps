@@ -1,4 +1,6 @@
-/* Research came back: the members get the question with it. Research that
+/* Research came back: the members get the question with it, and the context
+   keeps it as council_research, which routes 01 to 06 carry so that the final
+   answer can link its sources. Research that
    found nothing sends the question as it was, with council_caveat, as a
    chat without a research service would. */
 ($c := $.context;
@@ -13,5 +15,6 @@
  {"topics": $c.council_topic, "format": $c.council_request_format, "payload": $request,
   "context": {"council_query": $c.council_query,
               "council_correlation_id": $c.council_correlation_id,
-              "council_caveat": $found ? null : true},
+              "council_caveat": $found ? null : true,
+              "council_research": $found ? $.payload.answer},
   "forward_header": {"origin_message_id": $c.council_origin_id, "on_behalf_of": $c.council_origin_sender}})

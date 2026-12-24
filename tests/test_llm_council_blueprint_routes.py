@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+import re
 import unittest
 
 from jsonata import Jsonata
@@ -129,7 +130,7 @@ DECISION = step(
 PROXY = {"id": "upa-rohit", "name": "rohit"}
 
 
-def decision(text, request_id, route="handle"):
+def decision(text, request_id, route="discuss"):
     """The Request Sorter's decision on a question the user proxy forwarded."""
     return {
         "payload": route_decision([{"type": "text", "text": text}], route=route, request_id=request_id,
@@ -161,8 +162,8 @@ class LlmCouncilRequestIsolationTest(unittest.TestCase):
     def test_the_question_and_its_id_travel_with_the_request(self):
         proxy = step(lambda r: (r.get("agent_type") or "").endswith("UserProxyAgent"))
         self.assertEqual(proxy["destination"]["topics"], "SCOPE")
-        first = run(DECISION, decision("ALPHA", 101))
-        second = run(DECISION, decision("BETA", 202))
+        first = run(DECISION, decision("ALPHA", 101), "svc-1")
+        second = run(DECISION, decision("BETA", 202), "svc-1")
         self.assertEqual(first["topics"], "COUNCIL_OPINION")
         self.assertEqual(first["context"], {"council_query": "ALPHA", "council_correlation_id": "101"})
         self.assertEqual(second["context"]["council_correlation_id"], "202")
@@ -217,10 +218,10 @@ class LlmCouncilRequestIsolationTest(unittest.TestCase):
 
 
 class LlmCouncilCaveatTest(unittest.TestCase):
-    """A question that needs current facts reaches the Chair with the caveat; any other doesn't."""
+    """A question answered without the research it could have had reaches the Chair with the caveat."""
 
-    def chair_prompt(self, route):
-        opinion = run(DECISION, decision("Who won last night's game?", 101, route))
+    def chair_prompt(self, service):
+        opinion = run(DECISION, decision("Which is better?", 101), service)
         member = step(
             lambda r: (r.get("origin_filter") or {}).get("origin_topic") == "COUNCIL_OPINION"
             and "AGGREGATE_OPINIONS" in r["transformer"]["handler"]
@@ -241,14 +242,24 @@ class LlmCouncilCaveatTest(unittest.TestCase):
         prompt = run(to_chair, {"payload": {"correlation_id": "101", "messages": [{"data": one["payload"]}] * 3}})
         return opinion, prompt["payload"]["messages"][0]["content"][0]["text"]
 
-    def test_a_question_that_needs_current_facts_carries_the_caveat_to_the_chair(self):
-        opinion, text = self.chair_prompt("needs_current_facts")
+    def test_without_a_research_service_every_question_carries_the_caveat_to_the_chair(self):
+        opinion, text = self.chair_prompt("")
         self.assertEqual(opinion["topics"], "COUNCIL_OPINION")
         self.assertTrue(opinion["context"]["council_caveat"])
-        self.assertTrue(text.endswith("Say in your answer that it is not checked against current sources."))
+        self.assertIn("The council answered without looking anything up.", text)
+        self.assertIn('end it with this sentence: "This answer is not checked against current sources."', text)
 
-    def test_with_a_research_service_a_question_that_needs_current_facts_waits_for_it(self):
-        waiting = run(DECISION, decision("Who won last night's game?", 101, "needs_current_facts"), "svc-1")
+    def test_without_a_research_service_the_router_is_not_asked(self):
+        [sorter] = [a for a in SPEC["agents"] if a["name"] == "Request Sorter"]
+        self.assertEqual(sorter["properties"]["default_route"], "research")
+        rules = {r["name"]: [x["regex"] for x in r.get("rules") or []] for r in sorter["properties"]["routes"]}
+        self.assertEqual(rules, {"research": [], "discuss": ["{{research_guild_id}}"]})
+        for service, matches in (("", True), ("0b1c-svc", False)):
+            regex = rules["discuss"][0].replace("{{research_guild_id}}", service)
+            self.assertEqual(re.search(regex, "Who won last night's game?") is not None, matches)
+
+    def test_with_a_research_service_a_question_to_research_waits_for_it(self):
+        waiting = run(DECISION, decision("Who won last night's game?", 101, "research"), "svc-1")
         self.assertIsNone(waiting)
         now = run(DECISION, decision("Which is better?", 102), "svc-1")
         self.assertEqual(now["topics"], "COUNCIL_OPINION")
@@ -256,8 +267,8 @@ class LlmCouncilCaveatTest(unittest.TestCase):
     def test_a_research_request_the_service_never_answers_goes_on_with_the_caveat(self):
         sent = run(
             step(lambda r: r.get("message_format") == "rustic_ai.router.models.RouteDecision"
-                 and (r.get("reason") or "").startswith("Send a question that needs current facts")),
-            decision("Who won last night's game?", 101, "needs_current_facts"), "svc-1")
+                 and (r.get("reason") or "").startswith("Send a question to the chat's research service first")),
+            decision("Who won last night's game?", 101, "research"), "svc-1")
         failed = step(lambda r: r.get("message_format") == "rustic_ai.core.guild.g2g.models.RemoteRequestFailed")
         self.assertEqual(failed["agent"]["name"], "Research Gateway")
         members = run(failed, {"payload": {"reason": "target_down", "target_guild": "svc-1"}, "context": sent["context"]})
@@ -266,10 +277,71 @@ class LlmCouncilCaveatTest(unittest.TestCase):
         self.assertEqual(members["context"]["council_correlation_id"], "101")
         self.assertEqual(members["forward_header"]["origin_message_id"], PROXY_FORWARD_ID)
 
-    def test_any_other_question_reaches_the_chair_without_it(self):
-        opinion, text = self.chair_prompt("handle")
+    def test_a_question_with_nothing_to_look_up_reaches_the_chair_without_it(self):
+        opinion, text = self.chair_prompt("svc-1")
         self.assertNotIn("council_caveat", opinion["context"])
         self.assertNotIn("current sources", text)
+        self.assertNotIn("without looking anything up", text)
+
+
+class LlmCouncilSourcesTest(unittest.TestCase):
+    """The research's links reach the Chair, and the numbers it cites become those links."""
+
+    ONE, TWO = "[[1]](https://a.org/x_%28y%29)", "[[2]](https://b.org/z)"
+
+    def turn(self, success=True):
+        """The turn as each agent's route passes it on, from the research to the Chair's request."""
+        found = step(lambda r: r.get("message_format") == "rustic_ai.showcase.uniko_research.ResearchResults")
+        saved = {"council_query": "Q", "council_correlation_id": "101", "council_topic": "COUNCIL_OPINION",
+                 "council_request": {"messages": [{"role": "user", "content": "Q"}]}}
+        members = run(found, {"payload": {"success": success, "answer": f"It is so {self.ONE}, {self.TWO}."}, "context": saved})
+        reply = {"choices": [{"message": {"content": "A [1]"}}]}
+
+        def from_topic(topic, to):
+            return step(lambda r: (r.get("origin_filter") or {}).get("origin_topic") == topic
+                        and to in r["transformer"]["handler"])
+
+        def aggregated(name):
+            return step(lambda r: (r.get("agent") or {}).get("name") == name and r.get("message_format") == AGGREGATED)
+
+        opinion = run(from_topic("COUNCIL_OPINION", "AGGREGATE_OPINIONS"), {"payload": reply, "context": members["context"]})
+        review = run(aggregated("Opinion Aggregator"),
+                     {"payload": {"correlation_id": "101", "messages": [{"data": opinion["payload"]}] * 3}})
+        reviewed = run(from_topic("COUNCIL_REVIEW", "AGGREGATE_REVIEWS"), {"payload": reply, "context": review["context"]})
+        return run(aggregated("Review Aggregator"),
+                   {"payload": {"correlation_id": "101", "messages": [{"data": reviewed["payload"]}] * 3}})
+
+    def final(self, text, context):
+        route = display_route(lambda r: (r.get("agent") or {}).get("name") == "The Chair")
+        shown = run(route, {"payload": {"choices": [{"message": {"content": text}}]}, "context": context})
+        return shown["payload"]["choices"][0]["message"]["content"].removeprefix("## Final Response from the Chair\n\n")
+
+    def test_the_chair_gets_the_research_with_its_links(self):
+        text = self.turn()["payload"]["messages"][0]["content"][0]["text"]
+        self.assertIn(self.ONE, text)
+        self.assertTrue(text.endswith("by their numbers in this research, such as [1]."))
+
+    def test_cited_numbers_become_links(self):
+        context = self.turn()["context"]
+        for wrote, shown in {
+            "So [1].": f"So {self.ONE}.",
+            "So [[2]].": f"So {self.TWO}.",
+            "So [1, 2].": f"So {self.ONE}, {self.TWO}.",
+            "So [1][2].": f"So {self.ONE}{self.TWO}.",
+            "So [1], [2].": f"So {self.ONE}, {self.TWO}.",
+            f"So {self.ONE}, [2].": f"So {self.ONE}, {self.TWO}.",
+            "So [9].": "So [9].",
+            "So [1, 9].": "So [1, 9].",
+            "So [1](https://c.org).": "So [1](https://c.org).",
+            "No source.": "No source.",
+        }.items():
+            self.assertEqual(self.final(wrote, context), shown)
+
+    def test_without_research_nothing_changes(self):
+        request = self.turn(success=False)
+        self.assertNotIn("Cite the sources", request["payload"]["messages"][0]["content"][0]["text"])
+        for context in (request.get("context"), {}, None):
+            self.assertEqual(self.final("Options [1] and [2].", context), "Options [1] and [2].")
 
 
 class LlmCouncilStepsTest(unittest.TestCase):

@@ -1,10 +1,10 @@
-/* A question that needs current facts goes to the chat's research service
+/* A question to research goes to the chat's research service
    first, when it has one. The context keeps what route 00 would have sent the
    members, so route 11 can send it on with the research. */
 ($d := $.payload;
  $content := $d.request.messages[0].content;
  $query := $type($content) = "string" ? $content : $content[0].text;
- ($d.route = "needs_current_facts" and "{{research_guild_id}}" != "") ?
+ ($d.route = "research" and "{{research_guild_id}}" != "") ?
  {"topics": "research_requests", "format": "rustic_ai.showcase.uniko_research.ResearchRequest",
   "payload": {"topic": $substring($query, 0, 4000), "correlation_id": $string($d.request_id)},
   "context": {"council_query": $query,

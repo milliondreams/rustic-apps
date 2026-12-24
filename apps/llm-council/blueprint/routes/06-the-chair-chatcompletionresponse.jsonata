@@ -1,1 +1,15 @@
-({"topics": 'user_message_broadcast', "format": 'rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionResponse', "payload": {"choices": [{"message": {"content": '## Final Response from the Chair\n\n' & $.payload.choices[0].message.content}}]}})
+/* The Chair's answer to the user. A source cited by its number, such as [1] or
+   [1, 2], becomes the link the research gave that number. A link the Chair wrote
+   itself, and a number the research doesn't have, stay as they are. */
+($text := $.payload.choices[0].message.content;
+ $links := $match($.context.council_research, /\[\[\d+\]\]\(\S+?\)/).match;
+ $link := function($n){ $links[$substringBefore($, "](") = "[[" & $n & "]"][0] };
+ $cited := $count($links) > 0
+   ? $replace($text, /\[+\d+\]*(?:\s*,\s*\[*\d+\]*)*\](?!\]|\()/, function($m){(
+       $numbers := $match($m.match, /\d+/).match;
+       $found := [$numbers.$link($)];
+       $count($found) = $count($numbers) ? $join($found, ", ") : $m.match )})
+   : $text;
+ {"topics": "user_message_broadcast",
+  "format": "rustic_ai.core.guild.agent_ext.depends.llm.models.ChatCompletionResponse",
+  "payload": {"choices": [{"message": {"content": "## Final Response from the Chair\n\n" & $cited}}]}})

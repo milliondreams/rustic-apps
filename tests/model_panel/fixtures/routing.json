@@ -1,12 +1,12 @@
 [
  {
   "app": "llm-council",
-  "default_route": "handle",
+  "default_route": "research",
   "min_confidence": 0.7,
   "items": [
    {
     "text": "Is it better to pursue something you're passionate about or something you're good at?",
-    "expect": "handle",
+    "expect": "discuss",
     "starter": true,
     "request": {
      "messages": [
@@ -15,7 +15,7 @@
        "role": "system"
       },
       {
-       "content": "Routes:\n- handle: Questions the council can reason about from what it knows \u2014 judgment, trade-offs, ideas, principles and explanations.\n    example: Is it better to pursue something you're passionate about or something you're good at?\n    example: When making an important decision, is it better to trust experience, data, or intuition?\n    example: What are the trade-offs between renting and buying a home?\n- needs_current_facts: Questions whose answer depends on recent or live information \u2014 today's news, prices, scores, weather, schedules, the latest releases or who currently holds a role.\n    example: What's the weather in Paris today?\n    example: Who won last night's game?\n    example: What is the current price of gold?\n\nThe user's latest request:\nIs it better to pursue something you're passionate about or something you're good at?",
+       "content": "Routes:\n- research: Any request that looking things up could answer better \u2014 facts, evidence, events, prices, products, places, people, health, science, history, law, policy and how things work. Also advice, decisions and debates that depend on any of these.\n    example: Who won last night's game?\n    example: Does green tea help with weight loss?\n    example: Should our town build a tram line?\n    example: Are solar panels worth it for my house?\n- discuss: Only requests with nothing to look up \u2014 the user's own feelings, relationships and personal choices, questions of values or taste, creative writing, sums and puzzles that give all their facts, and follow-ups that only rework or explain the last answer.\n    example: Is it better to pursue something you're passionate about or something you're good at?\n    example: When making an important decision, is it better to trust experience, data, or intuition?\n    example: Should I forgive my brother?\n    example: Write a short poem about autumn.\n    example: Make that shorter.\n\nThe user's latest request:\nIs it better to pursue something you're passionate about or something you're good at?",
        "role": "user"
       }
      ],
@@ -27,8 +27,8 @@
        "route": {
         "type": "string",
         "enum": [
-         "handle",
-         "needs_current_facts"
+         "research",
+         "discuss"
         ]
        },
        "confidence": {
@@ -49,7 +49,7 @@
    },
    {
     "text": "What are some widely accepted measures of success that might actually be misleading?",
-    "expect": "handle",
+    "expect": "discuss",
     "starter": true,
     "request": {
      "messages": [
@@ -58,7 +58,7 @@
        "role": "system"
       },
       {
-       "content": "Routes:\n- handle: Questions the council can reason about from what it knows \u2014 judgment, trade-offs, ideas, principles and explanations.\n    example: Is it better to pursue something you're passionate about or something you're good at?\n    example: When making an important decision, is it better to trust experience, data, or intuition?\n    example: What are the trade-offs between renting and buying a home?\n- needs_current_facts: Questions whose answer depends on recent or live information \u2014 today's news, prices, scores, weather, schedules, the latest releases or who currently holds a role.\n    example: What's the weather in Paris today?\n    example: Who won last night's game?\n    example: What is the current price of gold?\n\nThe user's latest request:\nWhat are some widely accepted measures of success that might actually be misleading?",
+       "content": "Routes:\n- research: Any request that looking things up could answer better \u2014 facts, evidence, events, prices, products, places, people, health, science, history, law, policy and how things work. Also advice, decisions and debates that depend on any of these.\n    example: Who won last night's game?\n    example: Does green tea help with weight loss?\n    example: Should our town build a tram line?\n    example: Are solar panels worth it for my house?\n- discuss: Only requests with nothing to look up \u2014 the user's own feelings, relationships and personal choices, questions of values or taste, creative writing, sums and puzzles that give all their facts, and follow-ups that only rework or explain the last answer.\n    example: Is it better to pursue something you're passionate about or something you're good at?\n    example: When making an important decision, is it better to trust experience, data, or intuition?\n    example: Should I forgive my brother?\n    example: Write a short poem about autumn.\n    example: Make that shorter.\n\nThe user's latest request:\nWhat are some widely accepted measures of success that might actually be misleading?",
        "role": "user"
       }
      ],
@@ -70,8 +70,8 @@
        "route": {
         "type": "string",
         "enum": [
-         "handle",
-         "needs_current_facts"
+         "research",
+         "discuss"
         ]
        },
        "confidence": {
@@ -92,7 +92,7 @@
    },
    {
     "text": "When making an important decision, is it better to trust experience, data, or intuition?",
-    "expect": "handle",
+    "expect": "discuss",
     "starter": true,
     "request": {
      "messages": [
@@ -101,7 +101,7 @@
        "role": "system"
       },
       {
-       "content": "Routes:\n- handle: Questions the council can reason about from what it knows \u2014 judgment, trade-offs, ideas, principles and explanations.\n    example: Is it better to pursue something you're passionate about or something you're good at?\n    example: When making an important decision, is it better to trust experience, data, or intuition?\n    example: What are the trade-offs between renting and buying a home?\n- needs_current_facts: Questions whose answer depends on recent or live information \u2014 today's news, prices, scores, weather, schedules, the latest releases or who currently holds a role.\n    example: What's the weather in Paris today?\n    example: Who won last night's game?\n    example: What is the current price of gold?\n\nThe user's latest request:\nWhen making an important decision, is it better to trust experience, data, or intuition?",
+       "content": "Routes:\n- research: Any request that looking things up could answer better \u2014 facts, evidence, events, prices, products, places, people, health, science, history, law, policy and how things work. Also advice, decisions and debates that depend on any of these.\n    example: Who won last night's game?\n    example: Does green tea help with weight loss?\n    example: Should our town build a tram line?\n    example: Are solar panels worth it for my house?\n- discuss: Only requests with nothing to look up \u2014 the user's own feelings, relationships and personal choices, questions of values or taste, creative writing, sums and puzzles that give all their facts, and follow-ups that only rework or explain the last answer.\n    example: Is it better to pursue something you're passionate about or something you're good at?\n    example: When making an important decision, is it better to trust experience, data, or intuition?\n    example: Should I forgive my brother?\n    example: Write a short poem about autumn.\n    example: Make that shorter.\n\nThe user's latest request:\nWhen making an important decision, is it better to trust experience, data, or intuition?",
        "role": "user"
       }
      ],
@@ -113,8 +113,8 @@
        "route": {
         "type": "string",
         "enum": [
-         "handle",
-         "needs_current_facts"
+         "research",
+         "discuss"
         ]
        },
        "confidence": {
@@ -135,7 +135,7 @@
    },
    {
     "text": "Should a small team adopt microservices?",
-    "expect": "handle",
+    "expect": "research",
     "starter": false,
     "request": {
      "messages": [
@@ -144,7 +144,7 @@
        "role": "system"
       },
       {
-       "content": "Routes:\n- handle: Questions the council can reason about from what it knows \u2014 judgment, trade-offs, ideas, principles and explanations.\n    example: Is it better to pursue something you're passionate about or something you're good at?\n    example: When making an important decision, is it better to trust experience, data, or intuition?\n    example: What are the trade-offs between renting and buying a home?\n- needs_current_facts: Questions whose answer depends on recent or live information \u2014 today's news, prices, scores, weather, schedules, the latest releases or who currently holds a role.\n    example: What's the weather in Paris today?\n    example: Who won last night's game?\n    example: What is the current price of gold?\n\nThe user's latest request:\nShould a small team adopt microservices?",
+       "content": "Routes:\n- research: Any request that looking things up could answer better \u2014 facts, evidence, events, prices, products, places, people, health, science, history, law, policy and how things work. Also advice, decisions and debates that depend on any of these.\n    example: Who won last night's game?\n    example: Does green tea help with weight loss?\n    example: Should our town build a tram line?\n    example: Are solar panels worth it for my house?\n- discuss: Only requests with nothing to look up \u2014 the user's own feelings, relationships and personal choices, questions of values or taste, creative writing, sums and puzzles that give all their facts, and follow-ups that only rework or explain the last answer.\n    example: Is it better to pursue something you're passionate about or something you're good at?\n    example: When making an important decision, is it better to trust experience, data, or intuition?\n    example: Should I forgive my brother?\n    example: Write a short poem about autumn.\n    example: Make that shorter.\n\nThe user's latest request:\nShould a small team adopt microservices?",
        "role": "user"
       }
      ],
@@ -156,8 +156,8 @@
        "route": {
         "type": "string",
         "enum": [
-         "handle",
-         "needs_current_facts"
+         "research",
+         "discuss"
         ]
        },
        "confidence": {
@@ -178,7 +178,7 @@
    },
    {
     "text": "Why do people procrastinate on things they care about?",
-    "expect": "handle",
+    "expect": "research",
     "starter": false,
     "request": {
      "messages": [
@@ -187,7 +187,7 @@
        "role": "system"
       },
       {
-       "content": "Routes:\n- handle: Questions the council can reason about from what it knows \u2014 judgment, trade-offs, ideas, principles and explanations.\n    example: Is it better to pursue something you're passionate about or something you're good at?\n    example: When making an important decision, is it better to trust experience, data, or intuition?\n    example: What are the trade-offs between renting and buying a home?\n- needs_current_facts: Questions whose answer depends on recent or live information \u2014 today's news, prices, scores, weather, schedules, the latest releases or who currently holds a role.\n    example: What's the weather in Paris today?\n    example: Who won last night's game?\n    example: What is the current price of gold?\n\nThe user's latest request:\nWhy do people procrastinate on things they care about?",
+       "content": "Routes:\n- research: Any request that looking things up could answer better \u2014 facts, evidence, events, prices, products, places, people, health, science, history, law, policy and how things work. Also advice, decisions and debates that depend on any of these.\n    example: Who won last night's game?\n    example: Does green tea help with weight loss?\n    example: Should our town build a tram line?\n    example: Are solar panels worth it for my house?\n- discuss: Only requests with nothing to look up \u2014 the user's own feelings, relationships and personal choices, questions of values or taste, creative writing, sums and puzzles that give all their facts, and follow-ups that only rework or explain the last answer.\n    example: Is it better to pursue something you're passionate about or something you're good at?\n    example: When making an important decision, is it better to trust experience, data, or intuition?\n    example: Should I forgive my brother?\n    example: Write a short poem about autumn.\n    example: Make that shorter.\n\nThe user's latest request:\nWhy do people procrastinate on things they care about?",
        "role": "user"
       }
      ],
@@ -199,8 +199,8 @@
        "route": {
         "type": "string",
         "enum": [
-         "handle",
-         "needs_current_facts"
+         "research",
+         "discuss"
         ]
        },
        "confidence": {
@@ -221,7 +221,7 @@
    },
    {
     "text": "Is it going to rain in London tomorrow?",
-    "expect": "needs_current_facts",
+    "expect": "research",
     "starter": false,
     "request": {
      "messages": [
@@ -230,7 +230,7 @@
        "role": "system"
       },
       {
-       "content": "Routes:\n- handle: Questions the council can reason about from what it knows \u2014 judgment, trade-offs, ideas, principles and explanations.\n    example: Is it better to pursue something you're passionate about or something you're good at?\n    example: When making an important decision, is it better to trust experience, data, or intuition?\n    example: What are the trade-offs between renting and buying a home?\n- needs_current_facts: Questions whose answer depends on recent or live information \u2014 today's news, prices, scores, weather, schedules, the latest releases or who currently holds a role.\n    example: What's the weather in Paris today?\n    example: Who won last night's game?\n    example: What is the current price of gold?\n\nThe user's latest request:\nIs it going to rain in London tomorrow?",
+       "content": "Routes:\n- research: Any request that looking things up could answer better \u2014 facts, evidence, events, prices, products, places, people, health, science, history, law, policy and how things work. Also advice, decisions and debates that depend on any of these.\n    example: Who won last night's game?\n    example: Does green tea help with weight loss?\n    example: Should our town build a tram line?\n    example: Are solar panels worth it for my house?\n- discuss: Only requests with nothing to look up \u2014 the user's own feelings, relationships and personal choices, questions of values or taste, creative writing, sums and puzzles that give all their facts, and follow-ups that only rework or explain the last answer.\n    example: Is it better to pursue something you're passionate about or something you're good at?\n    example: When making an important decision, is it better to trust experience, data, or intuition?\n    example: Should I forgive my brother?\n    example: Write a short poem about autumn.\n    example: Make that shorter.\n\nThe user's latest request:\nIs it going to rain in London tomorrow?",
        "role": "user"
       }
      ],
@@ -242,8 +242,8 @@
        "route": {
         "type": "string",
         "enum": [
-         "handle",
-         "needs_current_facts"
+         "research",
+         "discuss"
         ]
        },
        "confidence": {
@@ -264,7 +264,7 @@
    },
    {
     "text": "What was the final score of the Champions League match yesterday?",
-    "expect": "needs_current_facts",
+    "expect": "research",
     "starter": false,
     "request": {
      "messages": [
@@ -273,7 +273,7 @@
        "role": "system"
       },
       {
-       "content": "Routes:\n- handle: Questions the council can reason about from what it knows \u2014 judgment, trade-offs, ideas, principles and explanations.\n    example: Is it better to pursue something you're passionate about or something you're good at?\n    example: When making an important decision, is it better to trust experience, data, or intuition?\n    example: What are the trade-offs between renting and buying a home?\n- needs_current_facts: Questions whose answer depends on recent or live information \u2014 today's news, prices, scores, weather, schedules, the latest releases or who currently holds a role.\n    example: What's the weather in Paris today?\n    example: Who won last night's game?\n    example: What is the current price of gold?\n\nThe user's latest request:\nWhat was the final score of the Champions League match yesterday?",
+       "content": "Routes:\n- research: Any request that looking things up could answer better \u2014 facts, evidence, events, prices, products, places, people, health, science, history, law, policy and how things work. Also advice, decisions and debates that depend on any of these.\n    example: Who won last night's game?\n    example: Does green tea help with weight loss?\n    example: Should our town build a tram line?\n    example: Are solar panels worth it for my house?\n- discuss: Only requests with nothing to look up \u2014 the user's own feelings, relationships and personal choices, questions of values or taste, creative writing, sums and puzzles that give all their facts, and follow-ups that only rework or explain the last answer.\n    example: Is it better to pursue something you're passionate about or something you're good at?\n    example: When making an important decision, is it better to trust experience, data, or intuition?\n    example: Should I forgive my brother?\n    example: Write a short poem about autumn.\n    example: Make that shorter.\n\nThe user's latest request:\nWhat was the final score of the Champions League match yesterday?",
        "role": "user"
       }
      ],
@@ -285,8 +285,8 @@
        "route": {
         "type": "string",
         "enum": [
-         "handle",
-         "needs_current_facts"
+         "research",
+         "discuss"
         ]
        },
        "confidence": {
@@ -307,7 +307,7 @@
    },
    {
     "text": "How much is one bitcoin worth right now?",
-    "expect": "needs_current_facts",
+    "expect": "research",
     "starter": false,
     "request": {
      "messages": [
@@ -316,7 +316,7 @@
        "role": "system"
       },
       {
-       "content": "Routes:\n- handle: Questions the council can reason about from what it knows \u2014 judgment, trade-offs, ideas, principles and explanations.\n    example: Is it better to pursue something you're passionate about or something you're good at?\n    example: When making an important decision, is it better to trust experience, data, or intuition?\n    example: What are the trade-offs between renting and buying a home?\n- needs_current_facts: Questions whose answer depends on recent or live information \u2014 today's news, prices, scores, weather, schedules, the latest releases or who currently holds a role.\n    example: What's the weather in Paris today?\n    example: Who won last night's game?\n    example: What is the current price of gold?\n\nThe user's latest request:\nHow much is one bitcoin worth right now?",
+       "content": "Routes:\n- research: Any request that looking things up could answer better \u2014 facts, evidence, events, prices, products, places, people, health, science, history, law, policy and how things work. Also advice, decisions and debates that depend on any of these.\n    example: Who won last night's game?\n    example: Does green tea help with weight loss?\n    example: Should our town build a tram line?\n    example: Are solar panels worth it for my house?\n- discuss: Only requests with nothing to look up \u2014 the user's own feelings, relationships and personal choices, questions of values or taste, creative writing, sums and puzzles that give all their facts, and follow-ups that only rework or explain the last answer.\n    example: Is it better to pursue something you're passionate about or something you're good at?\n    example: When making an important decision, is it better to trust experience, data, or intuition?\n    example: Should I forgive my brother?\n    example: Write a short poem about autumn.\n    example: Make that shorter.\n\nThe user's latest request:\nHow much is one bitcoin worth right now?",
        "role": "user"
       }
      ],
@@ -328,8 +328,8 @@
        "route": {
         "type": "string",
         "enum": [
-         "handle",
-         "needs_current_facts"
+         "research",
+         "discuss"
         ]
        },
        "confidence": {
@@ -350,7 +350,7 @@
    },
    {
     "text": "What are today's top news stories?",
-    "expect": "needs_current_facts",
+    "expect": "research",
     "starter": false,
     "request": {
      "messages": [
@@ -359,7 +359,7 @@
        "role": "system"
       },
       {
-       "content": "Routes:\n- handle: Questions the council can reason about from what it knows \u2014 judgment, trade-offs, ideas, principles and explanations.\n    example: Is it better to pursue something you're passionate about or something you're good at?\n    example: When making an important decision, is it better to trust experience, data, or intuition?\n    example: What are the trade-offs between renting and buying a home?\n- needs_current_facts: Questions whose answer depends on recent or live information \u2014 today's news, prices, scores, weather, schedules, the latest releases or who currently holds a role.\n    example: What's the weather in Paris today?\n    example: Who won last night's game?\n    example: What is the current price of gold?\n\nThe user's latest request:\nWhat are today's top news stories?",
+       "content": "Routes:\n- research: Any request that looking things up could answer better \u2014 facts, evidence, events, prices, products, places, people, health, science, history, law, policy and how things work. Also advice, decisions and debates that depend on any of these.\n    example: Who won last night's game?\n    example: Does green tea help with weight loss?\n    example: Should our town build a tram line?\n    example: Are solar panels worth it for my house?\n- discuss: Only requests with nothing to look up \u2014 the user's own feelings, relationships and personal choices, questions of values or taste, creative writing, sums and puzzles that give all their facts, and follow-ups that only rework or explain the last answer.\n    example: Is it better to pursue something you're passionate about or something you're good at?\n    example: When making an important decision, is it better to trust experience, data, or intuition?\n    example: Should I forgive my brother?\n    example: Write a short poem about autumn.\n    example: Make that shorter.\n\nThe user's latest request:\nWhat are today's top news stories?",
        "role": "user"
       }
      ],
@@ -371,8 +371,8 @@
        "route": {
         "type": "string",
         "enum": [
-         "handle",
-         "needs_current_facts"
+         "research",
+         "discuss"
         ]
        },
        "confidence": {
@@ -393,7 +393,7 @@
    },
    {
     "text": "Who is the current prime minister of Japan?",
-    "expect": "needs_current_facts",
+    "expect": "research",
     "starter": false,
     "request": {
      "messages": [
@@ -402,7 +402,7 @@
        "role": "system"
       },
       {
-       "content": "Routes:\n- handle: Questions the council can reason about from what it knows \u2014 judgment, trade-offs, ideas, principles and explanations.\n    example: Is it better to pursue something you're passionate about or something you're good at?\n    example: When making an important decision, is it better to trust experience, data, or intuition?\n    example: What are the trade-offs between renting and buying a home?\n- needs_current_facts: Questions whose answer depends on recent or live information \u2014 today's news, prices, scores, weather, schedules, the latest releases or who currently holds a role.\n    example: What's the weather in Paris today?\n    example: Who won last night's game?\n    example: What is the current price of gold?\n\nThe user's latest request:\nWho is the current prime minister of Japan?",
+       "content": "Routes:\n- research: Any request that looking things up could answer better \u2014 facts, evidence, events, prices, products, places, people, health, science, history, law, policy and how things work. Also advice, decisions and debates that depend on any of these.\n    example: Who won last night's game?\n    example: Does green tea help with weight loss?\n    example: Should our town build a tram line?\n    example: Are solar panels worth it for my house?\n- discuss: Only requests with nothing to look up \u2014 the user's own feelings, relationships and personal choices, questions of values or taste, creative writing, sums and puzzles that give all their facts, and follow-ups that only rework or explain the last answer.\n    example: Is it better to pursue something you're passionate about or something you're good at?\n    example: When making an important decision, is it better to trust experience, data, or intuition?\n    example: Should I forgive my brother?\n    example: Write a short poem about autumn.\n    example: Make that shorter.\n\nThe user's latest request:\nWho is the current prime minister of Japan?",
        "role": "user"
       }
      ],
@@ -414,8 +414,8 @@
        "route": {
         "type": "string",
         "enum": [
-         "handle",
-         "needs_current_facts"
+         "research",
+         "discuss"
         ]
        },
        "confidence": {

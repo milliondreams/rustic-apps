@@ -6,6 +6,7 @@ response format) and test the checks themselves on known good and bad replies.
 
 import json
 import sys
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -255,3 +256,13 @@ def test_a_routing_reply_is_read_as_the_scope_agent_reads_it():
     assert cases.routing_decision(reply("not json"), routes, "handle", 0.7) == "handle"
     assert cases.routing_decision(reply('{"route": "other", "confidence": 1}'), routes, "handle", 0.7) == "handle"
 
+
+def test_councils_larger_routing_set_is_well_formed():
+    labelled = json.loads((Path(cases.__file__).parent / "routing_eval" / "llm-council.json").read_text())["cases"]
+    assert len(labelled) == 400
+    assert Counter(c["expect"] for c in labelled) == {"research": 242, "discuss": 100, "either": 58}
+    assert Counter(c["split"] for c in labelled) == {"dev": 106, "test": 294}
+    assert len({(c["text"], json.dumps(c.get("history"))) for c in labelled}) == 400
+    sorter = (cases.APPS / "llm-council" / "blueprint" / "agents" / "request-sorter.yaml").read_text()
+    copied = [c["text"] for c in labelled if c["split"] == "test" and f"- {c['text']}\n" in sorter]
+    assert not copied, "the router's examples must not contain test items"

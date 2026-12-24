@@ -74,6 +74,17 @@ one of the app's rules decides never reaches the router and is not a case. Regen
 routes or the router change; the command is in `gen_routing.py`. A configuration that sends one of its own
 starter prompts elsewhere shouldn't ship.
 
+### The larger set for Council
+
+`routing_eval/llm-council.json` has 400 requests for judging Council's router, in 23 categories: 242 to
+`research`, 100 to `discuss` and 58 labelled `either`, where both routes are fair and neither is scored. It is kept out of `routing/`, so the panel doesn't run it.
+
+- **The label rule:** a request is `research` when looking things up could make the answer better. It is `discuss`
+  when there is nothing to look up: feelings and personal choices, values and taste, creative writing, sums that
+  give all their facts, and follow-ups that rework the last answer.
+- **The split:** use the 106 `dev` items to improve the router's description and examples. Judge the result on
+  the 294 `test` items, and never copy one of those into the router's examples.
+
 ## Tool schemas
 
 `fixtures/tools.json` holds the tool schemas Rustic Assistant and Data Desk send, generated from

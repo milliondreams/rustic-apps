@@ -184,7 +184,7 @@ steps:
       style: content_based_router
       expression_type: jsonata
       handler: !code routes/09-request-sorter-routedecision-research.jsonata
-    reason: Send a question that needs current facts to the chat's research service first
+    reason: Send a question to the chat's research service first
   - agent:
       name: Request Sorter
     message_format: rustic_ai.router.models.RouteDecision
