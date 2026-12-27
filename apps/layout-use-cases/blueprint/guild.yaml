@@ -1,0 +1,7 @@
+# The guild spec. Values in {{double braces}} come from the launch form.
+name: Layout Use Cases
+description: Plays five scripted use cases as layout messages.
+properties: {}
+agents:
+  - !include agents/layout-use-cases-1.yaml
+routes: !include routes.yaml

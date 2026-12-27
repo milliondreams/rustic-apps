@@ -102,6 +102,7 @@ marks withdrawn (`yanked`), and the apps it leaves out (`unlisted`). See
 | Clipper | `ai.rustic.personal-workspace` | No | Captures web pages into Notion through MCP agents. |
 | Echo | `ai.rustic.simple-echo` | No | Repeats your messages. A test app. |
 | Component Gallery | `ai.rustic.ui-component-demo` | No | Sends messages in each UI format. A test app. |
+| Layout Use Cases | `ai.rustic.layout-use-cases` | No | Plays five scripted use cases as layout messages. A test app. |
 | Starter Chat | `ai.rustic.starter-chat` | No | One assistant on the model you pick. A starting point for new apps. |
 
 "Listed" says whether the store lists the app; unlisted apps are under

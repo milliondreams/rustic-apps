@@ -1,0 +1,9 @@
+# The agent classes this app runs, except the platform's (rustic_ai.core,
+# rustic_ai.forge). `forge app pack` locks each entry's packages and adds the
+# needs it reads from the classes.
+entries:
+- id: LayoutUseCasesAgent
+  class_name: rustic_ai.showcase.layout_use_cases.LayoutUseCasesAgent
+  description: Plays five scripted use cases as layout messages
+  runtime: uvx
+  package: rusticai-showcase==1.5.6

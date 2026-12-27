@@ -23,6 +23,8 @@ rustic_ai.research_manager.agent.ResearchManager:
   model: true
 rustic_ai.serpapi.search.WebSearchAgent:
   does: Searches the web
+rustic_ai.showcase.layout_use_cases.LayoutUseCasesAgent:
+  does: Plays five scripted use cases as layout messages
 rustic_ai.showcase.paper_banana.PaperBananaCoordinatorAgent:
   does: Plans each figure and checks it against your description
   model: true

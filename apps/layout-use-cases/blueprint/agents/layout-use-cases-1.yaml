@@ -1,0 +1,8 @@
+name: layout_use_cases_1
+description: Plays five scripted use cases as layout messages
+class_name: rustic_ai.showcase.layout_use_cases.LayoutUseCasesAgent
+additional_topics:
+  - layout_use_cases_topic
+properties: {}
+listen_to_default_topic: false
+act_only_when_tagged: false
